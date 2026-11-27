@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-131008-a51bc2f8";</script>
+<script>window.MC_BUILD="20261127-131418-d7a76d7f";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -872,15 +872,16 @@ body.light .mis{background:var(--panel2)}
 .mcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .mcal-dow{text-align:center;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);padding:2px 0}
 .mcal-dow .short{display:none}
-.mcal-day{min-height:54px;background:#00000033;border:1px solid var(--line);border-radius:4px;padding:3px 4px;font-size:10px;overflow:hidden}
+.mcal-day{min-height:54px;background:#00000033;border:1px solid var(--line);border-radius:4px;padding:3px 4px;font-size:10px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
+.mcal-hd{display:flex;align-items:center;flex-wrap:wrap;gap:2px;flex-shrink:0;width:100%;}
 .mcal-day.empty{background:transparent;border-color:transparent;min-height:0;padding:0}
 .mcal-day.in-trip{background:#e0262f18;border-color:#e0262f55}
 .mcal-day.start,.mcal-day.end{border-color:var(--red);box-shadow:0 0 8px #e0262f55;background:#e0262f28}
 .mcal-num{display:inline-block;font-weight:700;color:var(--silver);font-size:11px;font-variant-numeric:tabular-nums}
 .mcal-day.start .mcal-num,.mcal-day.end .mcal-num{color:var(--red)}
 .mcal-mark{display:inline-block;font-size:8px;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:var(--red);padding:0 4px;border-radius:2px;margin-left:3px;font-weight:700;vertical-align:middle;line-height:1.4}
-.mcal-evt{display:block;color:var(--txt);font-size:9px;line-height:1.25;margin-top:2px;overflow:hidden;word-break:break-word}
-.mcal-ins{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.mcal-evt{display:block;color:var(--txt);font-size:9px;line-height:1.25;margin-top:2px;overflow:hidden;word-break:break-word;min-height:0;max-height:2.6em}
+.mcal-ins{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto;padding-top:2px;flex-shrink:0;width:100%}
 .mcal-in{display:inline-block;font-weight:700;letter-spacing:.6px;font-size:8px;color:#fff;background:var(--red);border-radius:2px;padding:0 4px;line-height:1.5}
 .mcal-details{margin-top:8px;font-size:12px}
 .mcal-details summary{cursor:pointer;color:var(--red);letter-spacing:1px;font-size:11px;font-weight:700;text-transform:uppercase;list-style-position:outside}
@@ -896,7 +897,7 @@ body.light .mis{background:var(--panel2)}
 .mparty-table .abot{display:inline;width:auto;color:var(--txt);padding:0}
 @media(max-width:720px){
   .mcal-dow .full{display:none}.mcal-dow .short{display:inline}
-  .mcal-day{min-height:46px;padding:2px}
+  .mcal-day{min-height:58px;padding:2px}
   .mcal-evt{font-size:8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
   .mparty-table td,.mparty-table th{padding:6px 6px 6px 0}
 }
@@ -982,7 +983,7 @@ const MISSIONS=[
    {initials:'JR',name:'John Riley',email:'jrileysvcs@att.net'},
    {initials:'RR',name:'Rick Riley',email:'rriley284@gmail.com'},
    {callsign:'Ironhide',unit:'Cybertruck (RA-CT-001)',id:'RA-CT-001',email:'rileyautobots@mail.grokbot.com'}],
-  who:[{initials:'RR',name:'Rick Riley',start:'2026-12-21',end:'2026-12-26'}],
+  who:[{initials:'RR',name:'Rick Riley',start:'2026-12-21',end:'2026-12-26'},{initials:'KR',name:'Cpt. Kirklander',start:'2026-12-18',end:'2026-12-29'},{initials:'SR',name:'Sara Riley',start:'2026-12-18',end:'2026-12-29'}],
   source:'Mission brief Nov 27, 2026 \u00b7 revision: travel via Ironhide \u00b7 lodging not booked \u00b7 CityPass and attraction reservations to be made',
   milestones:[
    ['Fri Dec 18','Depart Austin in Ironhide \u00b7 road trip to NYC'],
@@ -1856,7 +1857,7 @@ function monthsInRange(start,end){
  return out;
 }
 function whoOnDay(m,k){
- const party=m.party||[];
+ const party=m.party||[],order=['RR','KR','SR'];
  return (m.who||[]).filter(w=>{
   const a=parseISODate(w.start||w.date),b=parseISODate(w.end||w.start||w.date);
   return a&&k>=ymd(a)&&k<=ymd(b||a);
@@ -1864,7 +1865,11 @@ function whoOnDay(m,k){
   const initials=w.initials||'';
   const name=w.name||((party.find(p=>p.initials===initials)||{}).name)||'';
   return {initials,name};
- }).filter(w=>w.initials);
+ }).filter(w=>w.initials).sort((a,b)=>{
+  const ia=order.indexOf(a.initials),ib=order.indexOf(b.initials);
+  const aa=ia<0?order.length:ia,bb=ib<0?order.length:ib;
+  return aa-bb||a.initials.localeCompare(b.initials);
+ });
 }
 function renderMissionCal(m){
  const span=missionSpan(m);if(!span)return '';
@@ -1888,7 +1893,7 @@ function renderMissionCal(m){
    const evHtml=(shown.length?shown:ev).map(e=>`<span class="mcal-evt">${esc(e.short||e.lab)}</span>`).join('');
    const whoHtml=who.length?`<span class="mcal-ins">${who.map(w=>`<span class="mcal-in" title="${esc(w.name?w.initials+' · '+w.name:w.initials)}">${esc(w.initials)}</span>`).join('')}</span>`:'';
    const cls=['mcal-day',inTrip?'in-trip':'',isStart?'start':'',isEnd?'end':'',ev.length?'has-evt':'',who.length?'has-who':''].filter(Boolean).join(' ');
-   cells.push(`<div class="${cls}" data-ymd="${k}" title="${esc(tip)}"><span class="mcal-num">${day}</span>${marks}${evHtml}${whoHtml}</div>`);
+   cells.push(`<div class="${cls}" data-ymd="${k}" title="${esc(tip)}"><span class="mcal-hd"><span class="mcal-num">${day}</span>${marks}</span>${evHtml}${whoHtml}</div>`);
   }
   return `<div class="mcal-month"><div class="mcal-month-name">${esc(name)}</div><div class="mcal-grid" role="grid" aria-label="${esc(name)}">${dows}${cells.join('')}</div></div>`;
  }).join('');
