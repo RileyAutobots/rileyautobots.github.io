@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-143020-fab786ac";</script>
+<script>window.MC_BUILD="20261127-143444-aabf1fbc";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -747,9 +747,10 @@ table{width:100%;border-collapse:collapse;font-size:11.5px}td,th{padding:5px 6px
 .role-hide{display:none!important}
 .sentry{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:700;font-size:10.5px;letter-spacing:1.5px;border:1px solid var(--line)}.sentry.on{color:#fff;background:#e0262f33;border-color:var(--red);box-shadow:0 0 10px #e0262f88;text-shadow:0 0 6px #ff3b4a;animation:sglow 2s infinite}@keyframes sglow{0%,100%{box-shadow:0 0 12px #e0262faa}50%{box-shadow:0 0 3px #e0262f44}}.sentry.off{color:var(--mut);background:#00000033}.sentry.unk{color:var(--mut);border-style:dashed}
 .card .top{gap:8px;align-items:flex-start}.who{display:flex;gap:10px;align-items:center;min-width:0}.who>div{min-width:0}
-.ava{width:48px;height:48px;flex:none;display:block;filter:drop-shadow(0 0 5px var(--sc));transition:filter .3s}
-.card:hover .ava{filter:drop-shadow(0 0 9px var(--sc))}
-@media (max-width:600px){.ava{width:40px;height:40px}}
+.ava-wrap{position:relative;width:44px;height:44px;flex:none;display:block;filter:drop-shadow(0 0 4px var(--sc));transition:filter .3s}
+.card:hover .ava-wrap{filter:drop-shadow(0 0 9px var(--sc))}
+.ava-wrap .ava{width:44px;height:44px;display:block;overflow:visible;filter:none}
+@media (max-width:600px){.ava-wrap,.ava-wrap .ava{width:40px;height:40px}}
 .card .owner b{font-size:11px;color:var(--red)}
 /* real map */
 #mapll{height:480px;border-radius:8px;border:1px solid var(--line);background:#0b0e14;z-index:0}
@@ -810,8 +811,8 @@ button.soonbtn:hover{box-shadow:none;border-color:var(--line);opacity:.75}
 .pin .hdg{position:absolute;left:22px;top:22px;width:0;height:0;transform:rotate(var(--h)) translateY(-27px);transform-origin:0 0;pointer-events:none;z-index:2}
 .pin .hdg:before{content:"";position:absolute;left:-6px;top:-9px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--cyan);filter:drop-shadow(0 0 3px var(--cyan))}
 .pin.stale{opacity:.6}.pin.insvc,.pin.stale.insvc{opacity:1}.pin.insvc>span:not(.svc-wrench){border-color:var(--warn);color:var(--warn);box-shadow:0 0 8px #ffc53166}.pin.stale .hdg:before{border-bottom-color:#8a93a3;filter:none}
-.pin .svc-wrench{position:absolute;left:50%;top:22px;width:34px;height:34px;transform:translate(-50%,-50%);z-index:3;pointer-events:none;display:block;line-height:0;filter:drop-shadow(0 0 4px #ffc531aa);animation:wrenchblink 1.4s ease-in-out infinite}
-.pin .svc-wrench svg{display:block;overflow:hidden;width:34px;height:34px;border-radius:50%}
+.pin .svc-wrench,.ava-wrap .svc-wrench{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);z-index:3;pointer-events:none;display:block;line-height:0;filter:drop-shadow(0 0 4px #ffc531aa);animation:wrenchblink 1.4s ease-in-out infinite}
+.pin .svc-wrench svg,.ava-wrap .svc-wrench svg{display:block;overflow:hidden;width:34px;height:34px;border-radius:50%}
 @keyframes wrenchblink{0%,100%{opacity:1}50%{opacity:0}}
 .fixage{font-weight:700;white-space:nowrap}.fixage.ok{color:#2ee66b}.fixage.old{color:#ffc531}.fixage.lk{color:#ffc531}
 .trackpill .fixage{font-weight:600}
@@ -1499,10 +1500,12 @@ ${P.n?`<text x="50" y="61" text-anchor="middle" style="fill:#2a303b;font:700 7px
 <rect x="36.4" y="18" width="1.6" height="22" rx=".8" fill="${P.a}"/><rect x="35.4" y="17" width="3.6" height="24" rx="1.8" fill="${P.a}" opacity=".25"/>
 <path d="M23.5,13.5 H35" stroke="#fff" stroke-width="1" stroke-linecap="round"/>
 <path d="M29,27 L25.5,33.5 L29,33.5 L27.5,39.5 L32.5,31.5 L29,31.5 L31,27 Z" fill="${P.a}" opacity=".9"/>`}
-const HEX='32,1 59,16.5 59,47.5 32,63 5,47.5 5,16.5';
-function avatar(b){const P=PORTRAITS[b.id];if(!P)return '';const p='pc'+b.id.replace(/\W/g,'');const c=b.status==='ok'?'#2ee66b':b.status==='critical'?'#ff3b4a':'#ffc531';
- return `<svg class="ava" viewBox="0 0 64 64" style="--sc:${c}" role="img" aria-label="${b.callsign} portrait"><defs><clipPath id="${p}h"><polygon points="${HEX}"/></clipPath></defs><g clip-path="url(#${p}h)">${portraitArt(P,p)}</g><polygon points="${HEX}" fill="none" stroke="${c}" stroke-width="2.6"/></svg>`}
-function mapPortrait(b){const P=PORTRAITS[b.id];const p='pm'+b.id.replace(/\W/g,'');
+function isInService(b){return !!(b.tesla&&(b.tesla.in_service||b.tesla.location_override))}
+function pinRing(b){const ins=isInService(b),c=ins?'var(--warn)':SC[b.status];return (ins||(b.status&&b.status!=='ok'))?c:'var(--red)'}
+function svcWrench(){return `<span class="svc-wrench" title="In service"><svg viewBox="0 0 16 16" width="34" height="34" aria-hidden="true"><circle cx="8" cy="8" r="7.7" fill="#0b0e14" fill-opacity="0.72"/><g transform="translate(1.5 1.4) scale(0.55)"><path fill="#ffc531" d="M22.7 19.1l-9.2-9.2c.6-1.6.4-3.5-.7-4.9-1.4-1.8-3.8-2.3-5.8-1.3l3.1 3.1-2.8 2.8-3.1-3.1c-1 2-.5 4.4 1.3 5.8 1.4 1.1 3.3 1.3 4.9.7l9.2 9.2c.4.4 1 .4 1.4 0l1.7-1.7c.4-.4.4-1 0-1.4z"/></g></svg></span>`}
+function avatar(b){if(!PORTRAITS[b.id])return '';const ins=isInService(b),ring=pinRing(b);
+ return `<span class="ava-wrap${ins?' insvc':''}" style="--sc:${ring}"><svg class="ava" viewBox="-20 -20 40 40" role="img" aria-label="${b.callsign} portrait"><circle r="17" fill="${ring}" opacity=".18"/><circle class="ring" r="17" stroke="${ring}"/><g>${mapPortrait(b,'pc')}</g></svg>${ins?svcWrench():''}</span>`}
+function mapPortrait(b,pfx){const P=PORTRAITS[b.id];const p=(pfx||'pm')+b.id.replace(/\W/g,'');
  const ins=b.tesla&&(b.tesla.in_service||b.tesla.location_override);
  const badge=b.mode==='charging'&&!ins?`<g transform="translate(11,-11)"><circle r="6" fill="#0b0e14" stroke="var(--cyan)" stroke-width="1"/><path d="M-1.4,-4 L2,-0.6 L0,-0.6 L1.4,4 L-2,0.4 L0,0.4 Z" fill="var(--cyan)"/></g>`
   :(b.mode==='repair'||ins)?`<g transform="translate(11,-11)"><circle r="6" fill="#0b0e14" stroke="#ffc531" stroke-width="1"/><path d="M-2.2,-2.5 l5,5 M2.2,-2.5 l-5,5" stroke="#ffc531" stroke-width="1.6"/></g>`:'';
@@ -1592,9 +1595,9 @@ function mapRail(){const el=$('#mapll');if(!el||!map)return null;
  return rail}
 function focusList(){const rail=mapRail();if(!rail)return;
  let box=rail.querySelector('.focuslist');
- if(!box){box=L.DomUtil.create('div','focuslist',rail);box.setAttribute('role','navigation');box.setAttribute('aria-label','Focus Mode');
+ if(!box){box=L.DomUtil.create('div','focuslist',rail);box.setAttribute('role','navigation');box.setAttribute('aria-label','Missions');
   const bots=rail.querySelector('.botlist');if(bots)rail.insertBefore(box,bots);
-  box.innerHTML='<button type="button" class="focuslist-toggle" aria-expanded="true" aria-controls="focuslist-items">Focus Mode</button><ul id="focuslist-items" class="focuslist-items"></ul>';
+  box.innerHTML='<button type="button" class="focuslist-toggle" aria-expanded="true" aria-controls="focuslist-items">Missions</button><ul id="focuslist-items" class="focuslist-items"></ul>';
   box.querySelector('.focuslist-toggle').onclick=()=>{const c=box.classList.toggle('collapsed');box.querySelector('.focuslist-toggle').setAttribute('aria-expanded',String(!c))}}
  const ul=box.querySelector('.focuslist-items');if(!ul)return;
  const list=upcomingMissions();
@@ -1621,14 +1624,13 @@ function focusBot(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;const 
   const ic=m._icon;if(ic){ic.classList.add('sel');const pin=ic.querySelector('.pin');if(pin)pin.classList.add('sel')}};
  map.flyTo(ll,z,{duration:far?1.6:1.0});map.once('moveend',reveal);reveal()}
 function setMapTheme(light){if(tiles)tiles.setUrl(light?TILES.light:TILES.dark)}
-function pinHTML(b){const t=b.tesla,ins=!!(t&&(t.in_service||t.location_override));
- const c=ins?'var(--warn)':SC[b.status];
- const ring=(ins||(b.status&&b.status!=='ok'))?c:'var(--red)';
+function pinHTML(b){const t=b.tesla,ins=isInService(b);
+ const ring=pinRing(b);
  const inner=PORTRAITS[b.id]?mapPortrait(b):`<g>${shape(b)}</g>`;
  const f=fixInfo(t),hd=(!ins&&t&&t.heading!=null)?`<i class="hdg" style="--h:${Math.round(t.heading)}deg" title="Heading ${Math.round(t.heading)}°"></i>`:'';
  const home=b.id==='RA-CT-001'&&!ironGPS(t);
  const label=ins?`${b.callsign} · In service`:home?`${b.callsign} · Home`:`${b.callsign}`;
- const wrench=ins?`<span class="svc-wrench" title="In service"><svg viewBox="0 0 16 16" width="34" height="34" aria-hidden="true"><circle cx="8" cy="8" r="7.7" fill="#0b0e14" fill-opacity="0.72"/><g transform="translate(1.5 1.4) scale(0.55)"><path fill="#ffc531" d="M22.7 19.1l-9.2-9.2c.6-1.6.4-3.5-.7-4.9-1.4-1.8-3.8-2.3-5.8-1.3l3.1 3.1-2.8 2.8-3.1-3.1c-1 2-.5 4.4 1.3 5.8 1.4 1.1 3.3 1.3 4.9.7l9.2 9.2c.4.4 1 .4 1.4 0l1.7-1.7c.4-.4.4-1 0-1.4z"/></g></svg></span>`:'';
+ const wrench=ins?svcWrench():'';
  const hits=focusedMissionBots(),onMis=hits.size>0,hit=onMis&&hits.has(b.id);
  return `<div class="pin${isTr(b.id)?' tracked':''}${selBot===b.id?' sel':''}${hit?' mhilit':''}${onMis&&!hit?' mdim':''}${f&&!f.live&&!ins?' stale':''}${ins?' insvc':''}${home?' home':''}" style="--sc:${ring}">${hd}<svg viewBox="-20 -20 40 40" width="44" height="44"><circle r="17" fill="${ring}" opacity=".18"/><circle class="ring" r="17" stroke="${ring}"/><g class="morph">${inner}</g></svg>${wrench}<span>${label}</span></div>`}
 
