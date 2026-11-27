@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-131630-e1100ef4";</script>
+<script>window.MC_BUILD="20261127-132320-89b9a5aa";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -851,8 +851,6 @@ body.light .mis{background:var(--panel2)}
 .mabots button.abot:hover{background:transparent;border:0;box-shadow:none;color:var(--cyan)}
 
 .mthreat{margin-top:8px;font-size:12px;border-left:3px solid var(--warn);padding:4px 8px;background:#ffc53112}
-.mplan{margin-top:12px}
-.mplan h4{margin-top:0}
 .menergon{margin-top:8px;border:1px solid #e8c36a55;border-left:3px solid #e8c36a;border-radius:6px;padding:10px 12px;background:#e8c36a12;font-size:12px}
 .menergon h5{margin:0 0 4px;letter-spacing:1.6px;text-transform:uppercase;color:#e8c36a;font-size:11px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
 .menergon h5 span{letter-spacing:.3px;text-transform:none;color:var(--mut);font-weight:600;font-size:11px}
@@ -942,7 +940,11 @@ body.light .focuslist-toggle{color:var(--red)}
 @media (max-width:900px){.botlist-items{max-height:148px}.focuslist-items{max-height:120px}}
 @media (max-width:700px){.map-rail{left:8px;bottom:10px;min-width:132px;max-width:52vw}.botlist-items,.focuslist-items{max-height:none}.botlist-items button,.focuslist-items button{padding:5px 7px;font-size:12px}}
 
-.card{position:relative}.mutebtn{position:absolute;right:8px;bottom:8px;font-size:12px;padding:2px 6px;opacity:.55}.mutebtn:hover{opacity:1}
+.card{position:relative}
+.card.has-energon{grid-column:span 2;min-width:0}
+.card .menergon{margin-top:10px}
+@media (max-width:700px){.card.has-energon{grid-column:auto}}
+.mutebtn{position:absolute;right:8px;bottom:8px;font-size:12px;padding:2px 6px;opacity:.55}.mutebtn:hover{opacity:1}
 .mutedrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--panel2);font-size:12px;opacity:.85}
 .mutedrow>button{font-size:12px;padding:3px 9px}.mchip{border:1px solid var(--line);border-radius:12px;padding:2px 4px 2px 9px;color:var(--mut)}.mchip button{font-size:10px;padding:0 5px;border-radius:10px}
 /* alerts beside Team Analytics; full row when Analytics is hidden for the role; Turo full row when it would sit alone */
@@ -1013,7 +1015,7 @@ const MISSIONS=[
    ['Holiday markets','Bryant Park Winter Village. A short walk north of the Empire State Building after the Mon Dec 21 visit. Holiday shops listed Mon\u2013Fri 11am\u20138pm, Sat\u2013Sun 10am\u20138pm (Oct 28, 2026\u2013Jan 3, 2027); holiday hours may vary. https://bryantpark.org/activities/holiday-shops'],
    ['9/11 Memorial','Plan as its own stop \u2014 proposed as the fifth CityPASS pick on a later day (not Dec 21\u201324), so it is not stacked against the ferry or Christmas Eve. Reserve in the My CityPASS app. Museum hours are 9am\u20137pm, last entry 5:30pm; also open every Tuesday in December 2026. The museum is closed Christmas Day (Dec 25). The outdoor Memorial is free and open daily 8am\u20138pm. https://www.citypass.com/new-york/911-memorial-museum \u00b7 https://www.911memorial.org/visit']],
   energon:{
-   title:'Energon budget',
+   title:'Energon budget \u00b7 Operation Leo Cub',
    subtitle:'Forecast \u00b7 Nov 27, 2026',
    vehicle:'Ironhide \u00b7 Cybertruck (RA-CT-001) \u2014 only Autobot on this mission',
    totalMi:3648,
@@ -1028,6 +1030,7 @@ const MISSIONS=[
   },
   threats:'Coordinate dates with Cpt. Kirklander and Sara around the baby\'s schedule; keep newborn visits short. Pick 1 big attraction per day. Buy CityPass and tickets online in advance. Attractions party: group of 3 (Rick, John, Carol).',
   updates:[
+   {t:'2026-11-27T13:22:00-06:00',msg:'Energon budget moved to Ironhide\u2019s Spark Card.'},
    {t:'2026-11-27T13:14:00-06:00',msg:'Energon budget added under Planning — Ironhide charging forecast for the Austin–NYC round trip.'},
    {t:'2026-11-27T13:05:37-06:00',msg:'Daily attractions proposed for Dec 21–24.'},
    {t:'2026-11-27T11:30:00-06:00',msg:'Revision: Autobots roster added \u2014 Ironhide (Cybertruck RA-CT-001) assigned.'},
@@ -1658,10 +1661,10 @@ function tip(e,b){const t=$('#tip');t.style.display='block';t.style.left=e.clien
  t.innerHTML=`<b>${b.callsign}</b> · ${b.id}<br>Mode: ${b.mode} · Spark ${sparkCaption(b)}<br>${mis(b)}`}
 /* ---- cards ---- */
 function isIdle(b){return !missions.some(m=>m.col==='active'&&m.bot===b.callsign)&&b.mode!=='repair'&&b.mode!=='charging'&&b.mode!=='no feed'}
-function renderCards(){$('#cards').innerHTML=fleet.filter(b=>!isMuted(b)).map(b=>`<div class="card ${isIdle(b)?'idle':''}" data-card="${b.id}"><div class="top"><div class="who">${avatar(b)}<div><b>${b.callsign}</b><div class="mut">${b.name} · ${b.id}</div>${b.owner?`<div class="mut owner">Owner: <b>${b.owner}</b></div>`:''}${b.role&&!b.name.includes(b.role.replace(/^Tesla /,''))?`<div class="mut owner">Role: <b>${b.role}</b></div>`:''}${b.cardTag?`<div class="ctag">${b.cardTag}</div>`:''}${(b.tesla&&b.tesla.in_service)?`<div class="rtag">In service</div>`:(b.pendingTag?`<div class="rtag">🔧 ${b.pendingTag}</div>`:'')}${missionTag(b)}</div></div><span>${warnCount(b)?`<span class="wbadge" title="Warnings from Tesla in the last 24 h">⚠ ${warnCount(b)}</span> `:''}<span class="pill" style="border-color:${SC[b.status]};color:${SC[b.status]}">${(b.tesla&&b.tesla.in_service)?'In service':b.mode}</span></span></div>
+function renderCards(){$('#cards').innerHTML=fleet.filter(b=>!isMuted(b)).map(b=>`<div class="card ${isIdle(b)?'idle':''}${b.id==='RA-CT-001'&&typeof ironhideEnergon==='function'&&ironhideEnergon()?' has-energon':''}" data-card="${b.id}"><div class="top"><div class="who">${avatar(b)}<div><b>${b.callsign}</b><div class="mut">${b.name} · ${b.id}</div>${b.owner?`<div class="mut owner">Owner: <b>${b.owner}</b></div>`:''}${b.role&&!b.name.includes(b.role.replace(/^Tesla /,''))?`<div class="mut owner">Role: <b>${b.role}</b></div>`:''}${b.cardTag?`<div class="ctag">${b.cardTag}</div>`:''}${(b.tesla&&b.tesla.in_service)?`<div class="rtag">In service</div>`:(b.pendingTag?`<div class="rtag">🔧 ${b.pendingTag}</div>`:'')}${missionTag(b)}</div></div><span>${warnCount(b)?`<span class="wbadge" title="Warnings from Tesla in the last 24 h">⚠ ${warnCount(b)}</span> `:''}<span class="pill" style="border-color:${SC[b.status]};color:${SC[b.status]}">${(b.tesla&&b.tesla.in_service)?'In service':b.mode}</span></span></div>
  <div class="mut" style="margin-top:6px">Spark ${sparkCaption(b)}</div><div class="bar ${hasSp(b)&&b.spark<25?'lo':''}"><i style="width:${hasSp(b)?b.spark:0}%"></i></div>${teslaLine(b)}${tireSummary(b)}
  <div class="mut">${mis(b)}${isIdle(b)?' · <span style="color:var(--cyan)">AVAILABLE</span>':''}</div>${b.id==='RA-CT-001'?'':`<div class="bar"><i style="width:${b.prog}%;background:linear-gradient(90deg,var(--red),var(--blue))"></i></div>`}
- <div class="acts">${trackBtn(b)}<button data-a="det" data-id="${b.id}">Details</button>${soonBtns(b)}${b.id==='RA-CT-001'?'<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app · needs Sentry Mode on + Premium Connectivity">📹 Live Camera</button>':''}</div>${muteBtn(b)}</div>`).join('')+mutedRow();syncCoinSpins()}
+ <div class="acts">${trackBtn(b)}<button data-a="det" data-id="${b.id}">Details</button>${soonBtns(b)}${b.id==='RA-CT-001'?'<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app · needs Sentry Mode on + Premium Connectivity">📹 Live Camera</button>':''}</div>${muteBtn(b)}${b.id==='RA-CT-001'?renderEnergon():''}</div>`).join('')+mutedRow();syncCoinSpins()}
 document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
  if(a==='soon'){e.preventDefault();return hint(e.target,`${e.target.dataset.n} · display only, not connected yet`)}
  if(a==='botlist'){e.preventDefault();return focusBot(e.target.dataset.id)}
@@ -1939,17 +1942,22 @@ function renderParty(m){
  return `<h4 style="margin-top:10px">Party</h4><div class="mparty"><table class="mparty-table"><thead><tr><th>Who</th><th>Name</th><th>Email</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function usd(n){return '$'+Math.round(n).toLocaleString('en-US')}
-function renderPlanning(m){
-  const e=m.energon;if(!e)return '';
+function ironhideEnergon(){
+  const list=(typeof MS!=='undefined'?MS:typeof MISSIONS!=='undefined'?MISSIONS:[]);
+  const m=list.find(x=>x&&x.id==='olc'&&x.energon&&x.vehicleId==='RA-CT-001');
+  return m?m.energon:null;
+}
+function renderEnergon(){
+  const e=ironhideEnergon();if(!e)return '';
+  const title=e.title||'Energon budget \u00b7 Operation Leo Cub';
   const legs=(e.legs||[]).map(L=>`<tr><td>${esc(L.name)}</td><td class="num">${Number(L.mi).toLocaleString('en-US')} mi</td><td class="num">${Number(L.kwh.expected).toLocaleString('en-US')} kWh</td><td class="num">${usd(L.cost.expected)} <span class="mut">${usd(L.cost.low)}\u2013${usd(L.cost.high)}</span></td></tr>`).join('');
-  return `<div class="mplan"><h4>Planning</h4>
-  <div class="menergon">
-   <h5>${esc(e.title||'Energon budget')}<span>${esc(e.subtitle||'')}</span></h5>
+  return `<div class="menergon">
+   <h5>${esc(title)}<span>${esc(e.subtitle||'')}</span></h5>
    <div class="mut">${esc(e.vehicle||'')}</div>
    <div class="menergon-tot"><span>Expected <b>${usd(e.cost.expected)}</b></span><span>Range ${usd(e.cost.low)}\u2013${usd(e.cost.high)}</span><span class="mut">${Number(e.kwh.expected).toLocaleString('en-US')} kWh expected (${Number(e.kwh.low).toLocaleString('en-US')}\u2013${Number(e.kwh.high).toLocaleString('en-US')} kWh) \u00b7 ${Number(e.totalMi).toLocaleString('en-US')} mi</span></div>
    <table><thead><tr><th>Leg</th><th class="num">Miles</th><th class="num">Energy</th><th class="num">Cost (est.)</th></tr></thead><tbody>${legs}</tbody></table>
    <div class="assum">${esc(e.assumptions||'')}</div>
-  </div></div>`;
+  </div>`;
 }
 function renderMissions(){const el=document.getElementById('missions');if(!el)return;
  const ct=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' CT';
@@ -1964,7 +1972,6 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
   ${renderMissionCal(m)}
   ${renderParty(m)}
   ${(abots||liveStrip(m))?`<h4 style="margin-top:10px">Autobots</h4>${abots?`<ol class="mabots">${abots}</ol>`:''}${liveStrip(m)}`:''}
-  ${renderPlanning(m)}
   ${objs?`<h4 style="margin-top:10px">Objectives</h4><ol class="mobj">${objs}</ol>`:''}
   ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`}).join('');syncCoinSpins()}
