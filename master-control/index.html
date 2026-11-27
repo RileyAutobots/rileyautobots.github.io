@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-122404-524ab9be";</script>
+<script>window.MC_BUILD="20261127-122633-fed7ce37";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -821,8 +821,9 @@ body.light .mis{background:var(--panel2)}
 .coinspin{position:relative;width:150px;height:150px;perspective:700px;flex-shrink:0;display:block}
 .coinspin-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:coin-spin 6s linear infinite;will-change:transform}
 .coinspin-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 14px #22e4ff55;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
-.coinspin-front{transform:translateZ(1px)}
-.coinspin-back{transform:rotateY(180deg) translateZ(1px);filter:sepia(.3) saturate(1.4) brightness(1.08)}
+.coinspin-front{transform:translateZ(5px)}
+.coinspin-back{transform:rotateY(180deg) translateZ(5px);filter:sepia(.4) saturate(1.45) brightness(1.1)}
+.coinspin-inner::after{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:10px;margin-left:-5px;border-radius:2px;background:linear-gradient(180deg,#f3d984,#b8891a 42%,#6e5010);transform:rotateY(90deg);pointer-events:none}
 @keyframes coin-spin{to{transform:rotateY(360deg)}}
 .coinspin-sm{width:24px;height:24px;perspective:240px;display:inline-block;vertical-align:middle}
 .coinspin-sm .coinspin-face{border-width:1px;box-shadow:none}
@@ -960,8 +961,8 @@ const MISSIONS=[
    {initials:'SR',name:'Sara Riley',email:'sara@sararachele.com'},
    {initials:'CR',name:'Carol Reimer',email:'creimer@mindspring.com'},
    {initials:'JR',name:'John Riley',email:'jrileysvcs@att.net'},
-   {callsign:'Ironhide',unit:'Cybertruck (RA-CT-001)',id:'RA-CT-001',email:'rileyautobots@mail.grokbot.com'},
-   {initials:'RR',name:'Rick Riley',email:'rriley284@gmail.com'}],
+   {initials:'RR',name:'Rick Riley',email:'rriley284@gmail.com'},
+   {callsign:'Ironhide',unit:'Cybertruck (RA-CT-001)',id:'RA-CT-001',email:'rileyautobots@mail.grokbot.com'}],
   source:'Mission brief Nov 27, 2026 \u00b7 revision: travel via Ironhide \u00b7 lodging not booked \u00b7 CityPass and attraction reservations to be made',
   milestones:[
    ['Fri Dec 18','Depart Austin in Ironhide \u00b7 road trip to NYC'],
