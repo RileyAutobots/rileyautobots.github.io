@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-132320-89b9a5aa";</script>
+<script>window.MC_BUILD="20261127-132601-45caa38e";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1605,9 +1605,8 @@ function ensureIronhideVisible(){
     map.flyTo(ll, Math.max(map.getZoom(),14), {duration:.9});
   }
 }
-/* Screen-space declutter: pins whose true spots fall within 46 px at the current zoom fan out around their
-   centroid, with a thin leader line + dot back to the true position (tooltip/drawer always show true coords). */
-let leaders=null;
+/* Screen-space declutter: pins that would fully cover each other get a tiny ring offset around
+   their true spots so icons stay as close as possible to real coordinates. No leader lines. */
 /* ---- Track: follow one asset on the map ---- */
 let track={id:(()=>{try{return localStorage.getItem('rmc.track')||null}catch(_){return null}})(),paused:false,msg:''};
 const isTr=id=>track.id===id;
@@ -1631,26 +1630,23 @@ function hint(el,msg){document.querySelectorAll('.hint').forEach(x=>x.remove());
  h.style.left=Math.max(8,Math.min(innerWidth-h.offsetWidth-8,r.left+r.width/2-h.offsetWidth/2))+'px';h.style.top=(r.top-h.offsetHeight-8<4?r.bottom+8:r.top-h.offsetHeight-8)+'px';setTimeout(()=>h.remove(),1800)}
 const trackBtn=b=>`<button class="trk ${isTr(b.id)?(track.paused?'paused':'on'):''}" data-a="track" data-id="${b.id}">${isTr(b.id)?(track.paused?'◎ Paused':'◉ Tracking'):'◎ Track'}</button>`;
 const fx=id=>isTr(id)||id==='RA-CT-001';
-function spread(){const pts=fleet.filter(b=>onMap(b)&&!fx(b.id)).map(b=>({b,ll:botLL(b)}));pts.forEach(o=>o.p=map.latLngToLayerPoint(o.ll));
+function spread(){const GAP=22;const pts=fleet.filter(b=>onMap(b)&&!fx(b.id)).map(b=>({b,ll:botLL(b)}));pts.forEach(o=>o.p=map.latLngToLayerPoint(o.ll));
  const used=new Set(),out={};
  pts.forEach(o=>{if(used.has(o.b.id))return;const g=[o];used.add(o.b.id);let grew=true;
-  while(grew){grew=false;pts.forEach(q=>{if(!used.has(q.b.id)&&g.some(m=>m.p.distanceTo(q.p)<46)){g.push(q);used.add(q.b.id);grew=true}})}
-  if(g.length===1){out[o.b.id]={ll:o.ll,moved:false};return}
-  const cx=g.reduce((s,m)=>s+m.p.x,0)/g.length,cy=g.reduce((s,m)=>s+m.p.y,0)/g.length,R=Math.max(48,92*g.length/(2*Math.PI));
-  g.sort((m,n)=>Math.atan2(m.p.y-cy,m.p.x-cx)-Math.atan2(n.p.y-cy,n.p.x-cx)).forEach((m,i)=>{const t=-Math.PI/2+i*2*Math.PI/g.length;
-   out[m.b.id]={ll:map.layerPointToLatLng(L.point(cx+R*1.35*Math.cos(t),cy+R*.78*Math.sin(t))),true:m.ll,moved:true}})});
- // relax: push any pins still within 62 px apart (incl. fanned pins landing on singles)
- fleet.filter(b=>onMap(b)&&fx(b.id)).forEach(b=>{out[b.id]={ll:botLL(b),moved:false}});
+  while(grew){grew=false;pts.forEach(q=>{if(!used.has(q.b.id)&&g.some(m=>m.p.distanceTo(q.p)<GAP+4)){g.push(q);used.add(q.b.id);grew=true}})}
+  if(g.length===1){out[o.b.id]={ll:o.ll,true:o.ll,moved:false};return}
+  const cx=g.reduce((s,m)=>s+m.p.x,0)/g.length,cy=g.reduce((s,m)=>s+m.p.y,0)/g.length,n=g.length,r=GAP/(2*Math.sin(Math.PI/Math.max(n,2)));
+  g.sort((a,b)=>Math.atan2(a.p.y-cy,a.p.x-cx)-Math.atan2(b.p.y-cy,b.p.x-cx)).forEach((m,i)=>{const t=-Math.PI/2+i*2*Math.PI/n;
+   out[m.b.id]={ll:map.layerPointToLatLng(L.point(cx+r*Math.cos(t),cy+r*Math.sin(t))),true:m.ll,moved:true}})});
+ fleet.filter(b=>onMap(b)&&fx(b.id)).forEach(b=>{const ll=botLL(b);out[b.id]={ll,true:ll,moved:false}});
  const ids=Object.keys(out),D={};ids.forEach(i=>D[i]=map.latLngToLayerPoint(out[i].ll));
  for(let it=0;it<40;it++){let hit=false;for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const a=D[ids[i]],c=D[ids[j]];let dx=c.x-a.x,dy=c.y-a.y,dd=Math.hypot(dx,dy)||.01;
-  if(dd<62){hit=true;const ti=fx(ids[i]),tj=fx(ids[j]),k=(62-dd)/(ti||tj?1:2)/dd;dx*=k;dy*=k;if(!ti)D[ids[i]]=L.point(a.x-dx,a.y-dy);if(!tj)D[ids[j]]=L.point(c.x+dx,c.y+dy)}}if(!hit)break}
- ids.forEach(i=>{const o=out[i],ll=map.layerPointToLatLng(D[i]),t=o.true||o.ll;const mv=!fx(i)&&map.latLngToLayerPoint(t).distanceTo(D[i])>3;out[i]={ll:mv?ll:t,true:t,moved:mv}});
+  if(dd<GAP){hit=true;const ti=fx(ids[i]),tj=fx(ids[j]),k=(GAP-dd)/(ti||tj?1:2)/dd;dx*=k;dy*=k;if(!ti)D[ids[i]]=L.point(a.x-dx,a.y-dy);if(!tj)D[ids[j]]=L.point(c.x+dx,c.y+dy)}}if(!hit)break}
+ ids.forEach(i=>{const o=out[i],ll=map.layerPointToLatLng(D[i]),t=o.true||o.ll;const mv=!fx(i)&&map.latLngToLayerPoint(t).distanceTo(D[i])>2;out[i]={ll:mv?ll:t,true:t,moved:mv}});
  return out}
 function drawBots(){if(!map)return;const pos=spread();setTimeout(edgeInd,0);setTimeout(()=>{followTracked();trackPill();ensureIronhideVisible();mapStatus()},0);
- if(!leaders){leaders=L.layerGroup().addTo(map);map.on('zoomend',drawBots)}leaders.clearLayers();
+ if(!drawBots._zoom){drawBots._zoom=true;map.on('zoomend',drawBots)}
  fleet.forEach(b=>{if(!onMap(b)||isMuted(b)){if(mk[b.id]){map.removeLayer(mk[b.id]);delete mk[b.id]}return}const P=pos[b.id],ll=P.ll;let m=mk[b.id];
-  if(P.moved){L.polyline([P.true,ll],{color:SC[b.status].includes('ok')?'#2ee66b':SC[b.status].includes('warn')?'#ffc531':'#ff3b4a',weight:1,opacity:.6,interactive:false}).addTo(leaders);
-   L.circleMarker(P.true,{radius:2.5,color:'#e6e9ee',weight:1,fillColor:'#0b0e14',fillOpacity:1,interactive:false}).addTo(leaders)}
   if(!m){m=mk[b.id]=L.marker(ll,{title:b.callsign,riseOnHover:true,icon:L.divIcon({className:'botpin',html:'',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(map);
    m.on('click',()=>{pauseFollowIfOther(b.id);selBot=b.id;botList();openDrawer(b.id)});m.on('mouseover',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mousemove',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mouseout',()=>$('#tip').style.display='none')}
   else m.setLatLng(ll);
