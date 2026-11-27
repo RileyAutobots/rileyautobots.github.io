@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-133306-d03af80b";</script>
+<script>window.MC_BUILD="20261127-134043-1fa2f148";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -816,6 +816,15 @@ button.soonbtn:hover{box-shadow:none;border-color:var(--line);opacity:.75}
 .mis .msub{font-size:12px;color:var(--red);letter-spacing:.3px;margin:0 0 4px;line-height:1.45;text-transform:none}
 .mis ol.mobj li{display:block}
 .mis ol.mobj b{display:block;min-width:0;margin-bottom:2px;color:var(--red)}
+.mobj-panel{margin-top:10px;scroll-margin-top:96px}
+.mobj-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:0 0 6px}
+.mobj-head h4{margin:0}
+.mobj-when{font-size:12px;color:var(--silver);letter-spacing:.3px;text-transform:none}
+.mobj-all{font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;background:transparent;color:var(--red);border:1px solid var(--red);border-radius:3px;padding:2px 8px}
+.mobj-all:hover{background:#e0262f22;color:var(--silver);border-color:var(--silver)}
+.mis ol.mobj li.mobj-group{border-bottom:0;padding:10px 0 2px;font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}
+.mis ol.mobj li.mobj-group:first-child{padding-top:2px}
+.mis ol.mobj li.mobj-none{border-bottom:0;color:var(--mut);font-style:italic}
 .mis{display:grid;grid-template-columns:150px 1fr 1fr;gap:16px;background:linear-gradient(135deg,#1a0d10,#0d1426);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:14px}
 .mis.sel{border-color:var(--red);box-shadow:0 0 16px #e0262f66}
 body.light .mis{background:var(--panel2)}
@@ -863,6 +872,10 @@ body.light .mis{background:var(--panel2)}
 .mcal-dow{text-align:center;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);padding:2px 0}
 .mcal-dow .short{display:none}
 .mcal-day{min-height:54px;background:#00000033;border:1px solid var(--line);border-radius:4px;padding:3px 4px;font-size:10px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
+.mcal-day:not(.empty){cursor:pointer}
+.mcal-day:not(.empty):hover{border-color:var(--red);background:#e0262f30}
+.mcal-day.picked{border-color:#ff6b70;box-shadow:0 0 12px #ff3b3baa;background:#e0262f40}
+.mcal-day.picked .mcal-num{color:#ff6b70}
 .mcal-hd{display:flex;align-items:center;flex-wrap:wrap;gap:2px;flex-shrink:0;width:100%;}
 .mcal-day.empty{background:transparent;border-color:transparent;min-height:0;padding:0}
 .mcal-day.in-trip{background:#e0262f18;border-color:#e0262f55}
@@ -1517,6 +1530,12 @@ let selMission=null;
 try{selMission=localStorage.getItem('rmc.selMission')||null}catch(_){}
 function saveSelMission(){try{if(selMission)localStorage.setItem('rmc.selMission',selMission);else localStorage.removeItem('rmc.selMission')}catch(_){}}
 function todayCT(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})}
+let selObjDate=(()=>{try{const v=localStorage.getItem('rmc.objDate');if(v==='all')return null;if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v))return v}catch(_){}
+ return todayCT()})();
+function saveSelObjDate(){try{selObjDate?localStorage.setItem('rmc.objDate',selObjDate):localStorage.setItem('rmc.objDate','all')}catch(_){}}
+function setObjDate(k,mid){selObjDate=k||null;saveSelObjDate();renderMissions();
+ if(!mid)return;const panel=document.getElementById('daily-objectives-'+mid);if(!panel)return;
+ panel.scrollIntoView({behavior:'smooth',block:'start'});panel.classList.remove('flash');void panel.offsetWidth;panel.classList.add('flash')}
 function isUpcomingMission(m){const st=String(m&&m.status||'').toUpperCase();if(st==='COMPLETE')return false;const span=typeof missionSpan==='function'?missionSpan(m):null;if(span&&span.end&&ymd(span.end)<todayCT())return false;return true}
 function upcomingMissions(){return (typeof MS==='undefined'?[]:MS).filter(isUpcomingMission)}
 function mapRail(){const el=$('#mapll');if(!el||!map)return null;
@@ -1820,6 +1839,44 @@ function whoOnDay(m,k){
   return aa-bb||a.initials.localeCompare(b.initials);
  });
 }
+function objectiveSpan(title,text,rangeStart,rangeEnd){
+ const rs=rangeStart||new Date(2026,0,1),re=rangeEnd||new Date(2026,11,31);
+ const head=String(title||'').split('\u00b7')[0].trim();
+ let w=parseMilestoneWhen(head,rs,re)||parseMilestoneWhen(String(title||'').trim(),rs,re);
+ if(w)return w;
+ const body=String(text||'');
+ const cue=body.match(/(?:pairs with(?: the)?|after the|around|on|for)\s+((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+)?([A-Za-z]+\s+\d{1,2}(?:\s*[\u2013-]\s*(?:[A-Za-z]+\s+)?\d{1,2})?)/i);
+ if(!cue)return null;
+ return parseMilestoneWhen(((cue[1]||'')+cue[2]).trim(),rs,re);
+}
+function objectiveRows(m){
+ const span=missionSpan(m)||{start:new Date(2026,0,1),end:new Date(2026,11,31)};
+ return (m.objectives||[]).map(([d,t],i)=>({d,t,i,span:objectiveSpan(d,t,span.start,span.end)}));
+}
+function objOnDay(row,k){return !!(row.span&&ymd(row.span.start)<=k&&k<=ymd(row.span.end))}
+function renderDailyObjectives(m){
+ const rows=objectiveRows(m);if(!rows.length)return '';
+ const sel=selObjDate;
+ const shown=sel?rows.filter(r=>objOnDay(r,sel)):rows.slice();
+ if(!sel){
+  const dated=rows.filter(r=>r.span).sort((a,b)=>ymd(a.span.start).localeCompare(ymd(b.span.start))||ymd(a.span.end).localeCompare(ymd(b.span.end))||a.i-b.i);
+  const undated=rows.filter(r=>!r.span);
+  const item=r=>`<li data-obj="${r.i}"><b>${esc(r.d)}</b>${esc(r.t)}</li>`;
+  let html='',last='';
+  dated.forEach(r=>{
+   const a=ymd(r.span.start),b=ymd(r.span.end);
+   const head=a===b?fmtLong(r.span.start):fmtLong(r.span.start)+' \u2013 '+fmtLong(r.span.end);
+   if(head!==last){html+=`<li class="mobj-group">${esc(head)}</li>`;last=head}
+   html+=item(r);
+  });
+  if(undated.length){html+=`<li class="mobj-group">Throughout the trip</li>`+undated.map(item).join('')}
+  return `<div class="mobj-panel" id="daily-objectives-${esc(m.id)}"><div class="mobj-head"><h4>Daily Objectives</h4><span class="mobj-when">All days</span></div><ol class="mobj">${html}</ol></div>`;
+ }
+ const day=parseISODate(sel);
+ const when=day?fmtLong(day):sel;
+ const items=shown.length?shown.map(r=>`<li data-obj="${r.i}"><b>${esc(r.d)}</b>${esc(r.t)}</li>`).join(''):`<li class="mobj-none">No objectives</li>`;
+ return `<div class="mobj-panel" id="daily-objectives-${esc(m.id)}"><div class="mobj-head"><h4>Daily Objectives</h4><span class="mobj-when">${esc(when)}</span><button type="button" class="mobj-all" data-a="objall" data-m="${esc(m.id)}">Show all</button></div><ol class="mobj">${items}</ol></div>`;
+}
 function renderMissionCal(m){
  const span=missionSpan(m);if(!span)return '';
  const {start,end}=span,n=Math.round((end-start)/86400000)+1;
@@ -1841,8 +1898,9 @@ function renderMissionCal(m){
    const shown=ev.filter(e=>ymd(e.start)===ymd(e.end));
    const evHtml=((isStart||isEnd)&&m.calEndsLabel)?`<span class="mcal-evt">${esc(m.calEndsLabel)}</span>`:(shown.length?shown:ev).map(e=>`<span class="mcal-evt">${esc(e.short||e.lab)}</span>`).join('');
    const whoHtml=who.length?`<span class="mcal-ins">${who.map(w=>`<span class="mcal-in" title="${esc(w.name?w.initials+' · '+w.name:w.initials)}">${esc(w.initials)}</span>`).join('')}</span>`:'';
-   const cls=['mcal-day',inTrip?'in-trip':'',isStart?'start':'',isEnd?'end':'',ev.length?'has-evt':'',who.length?'has-who':''].filter(Boolean).join(' ');
-   cells.push(`<div class="${cls}" data-ymd="${k}" title="${esc(tip)}"><span class="mcal-hd"><span class="mcal-num">${day}</span>${marks}</span>${evHtml}${whoHtml}</div>`);
+   const picked=selObjDate===k?'picked':'';
+   const cls=['mcal-day',inTrip?'in-trip':'',isStart?'start':'',isEnd?'end':'',ev.length?'has-evt':'',who.length?'has-who':'',picked].filter(Boolean).join(' ');
+   cells.push(`<div class="${cls}" data-ymd="${k}" data-a="calday" role="button" tabindex="0" title="${esc(tip)}"><span class="mcal-hd"><span class="mcal-num">${day}</span>${marks}</span>${evHtml}${whoHtml}</div>`);
   }
   return `<div class="mcal-month"><div class="mcal-month-name">${esc(name)}</div><div class="mcal-grid" role="grid" aria-label="${esc(name)}">${dows}${cells.join('')}</div></div>`;
  }).join('');
@@ -1882,7 +1940,6 @@ function renderEnergon(){
 function renderMissions(){const el=document.getElementById('missions');if(!el)return;
  const ct=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' CT';
  el.innerHTML=MS.map(m=>{const up=[...(m.updates||[])].sort((a,b)=>new Date(b.t)-new Date(a.t));
-  const objs=(m.objectives||[]).map(([d,t])=>`<li><b>${esc(d)}</b>${esc(t)}</li>`).join('');
   const abots=(m.autobots||[]).map(a=>{
     const label=`<b>${esc(a.callsign||a.id||'')}</b>${esc(a.unit||a.name||'')}`;
     return a.id?`<li><button class="abot" data-a="gocard" data-id="${esc(a.id)}">${label}</button></li>`:`<li>${label}</li>`;
@@ -1892,7 +1949,7 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
   ${renderMissionCal(m)}
   ${renderParty(m)}
   ${(abots||liveStrip(m))?`<h4 style="margin-top:10px">Autobots</h4>${abots?`<ol class="mabots">${abots}</ol>`:''}${liveStrip(m)}`:''}
-  ${objs?`<h4 style="margin-top:10px">Objectives</h4><ol class="mobj">${objs}</ol>`:''}
+  ${renderDailyObjectives(m)}
   ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`}).join('')}
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
@@ -1900,9 +1957,17 @@ function toggleFocusMission(id){if(!id)return;selMission=selMission===id?null:id
 document.addEventListener('click',e=>{
  const fm=e.target.closest('[data-a="focusmis"]');
  if(fm){e.preventDefault();e.stopPropagation();return toggleFocusMission(fm.dataset.m)}
+ const day=e.target.closest('[data-a="calday"]');
+ if(day){e.preventDefault();e.stopPropagation();const k=day.dataset.ymd,mid=(day.closest('.mis')||{}).dataset.m;return setObjDate(selObjDate===k?null:k,mid)}
+ const all=e.target.closest('[data-a="objall"]');
+ if(all){e.preventDefault();e.stopPropagation();return setObjDate(null,all.dataset.m)}
  const t=e.target.closest('[data-a="gomis"],[data-a="gocard"]');if(!t)return;e.preventDefault();
  if(t.dataset.a==='gomis'){$('#drawer').classList.remove('open');flash(document.getElementById('mission-'+t.dataset.m))}
  else flash(document.querySelector(`.card[data-card="${t.dataset.id}"]`))});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const day=e.target.closest('[data-a="calday"]');if(!day)return;
+ e.preventDefault();const k=day.dataset.ymd,mid=(day.closest('.mis')||{}).dataset.m;setObjDate(selObjDate===k?null:k,mid)});
 drawMapBase();refresh();setTimeout(()=>map&&map.invalidateSize(),0);window.addEventListener('load',()=>map&&map.invalidateSize());applyRole();setShot(shot);focusUI();if(focusOn&&track.id!==FOCUS_ID)startTrack(FOCUS_ID);telemetry.connect();
 })();
 
