@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-140343-8e8a7a36";</script>
+<script>window.MC_BUILD="20261127-140644-0ebabb3b";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1994,7 +1994,7 @@ function missionCardHTML(m,opts){
   ${renderTravelDetails(m)}
   ${liveStrip(m)}
   ${renderDailyObjectives(m)}
-  ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
+</div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`;
 }
 function renderCompletedMission(m){
