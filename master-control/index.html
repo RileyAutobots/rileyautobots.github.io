@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-113106-a15ab345";</script>
+<script>window.MC_BUILD="20261127-114048-b23f14f9";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1037,8 +1037,22 @@ function fixInfo(t){if(!t)return null;const at=t.gps_ts||t.ts,s=Math.max(0,Math.
 const fixLbl=b=>{const f=fixInfo(b&&b.tesla);return f?`<span class="fixage ${f.live?(f.s>120?'old':'ok'):'lk'}" data-fix="${b.id}">${f.txt}</span>`:''};
 function tickFix(){const b=fleet.find(x=>x.id==='RA-CT-001');if(!b||!b.tesla)return;const f=fixInfo(b.tesla);
  document.querySelectorAll('[data-fix]').forEach(el=>{el.textContent=f.txt;el.className='fixage '+(f.live?(f.s>120?'old':'ok'):'lk')})}
+function locStamp(t){const at=t&&(t.gps_ts||t.ts);return at?fmtCT(at):''}
+function locUnavailable(t){
+  if(!t)return true;
+  const reason=t.location_reason||'';
+  const mode=t.bridge&&t.bridge.mode;
+  return reason==='scope missing'||reason==='asleep'||mode==='asleep'||t.location_status==='unavailable'||t.lat==null||t.lon==null}
+function locMsg(t){
+  const ts=locStamp(t);
+  const last=ts?` · last known ${ts}`:'';
+  if(!t||t.lat==null||t.lon==null||t.location_reason==='scope missing'||t.location_reason==='asleep'||(t.bridge&&t.bridge.mode==='asleep'&&(t.location_status==='unavailable'||t.lat==null)))
+    return `Location unavailable (vehicle asleep / scope missing)${last}`;
+  if(t.stale||t.gps_last_known||t.location_status==='last_known'||(t.bridge&&t.bridge.mode==='asleep'))
+    return `Last known Tesla vehicle GPS${last}`;
+  return `Tesla vehicle GPS${ts?' · '+ts:''}`}
 function teslaLine(b){const t=b.tesla;if(!t)return '';
- const fI=fixInfo(t);return `<div class="mut" style="margin-top:4px;color:var(--cyan)">● ${fI.live?'LIVE TESLA':'LAST KNOWN'} · ${t.range_mi!=null?Math.round(t.range_mi)+' mi range':''} · ${t.stateLabel} · ${t.charging_state||''}<br>📍 ${t.lat!=null?t.lat.toFixed(3)+', '+t.lon.toFixed(3):'location n/a'}${t.heading!=null?' · heading '+Math.round(t.heading)+'°':''} · ${t.speed_mph?Math.round(t.speed_mph)+' mph · ':''}${fixLbl(b)}</div>`}
+ const fI=fixInfo(t);return `<div class="mut" style="margin-top:4px;color:var(--cyan)">● ${fI.live?'LIVE TESLA':'LAST KNOWN'} · ${t.range_mi!=null?Math.round(t.range_mi)+' mi range':''} · ${t.stateLabel} · ${t.charging_state||''}<br>📍 ${locMsg(t)}${t.heading!=null?' · heading '+Math.round(t.heading)+'°':''} · ${t.speed_mph?Math.round(t.speed_mph)+' mph · ':''}${fixLbl(b)}</div>`}
 function fmtT(ts){try{const d=new Date(ts),now=new Date();const t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===now.toDateString()?t:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+t}catch(_){return ''}}
 const CAM_BTN=`<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app (Sentry Mode › Live Camera)">📹 View Live Camera</button>`;
 const CAM_NOTE='<div class="mut camnote">Opens the official Tesla app. Live view needs Sentry Mode on and Premium Connectivity. This button is view-only; it doesn’t change anything on the truck.</div>';
@@ -1286,10 +1300,15 @@ function shape(b){const c='var(--cyan)';
  if(b.mode==='repair')return`<path d="M-12,4 L-8,-4 L6,-6 L12,2 L12,6 L-12,6 Z" fill="#8a93a3"/><path d="M-3,-3 l6,6 M3,-3 l-6,6" stroke="#ffc531" stroke-width="2"/>`;
  return`<path d="M-12,5 L-6,-5 L8,-5 L12,5 Z" fill="#e0262f"/><circle cx="-6" cy="6" r="2.5" fill="#b8c0cc"/><circle cx="6" cy="6" r="2.5" fill="#b8c0cc"/>`}
 /* Real map (Leaflet + OpenStreetMap tiles, dark-filtered). Demo assets keep sim x/y; xy→lat/lon via affine fit
-   (Mueller HQ (300,120) ↔ 30.2985,-97.7050; Giga Texas (690,250) ↔ 30.2219,-97.6188 (1 Tesla Rd, OSM)). Live Ironhide uses Tesla lat/lon. */
+   (Mueller HQ (300,120) ↔ 30.2985,-97.7050; Giga Texas (690,250) ↔ 30.2219,-97.6188 (1 Tesla Rd, OSM)).
+   Ironhide (RA-CT-001) uses only Tesla vehicle GPS from the Fleet bridge (location_data / drive_state).
+   Never navigator.geolocation, never the demo affine fallback, never the viewer's device location. */
 const LL=(x,y)=>[30.2985-(y-120)*(0.0765679/130),-97.7050+(x-300)*(0.0862267/390)];
-const onMap=b=>b.id!=='RA-CT-001'||!!(b.tesla&&b.tesla.lat!=null&&b.tesla.lon!=null);
-function botLL(b){const t=b.tesla;return t&&t.lat!=null&&t.lon!=null?[t.lat,t.lon]:b.lat!=null?[b.lat,b.lon]:LL(b.x,b.y)}
+const ironGPS=t=>t&&t.lat!=null&&t.lon!=null;
+const onMap=b=>b.id!=='RA-CT-001'?true:ironGPS(b.tesla);
+function botLL(b){
+  if(b.id==='RA-CT-001')return ironGPS(b.tesla)?[b.tesla.lat,b.tesla.lon]:null;
+  const t=b.tesla;return t&&t.lat!=null&&t.lon!=null?[t.lat,t.lon]:b.lat!=null?[b.lat,b.lon]:LL(b.x,b.y)}
 const LANDMARKS=[['Mueller HQ',30.2985,-97.7050,'hq'],['Downtown',30.2672,-97.7431,''],['Lady Bird Lake',30.2620,-97.7550,'w'],['Giga Texas',30.2219,-97.6188,'giga'],['AUS Airport',30.1975,-97.6664,''],['UT Austin',30.2849,-97.7341,''],['Giga Nevada · Semi plant',39.5380,-119.4420,'giga']];
 /* OSM standard tiles (no API key; CARTO basemaps now require one). Dark look is a CSS filter on the tile pane. */
 const TILES={dark:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',light:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'};
@@ -1332,7 +1351,7 @@ function trackPill(){const el=$('#mapll');if(!el)return;let p=el.querySelector('
  if(!track.id){if(p)p.remove();return}if(!p){p=L.DomUtil.create('div','trackpill',el);L.DomEvent.disableClickPropagation(p)}
  const b=fleet.find(x=>x.id===track.id);if(!b){stopTrack();return}
  p.className='trackpill'+(track.paused?' paused':'')+(!onMap(b)?' nopos':'');
- p.innerHTML=!onMap(b)?`⌀ ${b.callsign}: No live position <button data-a="untrack" title="Stop">✕</button>`
+ p.innerHTML=!onMap(b)?`⌀ ${b.callsign}: ${b.id==='RA-CT-001'?(b.tesla?locMsg(b.tesla):'Location unavailable (vehicle asleep / scope missing)'):'No live position'} <button data-a="untrack" title="Stop">✕</button>`
   :track.paused?`Tracking paused · ${b.callsign} <button data-a="resume">Resume</button><button data-a="untrack" title="Stop">✕</button>`
   :`<i></i>Tracking: ${b.callsign}${b.tesla?' · '+fixLbl(b):''} <button data-a="untrack" title="Stop tracking">✕</button>`}
 function startTrack(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;track={id,paused:false};try{localStorage.setItem('rmc.track',id)}catch(_){}
@@ -1429,8 +1448,8 @@ function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#
  dr.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${b.callsign} <span class="mut">${b.id}</span></h2><span>${trackBtn(b)} <button id="cls">✕</button></span></div><div class="acts" style="margin:6px 0">${soonBtns(b)}</div><div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">LIVE TESLA DATA</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}${missionTag(b)}
  ${b.note&&!shot?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  <div class="video" style="margin:10px 0">${b.id==='RA-CT-001'?'◉ LIVE CAMERA — VIEW IN TESLA APP (button below)':'◉ LIVE VIDEO FEED — NO SIGNAL (placeholder)'}</div>
- <table><tr><th>Sensor</th><th>Value</th></tr>${sentryRow(b)}${sentrySwitchRow(b)}${camRow(b)}${swRows(b)}<tr><td>Spark / SoC</td><td>${hasSp(b)?spTxt(b,1)+(b.tesla?' (live)':' (sample)'):'— (no live feed)'}</td></tr><tr><td>Position</td><td>${!onMap(b)?'— (no live GPS)':(()=>{const p=botLL(b);return p[0].toFixed(4)+', '+p[1].toFixed(4)+(b.tesla&&b.tesla.lat!=null?(b.tesla.stale?' (last known)':' (live GPS)'):b.tesla?' (demo · no GPS from truck)':' (demo)')})()}</td></tr>${b.tesla&&b.tesla.lat!=null?`<tr><td>GPS fix</td><td>${fixLbl(b)}<br><span class="mut">${fmtCT(b.tesla.gps_ts||b.tesla.ts)}${b.tesla.heading!=null?' · heading '+Math.round(b.tesla.heading)+'°':''}${b.tesla.speed_mph?' · '+Math.round(b.tesla.speed_mph)+' mph':''}</span></td></tr>`:''}<tr><td>Mode</td><td>${b.mode}</td></tr></table>${tiresHTML(b)}${warningsHTML(b)}
- <h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#22e4ff" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>
+ <table><tr><th>Sensor</th><th>Value</th></tr>${sentryRow(b)}${sentrySwitchRow(b)}${camRow(b)}${swRows(b)}<tr><td>Spark / SoC</td><td>${hasSp(b)?spTxt(b,1)+(b.tesla?' (live)':' (sample)'):'— (no live feed)'}</td></tr><tr><td>Position</td><td>${b.id==='RA-CT-001'?(b.tesla?esc(locMsg(b.tesla)):'Location unavailable (vehicle asleep / scope missing)'):(!onMap(b)?'— (no live GPS)':(()=>{const p=botLL(b);return p?p[0].toFixed(4)+', '+p[1].toFixed(4)+' (demo)':'—'})())}</td></tr>${b.id==='RA-CT-001'&&b.tesla?`<tr><td>GPS fix</td><td>${fixLbl(b)}<br><span class="mut">${esc(locMsg(b.tesla))}${b.tesla.heading!=null?' · heading '+Math.round(b.tesla.heading)+'°':''}${b.tesla.speed_mph?' · '+Math.round(b.tesla.speed_mph)+' mph':''}</span></td></tr>`:''}<tr><td>Mode</td><td>${b.mode}</td></tr></table>${tiresHTML(b)}${warningsHTML(b)}
+ ${b.id==='RA-CT-001'?`<h2 style="margin-top:12px">Location</h2><div class="mut">${b.tesla?esc(locMsg(b.tesla)):'Location unavailable (vehicle asleep / scope missing)'}. Map pin uses Tesla vehicle GPS only when a fix is available; it never uses this device's location.</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#22e4ff" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
  <h2 style="margin-top:12px">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div>`;
  dr.classList.add('open');$('#cls').onclick=()=>{dr.classList.remove('open');openId=null}}
 /* ---- NL query ---- */
