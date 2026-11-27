@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-130717-f273af75";</script>
+<script>window.MC_BUILD="20261127-131008-a51bc2f8";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1043,8 +1043,12 @@ const PLACES={base:{x:300,y:120,n:'Mueller HQ'},giga:{x:690,y:250,n:'Giga Texas'
    Public Pages has no Tesla bridge, so the card shows this snapshot as last known until a private live feed connects.
    Snapshot is battery-only (no GPS, no tokens, no private URL). */
 const IRON_LAST={spark:77,ts:1795799945899,range_mi:211.19,charging_state:'Disconnected',stateLabel:'Parked',stale:true,source:'tesla-fleet-api (last reading)'};
+/* Tesla Collision Austin South. Address: Tesla Find Us body shops (tesla.com/findus).
+   Coords: OSM building at 6320 East Stassney Lane, Nominatim way 1202648248, fetched 2026-11-27 (30.204523, -97.718104). */
+const IRON_SHOP={name:'Tesla Collision Austin South',address:'6320 E Stassney Ln, Building 4, Austin, TX 78744',lat:30.204523,lon:-97.718104};
+function shopTesla(base){return Object.assign({},base||{},{lat:IRON_SHOP.lat,lon:IRON_SHOP.lon,location_override:true,in_service:true,location_name:IRON_SHOP.name,location_address:IRON_SHOP.address,location_label:'Pinned'})}
 const fleet=[
- {id:'RA-CT-001',name:"Rick's 2024 Cybertruck",callsign:'Ironhide',type:'vehicle',mode:'no feed',status:'ok',spark:IRON_LAST.spark,x:250,y:60,mission:'Home · collision repair pending (scheduled after NYC trip)',prog:0,miles:0,trail:[],pendingTag:'Repair pending',note:'State Farm claim 53-0S3M-601 · Tesla Collision',tesla:{...IRON_LAST}},
+ {id:'RA-CT-001',name:"Rick's 2024 Cybertruck",callsign:'Ironhide',type:'vehicle',mode:'no feed',status:'ok',spark:IRON_LAST.spark,x:250,y:60,mission:'In service · Tesla Collision Austin South · collision repair pending (scheduled after NYC trip)',prog:0,miles:0,trail:[],pendingTag:'Repair pending',note:'State Farm claim 53-0S3M-601 · Tesla Collision',tesla:shopTesla(IRON_LAST)},
  {id:'RA-CC-001',name:'Tesla Cybercab · Robotaxi Network',role:'Tesla Robotaxi Network',callsign:'Shockwave',type:'vehicle',mode:'idle',status:'ok',spark:88,x:686,y:246,mission:'Enrolled in Tesla Robotaxi Network · staged at Giga Texas',prog:0,miles:0,trail:[],cardTag:'SAMPLE · not yet on the Tesla account',note:'Sample data until it appears on the Tesla account'},
  {id:'RA-MY-002',name:'Tesla Model Y L · Turo rental',model:'Model Y L',role:'Turo rental',callsign:'Starscream',type:'vehicle',mode:'robot',status:'ok',spark:84,x:694,y:246,mission:'Listed on Turo · parked at Giga Texas',prog:0,miles:0,trail:[]},
  {id:'RA-RD-003',name:'Tesla Roadster · Turo rental',model:'Roadster',role:'Turo rental',callsign:'Bumblebee',type:'vehicle',mode:'idle',status:'ok',spark:79,x:690,y:254,mission:'Listed on Turo · parked at Giga Texas',prog:0,miles:0,trail:[],cardTag:'SAMPLE · not yet on the Tesla account',note:'Sample data until it appears on the Tesla account'},
@@ -1454,15 +1458,16 @@ function shape(b){const c='var(--cyan)';
  return`<path d="M-12,5 L-6,-5 L8,-5 L12,5 Z" fill="#e0262f"/><circle cx="-6" cy="6" r="2.5" fill="#b8c0cc"/><circle cx="6" cy="6" r="2.5" fill="#b8c0cc"/>`}
 /* Real map (Leaflet + OpenStreetMap tiles, dark-filtered). Demo assets keep sim x/y; xy→lat/lon via affine fit
    (Mueller HQ (300,120) ↔ 30.2985,-97.7050; Giga Texas (690,250) ↔ 30.2219,-97.6188 (1 Tesla Rd, OSM)).
-   Ironhide (RA-CT-001) uses only Tesla vehicle GPS from the Fleet bridge (location_data / drive_state).
+   Ironhide stays pinned at Tesla Collision Austin South unless a real live Tesla GPS fix is clearly away from the shop.
    Never navigator.geolocation, never the demo affine fallback, never the viewer's device location. */
 const LL=(x,y)=>[30.2985-(y-120)*(0.0765679/130),-97.7050+(x-300)*(0.0862267/390)];
 const ironGPS=t=>t&&t.lat!=null&&t.lon!=null;
-/* Home fallback for Ironhide when Tesla GPS is not on the map: SYNC at Mueller, 4646 Mueller Blvd, Austin, TX 78723 (OSM house node). Live vehicle GPS still wins when present. */
-const IRON_HOME=[30.29987,-97.70708];
-const onMap=b=>b.id!=='RA-CT-001'?true:true;
+function metersBetween(aLat,aLon,bLat,bLon){const R=6371000,r=Math.PI/180,dlt=(bLat-aLat)*r,dln=(bLon-aLon)*r;const s=Math.sin(dlt/2)**2+Math.cos(aLat*r)*Math.cos(bLat*r)*Math.sin(dln/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(s)))}
+function isLiveTeslaGps(t){if(!ironGPS(t))return false;if(t.stale||t.gps_last_known||t.location_status==='last_known')return false;if(t.bridge&&t.bridge.mode&&t.bridge.mode!=='live')return false;return !t.location_override}
+function pinIronhideTesla(t){t=t||{};if(isLiveTeslaGps(t)&&metersBetween(t.lat,t.lon,IRON_SHOP.lat,IRON_SHOP.lon)>500){t.location_override=false;return t}return shopTesla(t)}
+const onMap=b=>true;
 function botLL(b){
-  if(b.id==='RA-CT-001')return ironGPS(b.tesla)?[b.tesla.lat,b.tesla.lon]:IRON_HOME;
+  if(b.id==='RA-CT-001'){const t=b.tesla;if(t&&t.location_override&&ironGPS(t))return[t.lat,t.lon];if(isLiveTeslaGps(t))return[t.lat,t.lon];return[IRON_SHOP.lat,IRON_SHOP.lon]}
   const t=b.tesla;return t&&t.lat!=null&&t.lon!=null?[t.lat,t.lon]:b.lat!=null?[b.lat,b.lon]:LL(b.x,b.y)}
 const LANDMARKS=[['Mueller HQ',30.2985,-97.7050,'hq'],['Downtown',30.2672,-97.7431,''],['Lady Bird Lake',30.2620,-97.7550,'w'],['Giga Texas',30.2219,-97.6188,'giga'],['AUS Airport',30.1975,-97.6664,''],['UT Austin',30.2849,-97.7341,''],['Giga Nevada · Semi plant',39.5380,-119.4420,'giga']];
 /* OSM standard tiles (no API key; CARTO basemaps now require one). Dark look is a CSS filter on the tile pane. */
@@ -1495,17 +1500,9 @@ function drawMapBase(){const el=$('#mapll');if(!el)return;
  new ResizeObserver(()=>map.invalidateSize()).observe(el);
  if(track.id)setTimeout(()=>{const b=fleet.find(x=>x.id===track.id);if(b&&onMap(b))map.setView(botLL(b),b.lat!=null?15:16);trackPill()},50);
  botList();}
-/* Clickable Autobot roster in the bottom-left of the Live Spatial Overview map. */
-const AUTOBOTS=[
- {id:'RA-SM-004',label:'Optimus Prime'},
- {id:'RA-CT-001',label:'Ironhide'},
- {id:'RA-CC-001',label:'Shockwave'},
- {id:'RA-PW-201',label:'Energon Reservoir'},
- {id:'RA-OP-101',label:'Sparky Humanoid'},
- {id:'RA-MY-002',label:'Starscream'},
- {id:'RA-RD-003',label:'Bumblebee'},
- {id:'RA-CC-002',label:'Cybercab One'}
-];
+/* Clickable Autobot roster in the bottom-left of the Live Spatial Overview map.
+   Built from the same fleet used to draw markers, in the same order, using each bot's callsign. */
+function mapRoster(){return fleet.filter(b=>!isMuted(b)&&onMap(b)&&botLL(b)).map(b=>({id:b.id,label:b.callsign}))}
 let selBot=null;
 let selMission=null;
 try{selMission=localStorage.getItem('rmc.selMission')||null}catch(_){}
@@ -1536,8 +1533,7 @@ function botList(){const el=$('#mapll');if(!el||!map)return;
   box.querySelector('.botlist-toggle').onclick=()=>{const c=box.classList.toggle('collapsed');box.querySelector('.botlist-toggle').setAttribute('aria-expanded',String(!c))};
   if(window.matchMedia&&window.matchMedia('(max-width:700px)').matches){box.classList.add('collapsed');box.querySelector('.botlist-toggle').setAttribute('aria-expanded','false')}}
  const ul=box.querySelector('.botlist-items');
- ul.innerHTML=AUTOBOTS.map(({id,label})=>{const b=fleet.find(x=>x.id===id),ok=!!(b&&botLL(b));
-  return `<li><button type="button" data-a="botlist" data-id="${id}" class="${selBot===id?'on':''}${ok?'':' nopos'}" ${ok?'':'disabled aria-disabled="true"'}>${label}</button></li>`}).join('');
+ ul.innerHTML=mapRoster().map(({id,label})=>`<li><button type="button" data-a="botlist" data-id="${id}" class="${selBot===id?'on':''}">${label}</button></li>`).join('');
  focusList()}
 function pauseFollowIfOther(id){if(track.id&&track.id!==id&&!track.paused){track.paused=true;trackPill()}}
 function focusBot(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;const ll=botLL(b);if(!ll)return;
@@ -1720,7 +1716,8 @@ function refresh(){fleet.forEach(b=>b.status=statusOf(b));drawBots();botList();r
 telemetry.subscribe(u=>{const b=fleet.find(x=>x.id===u.id);if(!b)return;
  if(u.log){b.logs.push(ts()+' '+u.log);return}
  if(u.x!==undefined){b.trail.push([b.x,b.y]);if(b.trail.length>20)b.trail.shift()}
- const prev=b.mode,pa=b.tesla&&b.tesla.alerts&&b.tesla.alerts.fetched;Object.assign(b,u);if(u.tesla&&u.mode&&u.mode!==prev)b.logs.push(ts()+` mode ${prev}→${u.mode} (live)`);
+ const prev=b.mode,pa=b.tesla&&b.tesla.alerts&&b.tesla.alerts.fetched;Object.assign(b,u);
+ if(b.id==='RA-CT-001'&&b.tesla)b.tesla=pinIronhideTesla(b.tesla);if(u.tesla&&u.mode&&u.mode!==prev)b.logs.push(ts()+` mode ${prev}→${u.mode} (live)`);
  if(u.tesla&&u.tesla.alerts&&u.tesla.alerts.fetched!==pa){const L=u.tesla.alerts.list||[];b.logs.push(ts()+` Tesla alerts: ${L.length} in history${L[0]?' · latest: '+(L[0].text||L[0].name).split('/')[0]+' ('+fmtCT(L[0].time)+')':''}`)}
  if(u.tesla&&hasSp(b)){const tt=u.tesla.ts||Date.now();const H=window._hist;if(!H.length||H[H.length-1][0]!==tt){H.push([tt,b.spark]);if(H.length>240)H.shift()}}
  if(u.tesla&&sentryCmd.st==='ok'&&u.tesla.sentry_mode!=null)sentryCmd={st:'ok',msg:'Live status: Sentry '+(u.tesla.sentry_mode?'ON':'OFF')+' (from truck)'};
