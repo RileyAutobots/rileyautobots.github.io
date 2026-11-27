@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-121549-91f2b542";</script>
+<script>window.MC_BUILD="20261127-121844-fc6aed1d";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -924,12 +924,13 @@ const MISSIONS=[
   crew:'Rick Riley traveling via Ironhide \u00b7 Attending: John Riley, Carol Reimer \u00b7 Hosts: Cpt. Kirklander & Sara Riley \u00b7 Guest of honor: Leo',
   autobots:[{id:'RA-CT-001',callsign:'Ironhide',unit:'Cybertruck (RA-CT-001)'}],
   party:[
-   {initials:'RR',name:'Rick Riley',email:'rriley284@gmail.com'},
+   {initials:'LR',name:'Leo Riley',emailText:'Just kidding \ud83d\udc76'},
    {initials:'KR',name:'Cpt. Kirklander',email:'kirkules88@gmail.com'},
    {initials:'SR',name:'Sara Riley',email:'sara@sararachele.com'},
    {initials:'CR',name:'Carol Reimer',email:'creimer@mindspring.com'},
    {initials:'JR',name:'John Riley',email:'jrileysvcs@att.net'},
-   {callsign:'Ironhide',unit:'Cybertruck (RA-CT-001)',id:'RA-CT-001',email:'rileyautobots@mail.grokbot.com'}],
+   {callsign:'Ironhide',unit:'Cybertruck (RA-CT-001)',id:'RA-CT-001',email:'rileyautobots@mail.grokbot.com'},
+   {initials:'RR',name:'Rick Riley',email:'rriley284@gmail.com'}],
   source:'Mission brief Nov 27, 2026 \u00b7 revision: travel via Ironhide \u00b7 lodging not booked \u00b7 CityPass and attraction reservations to be made',
   milestones:[
    ['Fri Dec 18','Depart Austin in Ironhide \u00b7 road trip to NYC'],
@@ -1697,7 +1698,7 @@ function renderParty(m){
   const name=p.name||p.unit||'';
   const tagHtml=p.initials?`<span class="mparty-in">${esc(p.initials)}</span>`:(p.id?`<button class="abot" data-a="gocard" data-id="${esc(p.id)}">${esc(tag)}</button>`:esc(tag));
   const nameHtml=p.id&&!p.initials?`<button class="abot" data-a="gocard" data-id="${esc(p.id)}">${esc(name||tag)}</button>`:esc(name);
-  const email=p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'\u2014';
+  const email=p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:(p.emailText?`<em>${esc(p.emailText)}</em>`:'\u2014');
   return `<tr><td>${tagHtml}</td><td>${nameHtml}</td><td class="mparty-em">${email}</td></tr>`;
  }).join('');
  return `<h4 style="margin-top:10px">Party</h4><div class="mparty"><table class="mparty-table"><thead><tr><th>Who</th><th>Name</th><th>Email</th></tr></thead><tbody>${rows}</tbody></table></div>`;
