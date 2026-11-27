@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-123546-75150017";</script>
+<script>window.MC_BUILD="20261127-123808-087aac96";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1483,8 +1483,9 @@ function botList(){const el=$('#mapll');if(!el||!map)return;
  const ul=box.querySelector('.botlist-items');
  ul.innerHTML=AUTOBOTS.map(({id,label})=>{const b=fleet.find(x=>x.id===id),ok=!!(b&&botLL(b));
   return `<li><button type="button" data-a="botlist" data-id="${id}" class="${selBot===id?'on':''}${ok?'':' nopos'}" ${ok?'':'disabled aria-disabled="true"'}>${label}</button></li>`}).join('')}
+function pauseFollowIfOther(id){if(track.id&&track.id!==id&&!track.paused){track.paused=true;trackPill()}}
 function focusBot(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;const ll=botLL(b);if(!ll)return;
- selBot=id;botList();drawBots();
+ pauseFollowIfOther(id);selBot=id;openDrawer(id);botList();drawBots();
  const far=map.distance(map.getCenter(),ll)>200000,z=far?15:16;
  const reveal=()=>{const m=mk[b.id];if(!m)return;if(m.getPopup&&m.getPopup())m.openPopup();
   const ic=m._icon;if(ic){ic.classList.add('sel');const pin=ic.querySelector('.pin');if(pin)pin.classList.add('sel')}};
@@ -1510,13 +1511,15 @@ function mapStatus(){
 }
 function ensureIronhideVisible(){
   if(!map)return;
+  if(selBot&&selBot!=='RA-CT-001')return;
+  if(track.paused||(track.id&&track.id!=='RA-CT-001'))return;
   const b=fleet.find(x=>x.id==='RA-CT-001');
   if(!b||!ironGPS(b.tesla))return;
   const ll=botLL(b); if(!ll)return;
   const off=!map.getBounds().pad(-0.08).contains(ll);
   let first=false;
   try{if(!sessionStorage.getItem('rmc.iron.fit')){sessionStorage.setItem('rmc.iron.fit','1');first=true}}catch(_){first=true}
-  if(off||(first&&b.tesla&&(b.tesla.in_service||b.tesla.location_override))){
+  if(first&&(off||(b.tesla&&(b.tesla.in_service||b.tesla.location_override)))){
     map.flyTo(ll, Math.max(map.getZoom(),14), {duration:.9});
   }
 }
@@ -1567,7 +1570,7 @@ function drawBots(){if(!map)return;const pos=spread();setTimeout(edgeInd,0);setT
   if(P.moved){L.polyline([P.true,ll],{color:SC[b.status].includes('ok')?'#2ee66b':SC[b.status].includes('warn')?'#ffc531':'#ff3b4a',weight:1,opacity:.6,interactive:false}).addTo(leaders);
    L.circleMarker(P.true,{radius:2.5,color:'#e6e9ee',weight:1,fillColor:'#0b0e14',fillOpacity:1,interactive:false}).addTo(leaders)}
   if(!m){m=mk[b.id]=L.marker(ll,{title:b.callsign,riseOnHover:true,icon:L.divIcon({className:'botpin',html:'',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(map);
-   m.on('click',()=>openDrawer(b.id));m.on('mouseover',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mousemove',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mouseout',()=>$('#tip').style.display='none')}
+   m.on('click',()=>{pauseFollowIfOther(b.id);selBot=b.id;botList();openDrawer(b.id)});m.on('mouseover',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mousemove',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mouseout',()=>$('#tip').style.display='none')}
   else m.setLatLng(ll);
   const key=b.mode+b.status+(isTr(b.id)?'T':'')+(selBot===b.id?'SEL':'')+(b.tesla?Math.round(b.tesla.heading||0)+(fixInfo(b.tesla).live?'L':'S'):'');if(isTr(b.id)||b.id==='RA-CT-001')m.setZIndexOffset(1000);else m.setZIndexOffset(0);if(m._k!==key){m._k=key;m.setIcon(L.divIcon({className:'botpin',html:pinHTML(b),iconSize:[44,44],iconAnchor:[22,22]}))}
   const pts=b.tesla?[]:b.trail.map(p=>LL(p[0],p[1]));
@@ -1673,7 +1676,7 @@ setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString('en-US')+'
 const FOCUS_ID='RA-CT-001';
 let focusOn=false,mutedIds=new Set(),mutedOpen=false;
 try{focusOn=localStorage.getItem('rmc.focus')==='1';mutedIds=new Set(JSON.parse(localStorage.getItem('rmc.muted')||'[]'))}catch(_){}
-function isMuted(b){return b.id!==FOCUS_ID&&(focusOn||mutedIds.has(b.id))}
+function isMuted(b){return b.id!==FOCUS_ID&&b.id!==selBot&&(focusOn||mutedIds.has(b.id))}
 function saveMute(){try{localStorage.setItem('rmc.focus',focusOn?'1':'0');localStorage.setItem('rmc.muted',JSON.stringify([...mutedIds]))}catch(_){}}
 function muteBtn(b){return b.id===FOCUS_ID?'':`<button class="mutebtn" data-a="mute" data-id="${b.id}" title="Mute ${b.callsign} (hide card, map marker and alerts)" aria-label="Mute ${b.callsign}">🔇</button>`}
 function mutedRow(){const m=fleet.filter(isMuted);if(!m.length)return '';
