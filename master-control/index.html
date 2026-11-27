@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-141132-e6a46dc1";</script>
+<script>window.MC_BUILD="20261127-141424-c2b26180";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -878,6 +878,7 @@ body.light .mis{background:var(--panel2)}
 .mtag{display:flex;flex-wrap:wrap;max-width:100%;line-height:1.25;align-items:center;gap:6px;margin-top:5px;padding:3px 8px 3px 3px;font-size:11px;border:1px solid var(--red);border-radius:16px;background:#e0262f18;text-align:left}
 .mtag img{width:24px;height:24px;border-radius:50%;border:1px solid var(--cyan)}.mtag .mstat{margin:0;font-size:9px;padding:1px 5px}
 .mlive{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;padding:7px 10px;border:1px solid var(--cyan);border-radius:6px;background:#ff3b3b10;font-size:12px}
+.mcal-details .mlive{margin-top:8px}
 .mlive .mlacts{margin-left:auto;display:flex;gap:6px}
 @keyframes mflash{0%,60%{box-shadow:0 0 0 2px var(--cyan),0 0 22px var(--cyan)}100%{box-shadow:none}}.flash{animation:mflash 2.2s ease-out}
 /* missions block inside the Spark Cards grid, next to its vehicle */
@@ -911,6 +912,7 @@ body.light .mis{background:var(--panel2)}
 .mcal-details{margin-top:8px;font-size:12px}
 .mcal-details summary{cursor:pointer;color:var(--red);letter-spacing:1px;font-size:11px;font-weight:700;text-transform:uppercase;list-style-position:outside}
 .mcal-details summary:hover{color:var(--silver)}
+.mcal-details:not([open])>*:not(summary){display:none}
 .mparty{margin-top:4px;overflow-x:auto}
 .mparty-table{width:100%;font-size:12px}
 .mparty-table th{color:var(--red);letter-spacing:1px;text-transform:uppercase;font-size:10px;font-weight:700}
@@ -1951,7 +1953,8 @@ function renderTravelDetails(m){
  return m.travel?`<details class="mcal-details" data-mid="${esc(m.id)}"${openDetails.has(m.id)?' open':''}><summary>Travel Details</summary><ol>${m.travel.map(([d,t])=>`<li><b>${esc(d)}</b>${esc(t)}</li>`).join('')}</ol></details>`:items.length?`<details class="mcal-details" data-mid="${esc(m.id)}"${openDetails.has(m.id)?' open':''}><summary>Details</summary><ol>${items.map(e=>`<li><b>${esc(e.lab)}</b>${esc(e.txt)}</li>`).join('')}</ol></details>`:'';
 }
 function renderParty(m){
- const party=m.party||[];if(!party.length)return '';
+ const party=m.party||[];
+ if(!party.length)return typeof liveStrip==='function'?liveStrip(m):'';
  const mid=m.id+'-party';
  const rows=party.map(p=>{
   const tag=p.initials||p.callsign||'';
@@ -1961,7 +1964,8 @@ function renderParty(m){
   const email=p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:(p.emailText?`<em>${esc(p.emailText)}</em>`:'\u2014');
   return `<tr><td>${tagHtml}</td><td>${nameHtml}</td><td class="mparty-em">${email}</td></tr>`;
  }).join('');
- return `<details class="mcal-details" data-mid="${esc(mid)}"${openDetails.has(mid)?' open':''}><summary>Party</summary><div class="mparty"><table class="mparty-table"><thead><tr><th>Who</th><th>Name</th><th>Email</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+ const strip=typeof liveStrip==='function'?liveStrip(m):'';
+ return `<details class="mcal-details" data-mid="${esc(mid)}"${openDetails.has(mid)?' open':''}><summary>Party</summary><div class="mparty"><table class="mparty-table"><thead><tr><th>Who</th><th>Name</th><th>Email</th></tr></thead><tbody>${rows}</tbody></table></div>${strip}</details>`;
 }
 function usd(n){return '$'+Math.round(n).toLocaleString('en-US')}
 function ironhideEnergon(){
@@ -1986,16 +1990,11 @@ function missionCardHTML(m,opts){
  const withId=!(opts&&opts.skipId);
  const ct=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' CT';
  const up=[...(m.updates||[])].sort((a,b)=>new Date(b.t)-new Date(a.t));
- const abots=(m.autobots||[]).map(a=>{
-   const label=`<b>${esc(a.callsign||a.id||'')}</b>${esc(a.unit||a.name||'')}`;
-   return a.id?`<li><button class="abot" data-a="gocard" data-id="${esc(a.id)}">${label}</button></li>`:`<li>${label}</li>`;
- }).join('');
  return `<div class="mis${m.id===selMission?' sel':''}"${withId?` id="mission-${esc(m.id)}"`:''} data-m="${esc(m.id)}"><div>${missionBadge(m)}</div>
   <div><h3>${esc(m.name)}</h3>${m.subtitle?`<div class="msub">${esc(m.subtitle)}</div>`:''}<span class="mstat ${esc(m.status)}">${esc(m.status)}</span>${m.id==='olc'?'':`<div class="mmeta">📅 ${esc(m.dates)}<br>🚙 ${esc(m.vehicle)}<br>🗺 ${esc(m.route)}${m.crew?`<br>👥 ${esc(m.crew)}`:''}<br><span class="mut">${esc(m.source)}</span></div>`}
   ${renderMissionCal(m)}
   ${renderParty(m)}
   ${renderTravelDetails(m)}
-  ${liveStrip(m)}
   ${renderDailyObjectives(m)}
 </div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`;
