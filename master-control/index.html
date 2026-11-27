@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-135638-8eb424b0";</script>
+<script>window.MC_BUILD="20261127-135756-b8c028db";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -872,6 +872,7 @@ body.light .mis{background:var(--panel2)}
 .twx-days th{text-align:left;font-weight:600;padding:2px 8px 2px 0;white-space:nowrap;color:var(--silver)}
 .twx-days td{padding:2px 8px 2px 0;vertical-align:top}
 .twx-days td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.twx-note{margin:0 0 4px;color:var(--mut);font-size:11px;line-height:1.4}
 .twx-src{margin-top:8px;color:var(--mut);font-size:10px;line-height:1.45}
 
 .menergon{margin-top:8px;border:1px solid #e8c36a55;border-left:3px solid #e8c36a;border-radius:6px;padding:10px 12px;background:#e8c36a12;font-size:12px}
@@ -2099,11 +2100,16 @@ function renderTripWeather(m){
   const upd=ts&&live?('Updated '+new Date(ts).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' CT'):'';
   const head=live?(live===total?'Forecast — daily conditions':'Live forecast where available · typical December for later dates'):(w.label||'Typical December (climate normals) — live forecast starts ~Dec 8');
   const legs=(w.legs||[]).map(leg=>{
-    const places=(leg.places||[]).map(row=>{
+    const rows=leg.places||[];
+    const anyLive=rows.some(row=>(row.dates||[]).some(iso=>tripWxLive(row.id,iso)));
+    /* When only climate normals are on hand, don't repeat the same corridor typ rows on the return. */
+    const list=(/^Return/i.test(leg.title||'')&&!anyLive)?rows.filter(r=>r.id==='aus'):rows;
+    const note=(list!==rows&&list.length)?`<div class="twx-note">Same I-30 / I-40 / I-81 corridor westbound — typical December as outbound.</div>`:'';
+    const places=list.map(row=>{
       const base=tripWxPlace(w,row.id);if(!base)return '';
       return renderPlaceWx(base,row);
     }).join('');
-    return `<div class="twx-leg"><h6>${esc(leg.title)}</h6>${places}</div>`;
+    return `<div class="twx-leg"><h6>${esc(leg.title)}</h6>${note}${places}</div>`;
   }).join('');
   return `<div class="twx" id="tripwx-${esc(m.id)}" data-mid="${esc(m.id)}"><h5>Trip weather</h5><div class="twx-label">${esc(head)}${upd?`<span class="twx-upd">${esc(upd)}</span>`:''}</div>${legs}${w.source?`<div class="twx-src">${esc(w.source)}</div>`:''}</div>`;
 }
