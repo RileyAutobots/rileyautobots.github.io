@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-134509-ad460f00";</script>
+<script>window.MC_BUILD="20261127-134931-7bb48503";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -811,8 +811,25 @@ button.soonbtn:hover{box-shadow:none;border-color:var(--line);opacity:.75}
 .pin.stale{opacity:.6}.pin.insvc,.pin.stale.insvc{opacity:1}.pin.insvc span{border-color:var(--warn);color:var(--warn);box-shadow:0 0 8px #ffc53166}.pin.stale .hdg:before{border-bottom-color:#8a93a3;filter:none}
 .fixage{font-weight:700;white-space:nowrap}.fixage.ok{color:#2ee66b}.fixage.old{color:#ffc531}.fixage.lk{color:#ffc531}
 .trackpill .fixage{font-weight:600}
-/* ---- Upcoming Missions ---- */
-#missions{display:flex;flex-direction:column;gap:14px}
+/* ---- Upcoming / Completed Missions ---- */
+#missions{display:flex;flex-direction:column;gap:22px}
+.mis-block h2{margin:0 0 10px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--silver);display:flex;gap:8px;align-items:center}
+.mis-block h2:before{content:"";width:3px;height:12px;background:linear-gradient(var(--red),var(--blue))}
+.mis-done-list{display:flex;flex-direction:column;gap:14px}
+.mis-done.collapsed{display:inline-flex;width:auto;max-width:220px}
+.mis-toggle{cursor:pointer;background:transparent;color:var(--red);border:1px solid var(--red);border-radius:4px;font:700 11px/1.2 inherit;letter-spacing:1px;text-transform:uppercase;padding:4px 10px}
+.mis-toggle:hover{background:#e0262f22;color:var(--silver);border-color:var(--silver)}
+.mis-toggle-card{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(135deg,#1a0d10,#0d1426);box-shadow:none;color:inherit}
+.mis-toggle-card:hover{border-color:var(--red);color:inherit;box-shadow:0 0 14px #e0262f55;background:linear-gradient(135deg,#1a0d10,#0d1426)}
+.mis-toggle-card .mbadge{width:132px;height:132px;margin:0}
+.mis-done-name{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;text-align:center;color:var(--txt);max-width:180px;line-height:1.35}
+.mis-toggle-card .mstat{margin:0}
+.mis-toggle-lbl{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--red)}
+.mis-toggle-card:hover .mis-toggle-lbl{color:var(--silver)}
+.mis-done.open{display:flex;flex-direction:column;gap:8px}
+.mis-done-bar{display:flex;justify-content:flex-end}
+.mis-done.sel .mis-toggle-card,.mis-done.sel .mis{border-color:var(--red);box-shadow:0 0 16px #e0262f66}
+body.light .mis-toggle-card{background:var(--panel2)}
 .mis .msub{font-size:12px;color:var(--red);letter-spacing:.3px;margin:0 0 4px;line-height:1.45;text-transform:none}
 .mis ol.mobj li{display:block}
 .mis ol.mobj b{display:block;min-width:0;margin-bottom:2px;color:var(--red)}
@@ -949,7 +966,7 @@ body.light .focuslist-toggle{color:var(--red)}
 <div id="qres"></div>
 <main>
 <section class="panel s12" id="map" data-roles="operator manager maintenance"><h2>Live Spatial Overview · Austin <span class="demo" id="maplive">DEMO DATA</span> <span id="mapstatus" class="mut" style="letter-spacing:.4px;text-transform:none;font-weight:600"></span></h2><div id="mapll" role="application" aria-label="Map of Austin fleet positions"></div><div class="maphint mut">Drag to pan · pinch or ± to zoom · click a portrait for details</div></section>
-<section class="panel s12" id="missionspanel" data-roles="operator manager maintenance"><h2>Upcoming Missions</h2><div id="missions"></div></section>
+<section class="panel s12" id="missionspanel" data-roles="operator manager maintenance"><div id="missions"></div></section>
 <section class="panel s12" data-roles="operator manager maintenance"><h2 class="cardshd">Spark Cards · Fleet Status <span class="demo">DEMO DATA</span><button id="focusbtn" class="focusbtn" data-a="focus" aria-pressed="false">🎯 Focus: Ironhide + Mission</button></h2><div class="cards" id="cards"></div></section>
 <section class="panel s12" data-roles="operator manager"><h2>Mission &amp; Task Control</h2><div class="idlebots" id="idle"></div><div class="kan" id="kan"></div></section>
 <section class="panel s6" id="analyticspanel" data-roles="manager operator"><h2>Team Analytics &amp; Performance</h2><div id="analytics"></div></section>
@@ -1538,6 +1555,10 @@ function setObjDate(k,mid){selObjDate=k||null;saveSelObjDate();renderMissions();
  panel.scrollIntoView({behavior:'smooth',block:'start'});panel.classList.remove('flash');void panel.offsetWidth;panel.classList.add('flash')}
 function isUpcomingMission(m){const st=String(m&&m.status||'').toUpperCase();if(st==='COMPLETE')return false;const span=typeof missionSpan==='function'?missionSpan(m):null;if(span&&span.end&&ymd(span.end)<todayCT())return false;return true}
 function upcomingMissions(){return (typeof MS==='undefined'?[]:MS).filter(isUpcomingMission)}
+function completedMissions(){return (typeof MS==='undefined'?[]:MS).filter(m=>!isUpcomingMission(m))}
+let openCompleted=(()=>{try{return new Set(JSON.parse(localStorage.getItem('rmc.misOpen')||'[]'))}catch(_){return new Set()}})();
+function saveOpenCompleted(){try{localStorage.setItem('rmc.misOpen',JSON.stringify([...openCompleted]))}catch(_){}}
+function toggleCompletedMission(id){if(!id)return;openCompleted.has(id)?openCompleted.delete(id):openCompleted.add(id);saveOpenCompleted();renderMissions()}
 function mapRail(){const el=$('#mapll');if(!el||!map)return null;
  let rail=el.querySelector('.map-rail');
  if(!rail){rail=L.DomUtil.create('div','map-rail',el);L.DomEvent.disableClickPropagation(rail);L.DomEvent.disableScrollPropagation(rail)}
@@ -1939,32 +1960,61 @@ function renderEnergon(){
    <div class="assum">${esc(e.assumptions||'')}</div>
   </div>`;
 }
-function renderMissions(){const el=document.getElementById('missions');if(!el)return;
+function missionCardHTML(m,opts){
+ const withId=!(opts&&opts.skipId);
  const ct=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' CT';
- el.innerHTML=MS.map(m=>{const up=[...(m.updates||[])].sort((a,b)=>new Date(b.t)-new Date(a.t));
-  const abots=(m.autobots||[]).map(a=>{
-    const label=`<b>${esc(a.callsign||a.id||'')}</b>${esc(a.unit||a.name||'')}`;
-    return a.id?`<li><button class="abot" data-a="gocard" data-id="${esc(a.id)}">${label}</button></li>`:`<li>${label}</li>`;
-  }).join('');
-  return `<div class="mis${m.id===selMission?' sel':''}" id="mission-${esc(m.id)}" data-m="${esc(m.id)}"><div>${missionBadge(m)}</div>
+ const up=[...(m.updates||[])].sort((a,b)=>new Date(b.t)-new Date(a.t));
+ const abots=(m.autobots||[]).map(a=>{
+   const label=`<b>${esc(a.callsign||a.id||'')}</b>${esc(a.unit||a.name||'')}`;
+   return a.id?`<li><button class="abot" data-a="gocard" data-id="${esc(a.id)}">${label}</button></li>`:`<li>${label}</li>`;
+ }).join('');
+ return `<div class="mis${m.id===selMission?' sel':''}"${withId?` id="mission-${esc(m.id)}"`:''} data-m="${esc(m.id)}"><div>${missionBadge(m)}</div>
   <div><h3>${esc(m.name)}</h3>${m.subtitle?`<div class="msub">${esc(m.subtitle)}</div>`:''}<span class="mstat ${esc(m.status)}">${esc(m.status)}</span>${m.id==='olc'?'':`<div class="mmeta">📅 ${esc(m.dates)}<br>🚙 ${esc(m.vehicle)}<br>🗺 ${esc(m.route)}${m.crew?`<br>👥 ${esc(m.crew)}`:''}<br><span class="mut">${esc(m.source)}</span></div>`}
   ${renderMissionCal(m)}
   ${renderParty(m)}
-  ${(abots||liveStrip(m))?`<h4 style="margin-top:10px">Autobots</h4>${abots?`<ol class="mabots">${abots}</ol>`:''}${liveStrip(m)}`:''}
+  ${liveStrip(m)}
   ${renderDailyObjectives(m)}
   ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
-  <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`}).join('')}
+  <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`;
+}
+function renderCompletedMission(m){
+ const open=openCompleted.has(m.id);
+ if(!open){
+  return `<div class="mis-done collapsed${m.id===selMission?' sel':''}" id="mission-${esc(m.id)}" data-m="${esc(m.id)}">
+   <button type="button" class="mis-toggle mis-toggle-card" data-a="misexpand" data-m="${esc(m.id)}" aria-expanded="false">
+    ${missionBadge(m)}
+    <span class="mis-done-name">${esc(m.name)}</span>
+    <span class="mstat ${esc(m.status)}">${esc(m.status)}</span>
+    <span class="mis-toggle-lbl">Show details</span>
+   </button>
+  </div>`;
+ }
+ return `<div class="mis-done open${m.id===selMission?' sel':''}" id="mission-${esc(m.id)}" data-m="${esc(m.id)}">
+  <div class="mis-done-bar"><button type="button" class="mis-toggle" data-a="misexpand" data-m="${esc(m.id)}" aria-expanded="true">Hide details</button></div>
+  ${missionCardHTML(m,{skipId:true})}
+ </div>`;
+}
+function renderMissions(){const el=document.getElementById('missions');if(!el)return;
+ const up=upcomingMissions();
+ const done=completedMissions();
+ const upHtml=up.length?up.map(m=>missionCardHTML(m)).join(''):'<p class="mut">No upcoming missions</p>';
+ const doneHtml=done.length?done.map(renderCompletedMission).join(''):'<p class="mut">No completed missions</p>';
+ el.innerHTML=`<div class="mis-block" id="missions-upcoming"><h2>Upcoming Missions</h2>${upHtml}</div>
+  <div class="mis-block" id="missions-completed"><h2>Completed Missions</h2><div class="mis-done-list">${doneHtml}</div></div>`;
+}
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
 function toggleFocusMission(id){if(!id)return;selMission=selMission===id?null:id;saveSelMission();focusList();renderMissions()}
 document.addEventListener('click',e=>{
  const fm=e.target.closest('[data-a="focusmis"]');
  if(fm){e.preventDefault();e.stopPropagation();return toggleFocusMission(fm.dataset.m)}
+ const ex=e.target.closest('[data-a="misexpand"]');
+ if(ex){e.preventDefault();e.stopPropagation();return toggleCompletedMission(ex.dataset.m)}
  const day=e.target.closest('[data-a="calday"]');
  if(day){e.preventDefault();e.stopPropagation();const k=day.dataset.ymd,mid=(day.closest('.mis')||{}).dataset.m;return setObjDate(selObjDate===k?null:k,mid)}
  const all=e.target.closest('[data-a="objall"]');
  if(all){e.preventDefault();e.stopPropagation();return setObjDate(null,all.dataset.m)}
  const t=e.target.closest('[data-a="gomis"],[data-a="gocard"]');if(!t)return;e.preventDefault();
- if(t.dataset.a==='gomis'){$('#drawer').classList.remove('open');flash(document.getElementById('mission-'+t.dataset.m))}
+ if(t.dataset.a==='gomis'){$('#drawer').classList.remove('open');const id=t.dataset.m,mm=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===id);if(mm&&!isUpcomingMission(mm)&&!openCompleted.has(id)){openCompleted.add(id);saveOpenCompleted();renderMissions()}flash(document.getElementById('mission-'+id))}
  else flash(document.querySelector(`.card[data-card="${t.dataset.id}"]`))});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!==' ')return;
