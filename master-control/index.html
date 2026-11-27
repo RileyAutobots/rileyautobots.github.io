@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-124637-fe31a598";</script>
+<script>window.MC_BUILD="20261127-125145-98c556aa";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -819,15 +819,17 @@ button.soonbtn:hover{box-shadow:none;border-color:var(--line);opacity:.75}
 .mis.sel{border-color:var(--red);box-shadow:0 0 16px #e0262f66}
 body.light .mis{background:var(--panel2)}
 .mis img.mbadge{width:150px;height:150px;border-radius:50%;box-shadow:0 0 14px #ff3b3b55;border:2px solid var(--cyan)}
-/* Leo Cub coin-spin: stacked rim + full 360 on Safari/WebKit (explicit 0/90/180/270/360 keyframes; -webkit 3D; no overflow flattening). */
+/* Leo Cub coin-spin: Safari/WebKit-safe 360 (explicit 0/90/180/270/360 keyframes; perspective on wrapper only; preserve-3d on inner only; face wrappers). */
 #missionspanel.panel, #missionspanel .mis, .panel:has(.coinspin){overflow:visible}
-.coinspin{position:relative;width:150px;height:150px;perspective:800px;-webkit-perspective:800px;flex-shrink:0;display:block;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+.coinspin{position:relative;width:150px;height:150px;perspective:800px;-webkit-perspective:800px;flex-shrink:0;display:block}
 .coinspin-inner{position:relative;width:100%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;-webkit-animation:coin-spin 12s linear infinite;animation:coin-spin 12s linear infinite}
-.coinspin-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid var(--cyan);-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;pointer-events:none}
+.coinspin-face{position:absolute;inset:0;border-radius:50%;-webkit-backface-visibility:hidden;backface-visibility:hidden;pointer-events:none}
+.coinspin-face img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid var(--cyan)}
 .coinspin-front{-webkit-transform:translateZ(11px);transform:translateZ(11px)}
-.coinspin-back{-webkit-transform:rotateY(180deg) translateZ(11px);transform:rotateY(180deg) translateZ(11px);-webkit-filter:sepia(.4) saturate(1.45) brightness(1.1);filter:sepia(.4) saturate(1.45) brightness(1.1)}
-.coinspin-core{position:absolute;left:50%;top:1px;bottom:1px;width:21px;margin-left:-10.5px;border-radius:3px;background:repeating-linear-gradient(180deg,#f3d984 0 2px,#c9a227 2px 3px,#7a1c24 3px 5px);-webkit-transform:rotateY(90deg);transform:rotateY(90deg);pointer-events:none}
-.coinspin-layer{position:absolute;inset:1px;border-radius:50%;pointer-events:none;background:linear-gradient(180deg,#f3d984 0%,#c9a227 45%,#8a6a14 100%);box-shadow:inset 0 0 0 1px #e8c36a88}
+.coinspin-back{-webkit-transform:rotateY(180deg) translateZ(11px);transform:rotateY(180deg) translateZ(11px)}
+.coinspin-back::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(232,195,106,.2);pointer-events:none}
+.coinspin-core{position:absolute;left:50%;top:1px;bottom:1px;width:21px;margin-left:-10.5px;border-radius:3px;background:repeating-linear-gradient(180deg,#f3d984 0 2px,#c9a227 2px 3px,#7a1c24 3px 5px);-webkit-transform:rotateY(90deg);transform:rotateY(90deg);-webkit-backface-visibility:visible;backface-visibility:visible;pointer-events:none}
+.coinspin-layer{position:absolute;inset:1px;border-radius:50%;pointer-events:none;background:linear-gradient(180deg,#f3d984 0%,#c9a227 45%,#8a6a14 100%);box-shadow:inset 0 0 0 1px #e8c36a88;-webkit-backface-visibility:visible;backface-visibility:visible}
 .coinspin-layer:nth-child(even){background:linear-gradient(180deg,#d4b04a 0%,#7a1c24 48%,#3a0c10 100%);box-shadow:inset 0 0 0 1px #ff3b3b44}
 @-webkit-keyframes coin-spin{
   0%{-webkit-transform:rotateY(0deg);transform:rotateY(0deg)}
@@ -843,8 +845,8 @@ body.light .mis{background:var(--panel2)}
   75%{transform:rotateY(270deg)}
   100%{transform:rotateY(360deg)}
 }
-.coinspin-sm{width:24px;height:24px;perspective:280px;-webkit-perspective:280px;display:inline-block;vertical-align:middle;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
-.coinspin-sm .coinspin-face{border-width:1px}
+.coinspin-sm{width:24px;height:24px;perspective:280px;-webkit-perspective:280px;display:inline-block;vertical-align:middle}
+.coinspin-sm .coinspin-face img{border-width:1px}
 .coinspin-sm .coinspin-front{-webkit-transform:translateZ(3px);transform:translateZ(3px)}
 .coinspin-sm .coinspin-back{-webkit-transform:rotateY(180deg) translateZ(3px);transform:rotateY(180deg) translateZ(3px)}
 .coinspin-sm .coinspin-core{width:6px;margin-left:-3px;border-radius:1px;background:repeating-linear-gradient(180deg,#f3d984 0 1px,#7a1c24 1px 2px)}
@@ -915,26 +917,29 @@ body.light .mis{background:var(--panel2)}
 .cardshd{display:flex;align-items:center;gap:8px}.focusbtn{margin-left:auto;font-size:11px;letter-spacing:1px;text-transform:none}
 .focusbtn.on,.focuschip.on{border-color:var(--cyan);color:var(--cyan);background:#ff3b3b1a;box-shadow:0 0 10px #ff3b3b55}
 .focuschip{position:absolute;z-index:600;top:10px;left:50%;transform:translateX(-50%);font-size:11px;padding:4px 10px;border-radius:14px;background:#0b0e14e6}
-.botlist{position:absolute;z-index:600;left:10px;bottom:12px;min-width:148px;max-width:190px;background:#0b0e14ee;border:1px solid var(--line);border-radius:8px;box-shadow:0 0 14px #ff3b3b22;backdrop-filter:blur(6px);color:var(--txt);pointer-events:auto}
-.focusmode{display:block;width:calc(100% - 12px);margin:6px 6px 0;padding:6px 8px;font:700 10px/1.2 inherit;letter-spacing:1.4px;text-transform:uppercase;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:5px}
-.focusmode:hover{border-color:var(--red);color:#fff;box-shadow:0 0 8px #e0262f55}
-.focusmode.on,.focusmode[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 0 10px #e0262f88}
-.botlist-toggle{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--cyan);font:700 10px/1.2 inherit;letter-spacing:1.6px;text-transform:uppercase;padding:7px 8px 5px;border-radius:8px}
+.map-rail{position:absolute;z-index:600;left:10px;bottom:12px;display:flex;flex-direction:column;gap:8px;min-width:148px;max-width:190px;max-height:calc(100% - 20px);pointer-events:none}
+.botlist,.focuslist{width:100%;min-width:0;background:#0b0e14ee;border:1px solid var(--line);border-radius:8px;box-shadow:0 0 14px #ff3b3b22;backdrop-filter:blur(6px);color:var(--txt);pointer-events:auto;overflow:hidden;flex:0 1 auto}
+.botlist-toggle,.focuslist-toggle{display:block;width:100%;text-align:left;background:transparent;border:0;font:700 10px/1.2 inherit;letter-spacing:1.6px;text-transform:uppercase;padding:7px 8px 5px;border-radius:8px}
+.botlist-toggle{color:var(--cyan)}
+.focuslist-toggle{color:var(--red)}
 .botlist-toggle:hover{box-shadow:none;color:var(--cyan);border-color:transparent}
-.botlist-items{list-style:none;margin:0;padding:0 6px 6px;max-height:228px;overflow:auto}
-.botlist-items li{margin:0}
-.botlist-items button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 7px;font-size:11.5px;font-weight:600;color:var(--txt);letter-spacing:.2px}
-.botlist-items button:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px #ff3b3b33}
-.botlist-items button.on{border-color:var(--cyan);color:var(--cyan);background:#ff3b3b1a;box-shadow:0 0 8px #ff3b3b44}
+.focuslist-toggle:hover{box-shadow:none;color:var(--red);border-color:transparent}
+.botlist-items,.focuslist-items{list-style:none;margin:0;padding:0 6px 6px;max-height:228px;overflow:auto}
+.botlist-items li,.focuslist-items li{margin:0}
+.botlist-items button,.focuslist-items button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 7px;font-size:11.5px;font-weight:600;color:var(--txt);letter-spacing:.2px}
+.botlist-items button:hover,.focuslist-items button:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px #ff3b3b33}
+.botlist-items button.on,.focuslist-items button.on{border-color:var(--cyan);color:var(--cyan);background:#ff3b3b1a;box-shadow:0 0 8px #ff3b3b44}
 .botlist-items button.nopos,.botlist-items button:disabled{opacity:.45;cursor:not-allowed;border-color:transparent;box-shadow:none}
-.botlist.collapsed .botlist-items{display:none}
-.botlist.collapsed .botlist-toggle{padding-bottom:7px}
+.botlist.collapsed .botlist-items,.focuslist.collapsed .focuslist-items{display:none}
+.botlist.collapsed .botlist-toggle,.focuslist.collapsed .focuslist-toggle{padding-bottom:7px}
 .pin.sel{filter:drop-shadow(0 0 12px var(--cyan))}
 .pin.sel:after{content:"";position:absolute;left:50%;top:22px;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 12px #ff3b3b99;pointer-events:none}
 .pin.home span{border-color:var(--mut);color:var(--mut)}
-body.light .botlist{background:#fffffff2;box-shadow:0 2px 12px #0002}
-body.light .botlist-toggle,body.light .botlist-items button.on{color:#9b1c24}
-@media (max-width:700px){.botlist{left:8px;bottom:10px;min-width:132px;max-width:52vw}.botlist-items{max-height:none}.botlist-items button{padding:5px 7px;font-size:12px}}
+body.light .botlist,body.light .focuslist{background:#fffffff2;box-shadow:0 2px 12px #0002}
+body.light .botlist-toggle,body.light .botlist-items button.on,body.light .focuslist-items button.on{color:#9b1c24}
+body.light .focuslist-toggle{color:var(--red)}
+@media (max-width:900px){.botlist-items{max-height:148px}.focuslist-items{max-height:120px}}
+@media (max-width:700px){.map-rail{left:8px;bottom:10px;min-width:132px;max-width:52vw}.botlist-items,.focuslist-items{max-height:none}.botlist-items button,.focuslist-items button{padding:5px 7px;font-size:12px}}
 
 .card{position:relative}.mutebtn{position:absolute;right:8px;bottom:8px;font-size:12px;padding:2px 6px;opacity:.55}.mutebtn:hover{opacity:1}
 .mutedrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--panel2);font-size:12px;opacity:.85}
@@ -1505,24 +1510,38 @@ const AUTOBOTS=[
  {id:'RA-CC-002',label:'Cybercab One'}
 ];
 let selBot=null;
-let focusMode=false,selMission=null;
-try{focusMode=localStorage.getItem('rmc.focusMode')==='1';selMission=localStorage.getItem('rmc.selMission')||null}catch(_){}
-function saveFocusMode(){try{localStorage.setItem('rmc.focusMode',focusMode?'1':'0');if(selMission)localStorage.setItem('rmc.selMission',selMission);else localStorage.removeItem('rmc.selMission')}catch(_){}}
+let selMission=null;
+try{selMission=localStorage.getItem('rmc.selMission')||null}catch(_){}
+function saveSelMission(){try{if(selMission)localStorage.setItem('rmc.selMission',selMission);else localStorage.removeItem('rmc.selMission')}catch(_){}}
 function todayCT(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})}
 function isUpcomingMission(m){const st=String(m&&m.status||'').toUpperCase();if(st==='COMPLETE')return false;const span=typeof missionSpan==='function'?missionSpan(m):null;if(span&&span.end&&ymd(span.end)<todayCT())return false;return true}
-function syncFocusModeBtn(){document.querySelectorAll('.focusmode').forEach(b=>{b.classList.toggle('on',focusMode);b.setAttribute('aria-pressed',String(!!focusMode))})}
-function setFocusMode(v){focusMode=!!v;saveFocusMode();syncFocusModeBtn();renderMissions()}
+function upcomingMissions(){return (typeof MS==='undefined'?[]:MS).filter(isUpcomingMission)}
+function mapRail(){const el=$('#mapll');if(!el||!map)return null;
+ let rail=el.querySelector('.map-rail');
+ if(!rail){rail=L.DomUtil.create('div','map-rail',el);L.DomEvent.disableClickPropagation(rail);L.DomEvent.disableScrollPropagation(rail)}
+ return rail}
+function focusList(){const rail=mapRail();if(!rail)return;
+ let box=rail.querySelector('.focuslist');
+ if(!box){box=L.DomUtil.create('div','focuslist',rail);box.setAttribute('role','navigation');box.setAttribute('aria-label','Focus Mode');
+  const bots=rail.querySelector('.botlist');if(bots)rail.insertBefore(box,bots);
+  box.innerHTML='<button type="button" class="focuslist-toggle" aria-expanded="true" aria-controls="focuslist-items">Focus Mode</button><ul id="focuslist-items" class="focuslist-items"></ul>';
+  box.querySelector('.focuslist-toggle').onclick=()=>{const c=box.classList.toggle('collapsed');box.querySelector('.focuslist-toggle').setAttribute('aria-expanded',String(!c))}}
+ const ul=box.querySelector('.focuslist-items');if(!ul)return;
+ const list=upcomingMissions();
+ const escName=typeof esc==='function'?esc:s=>String(s);
+ if(!list.length){ul.innerHTML='<li class="mut">No upcoming missions</li>';return}
+ ul.innerHTML=list.map(m=>`<li><button type="button" data-a="focusmis" data-m="${escName(m.id)}" class="${selMission===m.id?'on':''}">${escName(m.name)}</button></li>`).join('')}
 function botList(){const el=$('#mapll');if(!el||!map)return;
- let box=el.querySelector('.botlist');
- if(!box){box=L.DomUtil.create('div','botlist',el);box.setAttribute('role','navigation');box.setAttribute('aria-label','Autobots');
-  L.DomEvent.disableClickPropagation(box);L.DomEvent.disableScrollPropagation(box);
-  box.innerHTML='<button type="button" class="focusmode" data-a="focusmode" aria-pressed="false">Focus Mode</button><button type="button" class="botlist-toggle" aria-expanded="true" aria-controls="botlist-items">Autobots</button><ul id="botlist-items" class="botlist-items"></ul>';
+ const rail=mapRail();
+ let box=rail.querySelector('.botlist');
+ if(!box){box=L.DomUtil.create('div','botlist',rail);box.setAttribute('role','navigation');box.setAttribute('aria-label','Autobots');
+  box.innerHTML='<button type="button" class="botlist-toggle" aria-expanded="true" aria-controls="botlist-items">Autobots</button><ul id="botlist-items" class="botlist-items"></ul>';
   box.querySelector('.botlist-toggle').onclick=()=>{const c=box.classList.toggle('collapsed');box.querySelector('.botlist-toggle').setAttribute('aria-expanded',String(!c))};
   if(window.matchMedia&&window.matchMedia('(max-width:700px)').matches){box.classList.add('collapsed');box.querySelector('.botlist-toggle').setAttribute('aria-expanded','false')}}
  const ul=box.querySelector('.botlist-items');
  ul.innerHTML=AUTOBOTS.map(({id,label})=>{const b=fleet.find(x=>x.id===id),ok=!!(b&&botLL(b));
   return `<li><button type="button" data-a="botlist" data-id="${id}" class="${selBot===id?'on':''}${ok?'':' nopos'}" ${ok?'':'disabled aria-disabled="true"'}>${label}</button></li>`}).join('');
- syncFocusModeBtn()}
+ focusList()}
 function pauseFollowIfOther(id){if(track.id&&track.id!==id&&!track.paused){track.paused=true;trackPill()}}
 function focusBot(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;const ll=botLL(b);if(!ll)return;
  pauseFollowIfOther(id);selBot=id;openDrawer(id);botList();drawBots();
@@ -1742,8 +1761,8 @@ function missionBadge(m,kind){
   const wrap=kind==='tag'?'coinspin coinspin-sm':'coinspin';
   const n=kind==='tag'?10:16,half=kind==='tag'?3:10.5;
   let rim='';
-  for(let i=0;i<n;i++){const z=(-half+i*(2*half)/(n-1)).toFixed(2);rim+=`<span class="coinspin-layer" style="transform:translateZ(${z}px)" aria-hidden="true"></span>`}
-  return `<div class="${wrap}" role="img" aria-label="${alt}"><div class="coinspin-inner"><span class="coinspin-core" aria-hidden="true"></span>${rim}<img class="coinspin-face coinspin-front" src="${src}" alt=""><img class="coinspin-face coinspin-back" src="${src}" alt="" aria-hidden="true"></div></div>`;
+  for(let i=0;i<n;i++){const z=(-half+i*(2*half)/(n-1)).toFixed(2);rim+=`<span class="coinspin-layer" style="-webkit-transform:translateZ(${z}px);transform:translateZ(${z}px)" aria-hidden="true"></span>`}
+  return `<div class="${wrap}" role="img" aria-label="${alt}"><div class="coinspin-inner"><span class="coinspin-core" aria-hidden="true"></span>${rim}<div class="coinspin-face coinspin-front"><img src="${src}" alt=""></div><div class="coinspin-face coinspin-back"><img src="${src}" alt="" aria-hidden="true"></div></div></div>`;
 }
 const missionTag=b=>MS.filter(m=>m.vehicleId===b.id).map(m=>`<button class="mtag" data-a="gomis" data-m="${esc(m.id)}" title="Assigned mission · click to view">${missionBadge(m,'tag')}<span><span class="mut">Mission</span> <b>${esc(m.name)}</b></span><span class="mstat ${esc(m.status)}">${esc(m.status)}</span></button>`).join('');
 function liveStrip(m){const b=fleet.find(x=>x.id===m.vehicleId);if(!b)return '';const t=b.tesla;
@@ -1833,9 +1852,7 @@ function renderParty(m){
 }
 function renderMissions(){const el=document.getElementById('missions');if(!el)return;
  const ct=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' CT';
- const list=focusMode?MS.filter(m=>isUpcomingMission(m)||m.id===selMission||String(m.status||'').toUpperCase()==='ACTIVE'):MS;
- if(!list.length){el.innerHTML='<p class="mut">No upcoming missions.</p>';return}
- el.innerHTML=list.map(m=>{const up=[...(m.updates||[])].sort((a,b)=>new Date(b.t)-new Date(a.t));
+ el.innerHTML=MS.map(m=>{const up=[...(m.updates||[])].sort((a,b)=>new Date(b.t)-new Date(a.t));
   const objs=(m.objectives||[]).map(([d,t])=>`<li><b>${esc(d)}</b>${esc(t)}</li>`).join('');
   const abots=(m.autobots||[]).map(a=>{
     const label=`<b>${esc(a.callsign||a.id||'')}</b>${esc(a.unit||a.name||'')}`;
@@ -1850,13 +1867,14 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
   ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`}).join('')}
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
+function selectMission(id){if(!id)return;selMission=id;saveSelMission();focusList();renderMissions();$('#drawer').classList.remove('open');flash(document.getElementById('mission-'+id))}
 document.addEventListener('click',e=>{
- const fm=e.target.closest('[data-a="focusmode"]');
- if(fm){e.preventDefault();e.stopPropagation();return setFocusMode(!focusMode)}
+ const fm=e.target.closest('[data-a="focusmis"]');
+ if(fm){e.preventDefault();e.stopPropagation();return selectMission(fm.dataset.m)}
  const card=e.target.closest('#missions .mis[data-m]');
- if(card&&!e.target.closest('a,button,details,summary,input,select,textarea')){selMission=card.dataset.m;saveFocusMode();renderMissions();return}
+ if(card&&!e.target.closest('a,button,details,summary,input,select,textarea')){selMission=card.dataset.m;saveSelMission();focusList();renderMissions();return}
  const t=e.target.closest('[data-a="gomis"],[data-a="gocard"]');if(!t)return;e.preventDefault();
- if(t.dataset.a==='gomis'){selMission=t.dataset.m;saveFocusMode();$('#drawer').classList.remove('open');renderMissions();flash(document.getElementById('mission-'+t.dataset.m))}
+ if(t.dataset.a==='gomis')selectMission(t.dataset.m);
  else flash(document.querySelector(`.card[data-card="${t.dataset.id}"]`))});
 drawMapBase();refresh();setTimeout(()=>map&&map.invalidateSize(),0);window.addEventListener('load',()=>map&&map.invalidateSize());applyRole();setShot(shot);focusUI();if(focusOn&&track.id!==FOCUS_ID)startTrack(FOCUS_ID);telemetry.connect();
 })();
