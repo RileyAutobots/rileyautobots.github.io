@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-133134-9d7043e3";</script>
+<script>window.MC_BUILD="20261127-133306-d03af80b";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -820,27 +820,6 @@ button.soonbtn:hover{box-shadow:none;border-color:var(--line);opacity:.75}
 .mis.sel{border-color:var(--red);box-shadow:0 0 16px #e0262f66}
 body.light .mis{background:var(--panel2)}
 .mis img.mbadge{width:150px;height:150px;border-radius:50%;box-shadow:0 0 14px #ff3b3b55;border:2px solid var(--cyan)}
-/* Leo Cub coin-spin: 2D-simulated JS spin (identical on Safari/Chrome). No 3D, no CSS keyframes. */
-#missionspanel.panel, #missionspanel .mis, .panel:has(.coinspin), .card:has(.coinspin){overflow:visible}
-.coinspin{position:relative;width:150px;height:150px;flex-shrink:0;display:block;overflow:visible}
-.coinspin-bundle{position:absolute;inset:0;display:flex;flex-direction:row;align-items:stretch;justify-content:center;pointer-events:none}
-.coinspin-faces{position:relative;height:100%;width:100%;overflow:hidden;border-radius:50%;flex:0 0 auto;box-shadow:0 0 14px #ff3b3b55}
-.coinspin-faces img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid var(--cyan);display:block;pointer-events:none}
-.coinspin-faces .coinspin-back{display:none}
-.coinspin-faces.is-back .coinspin-front{display:none}
-.coinspin-faces.is-back .coinspin-back{display:block}
-.coinspin-faces.is-back::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(232,195,106,.18);pointer-events:none}
-.coinspin-rim{flex:0 0 auto;width:0;height:100%;border-radius:3px;background:repeating-linear-gradient(180deg,#f3d984 0 2px,#c9a227 2px 3px,#7a1c24 3px 5px);box-shadow:inset 0 0 0 1px #e8c36a88;opacity:0;pointer-events:none}
-.coinspin-sm{width:24px;height:24px;display:inline-block;vertical-align:middle}
-.coinspin-sm .coinspin-faces{box-shadow:none}
-.coinspin-sm .coinspin-faces img{border-width:1px}
-.coinspin-sm .coinspin-rim{border-radius:1px;background:repeating-linear-gradient(180deg,#f3d984 0 1px,#7a1c24 1px 2px)}
-@media (prefers-reduced-motion:reduce){
-  .coinspin-rim,.coinspin-back{display:none!important}
-  .coinspin-faces{width:100%!important}
-  .coinspin-faces.is-back .coinspin-front{display:block}
-  .coinspin-faces.is-back .coinspin-back{display:none}
-}
 .mis h3{margin:0 0 4px;letter-spacing:2px;text-transform:uppercase;font-size:16px}
 .mis .mmeta{font-size:12px;color:var(--silver);line-height:1.6}
 .mstat{display:inline-block;font-weight:700;font-size:11px;letter-spacing:2px;padding:3px 9px;border-radius:3px;margin:6px 0}
@@ -864,7 +843,7 @@ body.light .mis{background:var(--panel2)}
 
 .mfeed{max-height:260px;overflow:auto;font-size:12px}.mfeed div{padding:5px 0;border-bottom:1px solid var(--line)}.mfeed time{color:var(--red);font-weight:700;display:block;font-size:11px;letter-spacing:1px}
 .mis h4{margin:0 0 4px;font-size:11px;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
-@media(max-width:900px){.mis{grid-template-columns:1fr}.mis img.mbadge,.mis .coinspin{margin:auto}}
+@media(max-width:900px){.mis{grid-template-columns:1fr}.mis img.mbadge{margin:auto}}
 .mtag{display:flex;flex-wrap:wrap;max-width:100%;line-height:1.25;align-items:center;gap:6px;margin-top:5px;padding:3px 8px 3px 3px;font-size:11px;border:1px solid var(--red);border-radius:16px;background:#e0262f18;text-align:left}
 .mtag img{width:24px;height:24px;border-radius:50%;border:1px solid var(--cyan)}.mtag .mstat{margin:0;font-size:9px;padding:1px 5px}
 .mlive{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;padding:7px 10px;border:1px solid var(--cyan);border-radius:6px;background:#ff3b3b10;font-size:12px}
@@ -873,7 +852,7 @@ body.light .mis{background:var(--panel2)}
 /* missions block inside the Spark Cards grid, next to its vehicle */
 .misrow{grid-column:2/-1;min-width:0}.misrow>h2{margin:0 0 8px}
 @media(max-width:1100px){.misrow{grid-column:1/-1}}
-@media(max-width:1300px){.misrow .mis{grid-template-columns:120px 1fr}.misrow .mis>div:last-child{grid-column:1/-1}.misrow img.mbadge,.misrow .coinspin{width:120px;height:120px}}
+@media(max-width:1300px){.misrow .mis{grid-template-columns:120px 1fr}.misrow .mis>div:last-child{grid-column:1/-1}.misrow img.mbadge{width:120px;height:120px}}
 /* mission calendar + party roster */
 .mcal{margin-top:12px}
 .mcal-range{font-size:12px;color:var(--silver);line-height:1.5;margin:0 0 8px}
@@ -1660,7 +1639,7 @@ function isIdle(b){return !missions.some(m=>m.col==='active'&&m.bot===b.callsign
 function renderCards(){$('#cards').innerHTML=fleet.filter(b=>!isMuted(b)).map(b=>`<div class="card ${isIdle(b)?'idle':''}${b.id==='RA-CT-001'&&typeof ironhideEnergon==='function'&&ironhideEnergon()?' has-energon':''}" data-card="${b.id}"><div class="top"><div class="who">${avatar(b)}<div><b>${b.callsign}</b><div class="mut">${b.name} · ${b.id}</div>${b.owner?`<div class="mut owner">Owner: <b>${b.owner}</b></div>`:''}${b.role&&!b.name.includes(b.role.replace(/^Tesla /,''))?`<div class="mut owner">Role: <b>${b.role}</b></div>`:''}${b.cardTag?`<div class="ctag">${b.cardTag}</div>`:''}${(b.tesla&&b.tesla.in_service)?`<div class="rtag">In service</div>`:(b.pendingTag?`<div class="rtag">🔧 ${b.pendingTag}</div>`:'')}${missionTag(b)}</div></div><span>${warnCount(b)?`<span class="wbadge" title="Warnings from Tesla in the last 24 h">⚠ ${warnCount(b)}</span> `:''}<span class="pill" style="border-color:${SC[b.status]};color:${SC[b.status]}">${(b.tesla&&b.tesla.in_service)?'In service':b.mode}</span></span></div>
  <div class="mut" style="margin-top:6px">Spark ${sparkCaption(b)}</div><div class="bar ${hasSp(b)&&b.spark<25?'lo':''}"><i style="width:${hasSp(b)?b.spark:0}%"></i></div>${teslaLine(b)}${tireSummary(b)}
  <div class="mut">${mis(b)}${isIdle(b)?' · <span style="color:var(--cyan)">AVAILABLE</span>':''}</div>${b.id==='RA-CT-001'?'':`<div class="bar"><i style="width:${b.prog}%;background:linear-gradient(90deg,var(--red),var(--blue))"></i></div>`}
- <div class="acts">${trackBtn(b)}<button data-a="det" data-id="${b.id}">Details</button>${soonBtns(b)}${b.id==='RA-CT-001'?'<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app · needs Sentry Mode on + Premium Connectivity">📹 Live Camera</button>':''}</div>${muteBtn(b)}${b.id==='RA-CT-001'?renderEnergon():''}</div>`).join('')+mutedRow();syncCoinSpins()}
+ <div class="acts">${trackBtn(b)}<button data-a="det" data-id="${b.id}">Details</button>${soonBtns(b)}${b.id==='RA-CT-001'?'<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app · needs Sentry Mode on + Premium Connectivity">📹 Live Camera</button>':''}</div>${muteBtn(b)}${b.id==='RA-CT-001'?renderEnergon():''}</div>`).join('')+mutedRow()}
 document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
  if(a==='soon'){e.preventDefault();return hint(e.target,`${e.target.dataset.n} · display only, not connected yet`)}
  if(a==='botlist'){e.preventDefault();return focusBot(e.target.dataset.id)}
@@ -1777,63 +1756,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function missionBadge(m,kind){
   if(!m||!m.badge)return '';
   const src=esc(m.badge),alt=esc(m.name||'Mission')+' badge';
-  if(m.id!=='olc')return kind==='tag'?`<img src="${src}" alt="">`:`<img class="mbadge" src="${src}" alt="${alt}">`;
-  const wrap=kind==='tag'?'coinspin coinspin-sm':'coinspin';
-  const thick=kind==='tag'?6:21;
-  return `<div class="${wrap}" role="img" aria-label="${alt}" data-thick="${thick}"><div class="coinspin-bundle"><div class="coinspin-faces"><img class="coinspin-front" src="${src}" alt=""><img class="coinspin-back" src="${src}" alt="" aria-hidden="true"></div><span class="coinspin-rim" aria-hidden="true"></span></div></div>`;
+  return kind==='tag'?`<img src="${src}" alt="">`:`<img class="mbadge" src="${src}" alt="${alt}">`;
 }
-const COIN_PERIOD=12000;
-let coinT0=performance.now(),coinPausedAt=0,coinPausedAcc=0,coinRaf=0,coinFrozen=null;
-const coinReduce=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function coinElapsed(){
-  if(coinFrozen!=null)return coinFrozen;
-  const n=performance.now();
-  return n-coinT0-coinPausedAcc-(coinPausedAt?n-coinPausedAt:0);
-}
-function coinDeg(ms){return ((ms/COIN_PERIOD)%1+1)%1*360}
-function paintCoin(el,deg){
-  const D=el.clientWidth||(el.classList.contains('coinspin-sm')?24:150);
-  const T=Number(el.getAttribute('data-thick'))||Math.round(D*21/150);
-  const rad=(deg%360)*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
-  const faceW=Math.max(0,Math.abs(c)*D),rimW=Math.abs(s)*T;
-  const faces=el.querySelector('.coinspin-faces'),rim=el.querySelector('.coinspin-rim'),bundle=el.querySelector('.coinspin-bundle');
-  if(!faces||!rim||!bundle)return;
-  faces.style.width=faceW+'px';
-  rim.style.width=rimW+'px';
-  rim.style.opacity=rimW<0.4?'0':'1';
-  faces.classList.toggle('is-back',c<0);
-  bundle.style.flexDirection=s>=0?'row':'row-reverse';
-}
-function paintCoins(){
-  const deg=coinDeg(coinElapsed());
-  document.querySelectorAll('.coinspin').forEach(el=>paintCoin(el,deg));
-}
-function coinLoop(){
-  coinRaf=0;
-  if(document.hidden||coinReduce()||coinFrozen!=null)return;
-  paintCoins();
-  coinRaf=requestAnimationFrame(coinLoop);
-}
-function coinKick(){
-  if(coinReduce()){document.querySelectorAll('.coinspin').forEach(el=>{const f=el.querySelector('.coinspin-faces'),r=el.querySelector('.coinspin-rim'),b=el.querySelector('.coinspin-bundle');if(f){f.style.width='';f.classList.remove('is-back')}if(r){r.style.width='0px';r.style.opacity='0'}if(b)b.style.flexDirection='row'});return}
-  if(document.hidden||coinFrozen!=null){paintCoins();return}
-  if(!coinRaf)coinRaf=requestAnimationFrame(coinLoop);
-}
-function syncCoinSpins(){paintCoins();coinKick()}
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if(!coinPausedAt)coinPausedAt=performance.now();if(coinRaf){cancelAnimationFrame(coinRaf);coinRaf=0}}
-  else{if(coinPausedAt){coinPausedAcc+=performance.now()-coinPausedAt;coinPausedAt=0}coinKick()}
-});
-window.__leoCoin={
-  PERIOD:COIN_PERIOD,
-  setElapsed(ms){if(coinRaf){cancelAnimationFrame(coinRaf);coinRaf=0}coinFrozen=Math.max(0,+ms||0);paintCoins()},
-  play(){
-    if(coinFrozen!=null){coinT0=performance.now()-coinFrozen;coinPausedAcc=0;coinPausedAt=0;coinFrozen=null}
-    coinKick();
-  },
-  angle(){return coinDeg(coinElapsed())}
-};
-
 const missionTag=b=>MS.filter(m=>m.vehicleId===b.id).map(m=>`<button class="mtag" data-a="gomis" data-m="${esc(m.id)}" title="Assigned mission · click to view">${missionBadge(m,'tag')}<span><span class="mut">Mission</span> <b>${esc(m.name)}</b></span><span class="mstat ${esc(m.status)}">${esc(m.status)}</span></button>`).join('');
 function liveStrip(m){const b=fleet.find(x=>x.id===m.vehicleId);if(!b)return '';const t=b.tesla;
  const body=t?`<span>🔋 ${sparkCaption(b)}</span><span>${t.range_mi!=null?Math.round(t.range_mi)+' mi range':'range not reported'}</span><span>${esc(t.stateLabel||'')}</span>${fixLbl(b)}`:`<span style="color:var(--warn)">no live feed</span>`;
@@ -1970,7 +1894,7 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
   ${(abots||liveStrip(m))?`<h4 style="margin-top:10px">Autobots</h4>${abots?`<ol class="mabots">${abots}</ol>`:''}${liveStrip(m)}`:''}
   ${objs?`<h4 style="margin-top:10px">Objectives</h4><ol class="mobj">${objs}</ol>`:''}
   ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
-  <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`}).join('');syncCoinSpins()}
+  <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`}).join('')}
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
 function toggleFocusMission(id){if(!id)return;selMission=selMission===id?null:id;saveSelMission();focusList();renderMissions()}
 document.addEventListener('click',e=>{
