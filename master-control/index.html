@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-122127-40984e97";</script>
+<script>window.MC_BUILD="20261127-122404-524ab9be";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -907,7 +907,7 @@ body.light .mis{background:var(--panel2)}
 .pin.home span{border-color:var(--mut);color:var(--mut)}
 body.light .botlist{background:#fffffff2;box-shadow:0 2px 12px #0002}
 body.light .botlist-toggle,body.light .botlist-items button.on{color:#0a6e8a}
-@media (max-width:700px){.botlist{left:8px;bottom:10px;min-width:132px;max-width:46vw}.botlist-items{max-height:160px}.botlist-items button{padding:5px 7px}}
+@media (max-width:700px){.botlist{left:8px;bottom:10px;min-width:132px;max-width:52vw}.botlist-items{max-height:none}.botlist-items button{padding:5px 7px;font-size:12px}}
 
 .card{position:relative}.mutebtn{position:absolute;right:8px;bottom:8px;font-size:12px;padding:2px 6px;opacity:.55}.mutebtn:hover{opacity:1}
 .mutedrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--panel2);font-size:12px;opacity:.85}
@@ -1281,7 +1281,7 @@ const telemetry=LIVE?Object.assign(new TeslaSSETelemetryAdapter(LIVE.b+'/stream'
   d.querySelector('button').onclick=()=>{const v=d.querySelector('input').value.trim();const i=v.indexOf('#');if(i<0)return alert('Paste the full private link');
    location.hash=v.slice(i+1);location.reload()}}
  (document.body?document.body.appendChild(d):addEventListener('DOMContentLoaded',()=>document.body.appendChild(d)))})();
-window.SparkGrid={telemetry,fleet,markers:()=>Object.fromEntries(Object.entries(mk).map(([k,m])=>[k,m.getLatLng()]))};
+window.SparkGrid={telemetry,fleet,markers:()=>Object.fromEntries(Object.entries(mk).map(([k,m])=>[k,m.getLatLng()])),center:()=>map&&map.getCenter()&&[map.getCenter().lat,map.getCenter().lng,map.getZoom()]};
 /* ---- sound ---- */
 let ac=null,sound=false;
 function blip(f=660,dur=.08){if(!sound)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}
@@ -1494,8 +1494,8 @@ function mapStatus(){
   const b=fleet.find(x=>x.id==='RA-CT-001');
   if(b&&b.tesla&&(b.tesla.in_service||b.tesla.location_override)&&b.tesla.location_name){
     el.textContent='Ironhide · In service'+(b.tesla.location_name?' · '+b.tesla.location_name:'')+(b.tesla.location_label?' · '+b.tesla.location_label:'');
-  }else if(b&&onMap(b)){el.textContent='Ironhide on the map';}
-  else if(LIVE&&b&&!onMap(b)){el.textContent='Ironhide location unavailable';}
+  }else if(b&&ironGPS(b.tesla)){el.textContent='Ironhide on the map';}
+  else if(b){el.textContent='Ironhide · Home';}
   else el.textContent='';
 }
 function ensureIronhideVisible(){
@@ -1785,10 +1785,9 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
   }).join('');
   return `<div class="mis" id="mission-${esc(m.id)}"><div>${missionBadge(m)}</div>
   <div><h3>${esc(m.name)}</h3>${m.subtitle?`<div class="msub">${esc(m.subtitle)}</div>`:''}<span class="mstat ${esc(m.status)}">${esc(m.status)}</span><div class="mmeta">📅 ${esc(m.dates)}<br>🚙 ${esc(m.vehicle)}<br>🗺 ${esc(m.route)}${m.crew?`<br>👥 ${esc(m.crew)}`:''}<br><span class="mut">${esc(m.source)}</span></div>
-  ${liveStrip(m)}
   ${renderMissionCal(m)}
   ${renderParty(m)}
-  ${abots?`<h4 style="margin-top:10px">Autobots</h4><ol class="mabots">${abots}</ol>`:''}
+  ${(abots||liveStrip(m))?`<h4 style="margin-top:10px">Autobots</h4>${abots?`<ol class="mabots">${abots}</ol>`:''}${liveStrip(m)}`:''}
   ${objs?`<h4 style="margin-top:10px">Objectives</h4><ol class="mobj">${objs}</ol>`:''}
   ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`}).join('')}
