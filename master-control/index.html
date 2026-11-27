@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-115240-c961c156";</script>
+<script>window.MC_BUILD="20261127-115742-774fdd5c";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -802,7 +802,7 @@ button.soonbtn:hover{box-shadow:none;border-color:var(--line);opacity:.75}
 .hint{position:fixed;z-index:9999;background:#0b0e14f2;border:1px solid var(--line);color:#e6e9ee;font-size:11px;padding:5px 9px;border-radius:6px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px #0008}
 .pin .hdg{position:absolute;left:22px;top:22px;width:0;height:0;transform:rotate(var(--h)) translateY(-27px);transform-origin:0 0;pointer-events:none;z-index:2}
 .pin .hdg:before{content:"";position:absolute;left:-6px;top:-9px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--cyan);filter:drop-shadow(0 0 3px var(--cyan))}
-.pin.stale{opacity:.6}.pin.stale .hdg:before{border-bottom-color:#8a93a3;filter:none}
+.pin.stale{opacity:.6}.pin.insvc,.pin.stale.insvc{opacity:1}.pin.insvc span{border-color:var(--warn);color:var(--warn);box-shadow:0 0 8px #ffc53166}.pin.stale .hdg:before{border-bottom-color:#8a93a3;filter:none}
 .fixage{font-weight:700;white-space:nowrap}.fixage.ok{color:#2ee66b}.fixage.old{color:#ffc531}.fixage.lk{color:#ffc531}
 .trackpill .fixage{font-weight:600}
 /* ---- Upcoming Missions ---- */
@@ -851,7 +851,7 @@ body.light .mis{background:var(--panel2)}
 <button id="shotbtn">📷 Shot mode</button><button id="snd">🔇 Sound</button><button id="theme">☀ Light</button><span class="mut" id="clock"></span></header>
 <div id="qres"></div>
 <main>
-<section class="panel s12" id="map" data-roles="operator manager maintenance"><h2>Live Spatial Overview · Austin <span class="demo">DEMO DATA</span></h2><div id="mapll" role="application" aria-label="Map of Austin fleet positions"></div><div class="maphint mut">Drag to pan · pinch or ± to zoom · click a portrait for details</div></section>
+<section class="panel s12" id="map" data-roles="operator manager maintenance"><h2>Live Spatial Overview · Austin <span class="demo" id="maplive">DEMO DATA</span> <span id="mapstatus" class="mut" style="letter-spacing:.4px;text-transform:none;font-weight:600"></span></h2><div id="mapll" role="application" aria-label="Map of Austin fleet positions"></div><div class="maphint mut">Drag to pan · pinch or ± to zoom · click a portrait for details</div></section>
 <section class="panel s12" id="missionspanel" data-roles="operator manager maintenance"><h2>Upcoming Missions</h2><div id="missions"></div></section>
 <section class="panel s12" data-roles="operator manager maintenance"><h2 class="cardshd">Spark Cards · Fleet Status <span class="demo">DEMO DATA</span><button id="focusbtn" class="focusbtn" data-a="focus" aria-pressed="false">🎯 Focus: Ironhide + Mission</button></h2><div class="cards" id="cards"></div></section>
 <section class="panel s12" data-roles="operator manager"><h2>Mission &amp; Task Control</h2><div class="idlebots" id="idle"></div><div class="kan" id="kan"></div></section>
@@ -1298,8 +1298,9 @@ const HEX='32,1 59,16.5 59,47.5 32,63 5,47.5 5,16.5';
 function avatar(b){const P=PORTRAITS[b.id];if(!P)return '';const p='pc'+b.id.replace(/\W/g,'');const c=b.status==='ok'?'#2ee66b':b.status==='critical'?'#ff3b4a':'#ffc531';
  return `<svg class="ava" viewBox="0 0 64 64" style="--sc:${c}" role="img" aria-label="${b.callsign} portrait"><defs><clipPath id="${p}h"><polygon points="${HEX}"/></clipPath></defs><g clip-path="url(#${p}h)">${portraitArt(P,p)}</g><polygon points="${HEX}" fill="none" stroke="${c}" stroke-width="2.6"/></svg>`}
 function mapPortrait(b){const P=PORTRAITS[b.id];const p='pm'+b.id.replace(/\W/g,'');
- const badge=b.mode==='charging'?`<g transform="translate(11,-11)"><circle r="6" fill="#0b0e14" stroke="var(--cyan)" stroke-width="1"/><path d="M-1.4,-4 L2,-0.6 L0,-0.6 L1.4,4 L-2,0.4 L0,0.4 Z" fill="var(--cyan)"/></g>`
-  :b.mode==='repair'?`<g transform="translate(11,-11)"><circle r="6" fill="#0b0e14" stroke="#ffc531" stroke-width="1"/><path d="M-2.5,-2.5 l5,5 M2.5,-2.5 l-5,5" stroke="#ffc531" stroke-width="1.6"/></g>`:'';
+ const ins=b.tesla&&(b.tesla.in_service||b.tesla.location_override);
+ const badge=b.mode==='charging'&&!ins?`<g transform="translate(11,-11)"><circle r="6" fill="#0b0e14" stroke="var(--cyan)" stroke-width="1"/><path d="M-1.4,-4 L2,-0.6 L0,-0.6 L1.4,4 L-2,0.4 L0,0.4 Z" fill="var(--cyan)"/></g>`
+  :(b.mode==='repair'||ins)?`<g transform="translate(11,-11)"><circle r="6" fill="#0b0e14" stroke="#ffc531" stroke-width="1"/><path d="M-2.2,-2.5 l5,5 M2.2,-2.5 l-5,5" stroke="#ffc531" stroke-width="1.6"/></g>`:'';
  return `<defs><clipPath id="${p}c"><circle cx="32" cy="32" r="31"/></clipPath></defs><g transform="translate(-14,-14) scale(.4375)"><g clip-path="url(#${p}c)">${portraitArt(P,p)}</g><circle cx="32" cy="32" r="31" fill="none" stroke="#0b0e14" stroke-width="2"/></g>${badge}`}
 /* ---- map ---- */
 function shape(b){const c='var(--cyan)';
@@ -1324,12 +1325,13 @@ const LANDMARKS=[['Mueller HQ',30.2985,-97.7050,'hq'],['Downtown',30.2672,-97.74
 const TILES={dark:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',light:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'};
 let map=null,tiles=null;const mk={},trl={};const AUSTIN=[[30.175,-97.775],[30.345,-97.585]];
 /* off-screen indicator: arrow chip on the map edge pointing to any far-away asset (e.g. Optimus Prime in Nevada) */
-function edgeInd(){const ed=map&&map._edge;if(!ed)return;const far=fleet.filter(b=>!isMuted(b)&&b.lat!=null&&!map.getBounds().contains(botLL(b)));
- if(!far.length){ed.style.display='none';return}const b=far[0],sz=map.getSize(),c=sz.divideBy(2),p=map.latLngToContainerPoint(botLL(b));
+function edgeInd(){const ed=map&&map._edge;if(!ed)return;const far=fleet.filter(b=>!isMuted(b)&&onMap(b)&&botLL(b)&&!map.getBounds().contains(botLL(b)));
+ if(!far.length){ed.style.display='none';ed._bot=null;return}const b=far[0],ll=botLL(b),sz=map.getSize(),c=sz.divideBy(2),p=map.latLngToContainerPoint(ll);
  let dx=p.x-c.x,dy=p.y-c.y;const k=Math.min((c.x-70)/Math.abs(dx||1),(c.y-22)/Math.abs(dy||1));const ang=Math.atan2(dy,dx)*180/Math.PI;
- const km=Math.round(map.distance(map.getCenter(),botLL(b))/1000);
- ed.style.display='flex';ed.style.left=Math.min(sz.x-150,Math.max(190,c.x+dx*k))+'px';ed.style.top=Math.min(sz.y-24,Math.max(26,c.y+dy*k))+'px';
- ed.innerHTML=`<i style="transform:rotate(${ang}deg)">➤</i><span>${b.callsign} · ${b.site||''} · ${km.toLocaleString()} km</span>`}
+ const km=Math.round(map.distance(map.getCenter(),ll)/1000);
+ ed._bot=b.id;ed.style.display='flex';ed.style.left=Math.min(sz.x-150,Math.max(190,c.x+dx*k))+'px';ed.style.top=Math.min(sz.y-24,Math.max(26,c.y+dy*k))+'px';
+ const tag=b.tesla&&b.tesla.in_service?'In service':(b.tesla&&b.tesla.location_name)||b.site||'';
+ ed.innerHTML=`<i style="transform:rotate(${ang}deg)">➤</i><span>${b.callsign}${tag?' · '+tag:''} · ${km.toLocaleString()} km</span>`}
 function drawMapBase(){const el=$('#mapll');if(!el)return;
  if(!window.L){el.innerHTML='<div class="mut" style="padding:20px">Map library failed to load.</div>';return}
  map=L.map(el,{center:[30.262,-97.69],zoom:11,minZoom:9,maxZoom:18,zoomControl:true,scrollWheelZoom:false,attributionControl:true,tap:true});
@@ -1342,15 +1344,41 @@ function drawMapBase(){const el=$('#mapll');if(!el)return;
  map.fitBounds(AUSTIN,{padding:[10,10]});
  const J=L.control({position:'topright'});J.onAdd=()=>{const d=L.DomUtil.create('div','jump');d.innerHTML='<button data-j="aus">Austin</button><button data-j="nv">Giga Nevada ↗</button>';
   L.DomEvent.disableClickPropagation(d);d.onclick=e=>{const j=e.target.dataset.j;if(j==='aus')map.flyToBounds(AUSTIN,{padding:[10,10],duration:1.2});if(j==='nv')map.flyTo([39.5380,-119.4420],14,{duration:1.6})};return d};J.addTo(map);
- const ed=L.DomUtil.create('div','edge',el);ed.style.display='none';L.DomEvent.disableClickPropagation(ed);ed.onclick=()=>map.flyTo([39.5380,-119.4420],14,{duration:1.6});map._edge=ed;
+ const ed=L.DomUtil.create('div','edge',el);ed.style.display='none';L.DomEvent.disableClickPropagation(ed);ed.onclick=()=>{const b=fleet.find(x=>x.id===ed._bot);if(b&&onMap(b))map.flyTo(botLL(b),14,{duration:1.2});};map._edge=ed;
  map.on('move zoomend resize',edgeInd);
  map.on('dragstart',()=>{if(track.id&&!track.paused){track.paused=true;refresh();if(openId)openDrawer(openId)}});
  new ResizeObserver(()=>map.invalidateSize()).observe(el);
  if(track.id)setTimeout(()=>{const b=fleet.find(x=>x.id===track.id);if(b&&onMap(b))map.setView(botLL(b),b.lat!=null?15:16);trackPill()},50);}
 function setMapTheme(light){if(tiles)tiles.setUrl(light?TILES.light:TILES.dark)}
-function pinHTML(b){const c=SC[b.status];const inner=PORTRAITS[b.id]?mapPortrait(b):`<g>${shape(b)}</g>`;
- const t=b.tesla,f=fixInfo(t),hd=t&&t.heading!=null?`<i class="hdg" style="--h:${Math.round(t.heading)}deg" title="Heading ${Math.round(t.heading)}°"></i>`:'';
- return `<div class="pin${isTr(b.id)?' tracked':''}${f&&!f.live?' stale':''}" style="--sc:${c}">${hd}<svg viewBox="-20 -20 40 40" width="44" height="44"><circle r="17" fill="${c}" opacity=".18"/><circle class="ring" r="17" stroke="${c}"/><g class="morph">${inner}</g></svg><span>${b.callsign}</span></div>`}
+function pinHTML(b){const t=b.tesla,ins=!!(t&&(t.in_service||t.location_override));
+ const c=ins?'var(--warn)':SC[b.status];const inner=PORTRAITS[b.id]?mapPortrait(b):`<g>${shape(b)}</g>`;
+ const f=fixInfo(t),hd=(!ins&&t&&t.heading!=null)?`<i class="hdg" style="--h:${Math.round(t.heading)}deg" title="Heading ${Math.round(t.heading)}°"></i>`:'';
+ const label=ins?`${b.callsign} · In service`:`${b.callsign}`;
+ return `<div class="pin${isTr(b.id)?' tracked':''}${f&&!f.live&&!ins?' stale':''}${ins?' insvc':''}" style="--sc:${c}">${hd}<svg viewBox="-20 -20 40 40" width="44" height="44"><circle r="17" fill="${c}" opacity=".18"/><circle class="ring" r="17" stroke="${c}"/><g class="morph">${inner}</g></svg><span>${label}</span></div>`}
+
+function mapStatus(){
+  const live=document.getElementById('maplive'), el=document.getElementById('mapstatus');
+  if(live) live.textContent=LIVE?'LIVE TESLA':'DEMO DATA';
+  if(!el)return;
+  const b=fleet.find(x=>x.id==='RA-CT-001');
+  if(b&&b.tesla&&(b.tesla.in_service||b.tesla.location_override)&&b.tesla.location_name){
+    el.textContent='Ironhide · In service'+(b.tesla.location_name?' · '+b.tesla.location_name:'')+(b.tesla.location_label?' · '+b.tesla.location_label:'');
+  }else if(b&&onMap(b)){el.textContent='Ironhide on the map';}
+  else if(LIVE&&b&&!onMap(b)){el.textContent='Ironhide location unavailable';}
+  else el.textContent='';
+}
+function ensureIronhideVisible(){
+  if(!map)return;
+  const b=fleet.find(x=>x.id==='RA-CT-001');
+  if(!b||!onMap(b))return;
+  const ll=botLL(b); if(!ll)return;
+  const off=!map.getBounds().pad(-0.08).contains(ll);
+  let first=false;
+  try{if(!sessionStorage.getItem('rmc.iron.fit')){sessionStorage.setItem('rmc.iron.fit','1');first=true}}catch(_){first=true}
+  if(off||(first&&b.tesla&&(b.tesla.in_service||b.tesla.location_override))){
+    map.flyTo(ll, Math.max(map.getZoom(),14), {duration:.9});
+  }
+}
 /* Screen-space declutter: pins whose true spots fall within 46 px at the current zoom fan out around their
    centroid, with a thin leader line + dot back to the true position (tooltip/drawer always show true coords). */
 let leaders=null;
@@ -1392,7 +1420,7 @@ function spread(){const pts=fleet.filter(b=>onMap(b)&&!fx(b.id)).map(b=>({b,ll:b
   if(dd<62){hit=true;const ti=fx(ids[i]),tj=fx(ids[j]),k=(62-dd)/(ti||tj?1:2)/dd;dx*=k;dy*=k;if(!ti)D[ids[i]]=L.point(a.x-dx,a.y-dy);if(!tj)D[ids[j]]=L.point(c.x+dx,c.y+dy)}}if(!hit)break}
  ids.forEach(i=>{const o=out[i],ll=map.layerPointToLatLng(D[i]),t=o.true||o.ll;const mv=!fx(i)&&map.latLngToLayerPoint(t).distanceTo(D[i])>3;out[i]={ll:mv?ll:t,true:t,moved:mv}});
  return out}
-function drawBots(){if(!map)return;const pos=spread();setTimeout(edgeInd,0);setTimeout(()=>{followTracked();trackPill()},0);
+function drawBots(){if(!map)return;const pos=spread();setTimeout(edgeInd,0);setTimeout(()=>{followTracked();trackPill();ensureIronhideVisible();mapStatus()},0);
  if(!leaders){leaders=L.layerGroup().addTo(map);map.on('zoomend',drawBots)}leaders.clearLayers();
  fleet.forEach(b=>{if(!onMap(b)||isMuted(b)){if(mk[b.id]){map.removeLayer(mk[b.id]);delete mk[b.id]}return}const P=pos[b.id],ll=P.ll;let m=mk[b.id];
   if(P.moved){L.polyline([P.true,ll],{color:SC[b.status].includes('ok')?'#2ee66b':SC[b.status].includes('warn')?'#ffc531':'#ff3b4a',weight:1,opacity:.6,interactive:false}).addTo(leaders);
@@ -1400,7 +1428,7 @@ function drawBots(){if(!map)return;const pos=spread();setTimeout(edgeInd,0);setT
   if(!m){m=mk[b.id]=L.marker(ll,{title:b.callsign,riseOnHover:true,icon:L.divIcon({className:'botpin',html:'',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(map);
    m.on('click',()=>openDrawer(b.id));m.on('mouseover',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mousemove',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mouseout',()=>$('#tip').style.display='none')}
   else m.setLatLng(ll);
-  const key=b.mode+b.status+(isTr(b.id)?'T':'')+(b.tesla?Math.round(b.tesla.heading||0)+(fixInfo(b.tesla).live?'L':'S'):'');if(isTr(b.id))m.setZIndexOffset(1000);else m.setZIndexOffset(0);if(m._k!==key){m._k=key;m.setIcon(L.divIcon({className:'botpin',html:pinHTML(b),iconSize:[44,44],iconAnchor:[22,22]}))}
+  const key=b.mode+b.status+(isTr(b.id)?'T':'')+(b.tesla?Math.round(b.tesla.heading||0)+(fixInfo(b.tesla).live?'L':'S'):'');if(isTr(b.id)||b.id==='RA-CT-001')m.setZIndexOffset(1000);else m.setZIndexOffset(0);if(m._k!==key){m._k=key;m.setIcon(L.divIcon({className:'botpin',html:pinHTML(b),iconSize:[44,44],iconAnchor:[22,22]}))}
   const pts=b.tesla?[]:b.trail.map(p=>LL(p[0],p[1]));
   if(pts.length>1){pts.push(botLL(b));if(!trl[b.id])trl[b.id]=L.polyline(pts,{color:'#22e4ff',opacity:.55,weight:2,dashArray:'3 4',interactive:false}).addTo(map);else trl[b.id].setLatLngs(pts)}});}
 function tip(e,b){const t=$('#tip');t.style.display='block';t.style.left=e.clientX+14+'px';t.style.top=e.clientY+14+'px';
