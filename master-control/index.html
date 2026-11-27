@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-131555-21bf00a5";</script>
+<script>window.MC_BUILD="20261127-131630-e1100ef4";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -854,7 +854,8 @@ body.light .mis{background:var(--panel2)}
 .mplan{margin-top:12px}
 .mplan h4{margin-top:0}
 .menergon{margin-top:8px;border:1px solid #e8c36a55;border-left:3px solid #e8c36a;border-radius:6px;padding:10px 12px;background:#e8c36a12;font-size:12px}
-.menergon h5{margin:0 0 4px;letter-spacing:1.6px;text-transform:uppercase;color:#e8c36a;font-size:11px}
+.menergon h5{margin:0 0 4px;letter-spacing:1.6px;text-transform:uppercase;color:#e8c36a;font-size:11px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.menergon h5 span{letter-spacing:.3px;text-transform:none;color:var(--mut);font-weight:600;font-size:11px}
 .menergon-tot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:8px 0}
 .menergon-tot b{font-size:22px;color:#e8c36a;font-variant-numeric:tabular-nums}
 .menergon table{width:100%;border-collapse:collapse;font-size:11px}
@@ -1943,8 +1944,8 @@ function renderPlanning(m){
   const legs=(e.legs||[]).map(L=>`<tr><td>${esc(L.name)}</td><td class="num">${Number(L.mi).toLocaleString('en-US')} mi</td><td class="num">${Number(L.kwh.expected).toLocaleString('en-US')} kWh</td><td class="num">${usd(L.cost.expected)} <span class="mut">${usd(L.cost.low)}\u2013${usd(L.cost.high)}</span></td></tr>`).join('');
   return `<div class="mplan"><h4>Planning</h4>
   <div class="menergon">
-   <h5>${esc(e.title||'Energon budget')}</h5>
-   <div class="mut">${esc(e.vehicle||'')} \u00b7 ${esc(e.subtitle||'')}</div>
+   <h5>${esc(e.title||'Energon budget')}<span>${esc(e.subtitle||'')}</span></h5>
+   <div class="mut">${esc(e.vehicle||'')}</div>
    <div class="menergon-tot"><span>Expected <b>${usd(e.cost.expected)}</b></span><span>Range ${usd(e.cost.low)}\u2013${usd(e.cost.high)}</span><span class="mut">${Number(e.kwh.expected).toLocaleString('en-US')} kWh expected (${Number(e.kwh.low).toLocaleString('en-US')}\u2013${Number(e.kwh.high).toLocaleString('en-US')} kWh) \u00b7 ${Number(e.totalMi).toLocaleString('en-US')} mi</span></div>
    <table><thead><tr><th>Leg</th><th class="num">Miles</th><th class="num">Energy</th><th class="num">Cost (est.)</th></tr></thead><tbody>${legs}</tbody></table>
    <div class="assum">${esc(e.assumptions||'')}</div>
