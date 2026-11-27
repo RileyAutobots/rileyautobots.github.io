@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-140214-4c6e4967";</script>
+<script>window.MC_BUILD="20261127-140343-8e8a7a36";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -703,7 +703,8 @@ main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;padding:14px 18p
 .s8{grid-column:span 8}.s4{grid-column:span 4}.s12{grid-column:span 12}.s6{grid-column:span 6}
 #mapsvg{width:100%;height:330px;display:block}
 .bot{cursor:pointer;transition:transform .6s cubic-bezier(.6,-0.3,.3,1.4)}
-.ring{fill:none;stroke-width:2.5;animation:pulse 2s infinite}
+.ring{fill:none;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:pinpulse 2.8s ease-in-out infinite}
+@keyframes pinpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.08)}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .morph{animation:morph .7s}@keyframes morph{0%{transform:scale(1) rotate(0)}50%{transform:scale(.4) rotate(90deg)}100%{transform:scale(1)}}
 #tip{position:fixed;pointer-events:none;background:#0b0e14ee;border:1px solid var(--cyan);padding:8px 10px;border-radius:6px;font-size:12px;display:none;z-index:50;color:#e6e9ee}
@@ -1600,11 +1601,13 @@ function focusBot(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;const 
  map.flyTo(ll,z,{duration:far?1.6:1.0});map.once('moveend',reveal);reveal()}
 function setMapTheme(light){if(tiles)tiles.setUrl(light?TILES.light:TILES.dark)}
 function pinHTML(b){const t=b.tesla,ins=!!(t&&(t.in_service||t.location_override));
- const c=ins?'var(--warn)':SC[b.status];const inner=PORTRAITS[b.id]?mapPortrait(b):`<g>${shape(b)}</g>`;
+ const c=ins?'var(--warn)':SC[b.status];
+ const ring=(ins||(b.status&&b.status!=='ok'))?c:'var(--red)';
+ const inner=PORTRAITS[b.id]?mapPortrait(b):`<g>${shape(b)}</g>`;
  const f=fixInfo(t),hd=(!ins&&t&&t.heading!=null)?`<i class="hdg" style="--h:${Math.round(t.heading)}deg" title="Heading ${Math.round(t.heading)}°"></i>`:'';
  const home=b.id==='RA-CT-001'&&!ironGPS(t);
  const label=ins?`${b.callsign} · In service`:home?`${b.callsign} · Home`:`${b.callsign}`;
- return `<div class="pin${isTr(b.id)?' tracked':''}${selBot===b.id?' sel':''}${f&&!f.live&&!ins?' stale':''}${ins?' insvc':''}${home?' home':''}" style="--sc:${c}">${hd}<svg viewBox="-20 -20 40 40" width="44" height="44"><circle r="17" fill="${c}" opacity=".18"/><circle class="ring" r="17" stroke="${c}"/><g class="morph">${inner}</g></svg><span>${label}</span></div>`}
+ return `<div class="pin${isTr(b.id)?' tracked':''}${selBot===b.id?' sel':''}${f&&!f.live&&!ins?' stale':''}${ins?' insvc':''}${home?' home':''}" style="--sc:${ring}">${hd}<svg viewBox="-20 -20 40 40" width="44" height="44"><circle r="17" fill="${ring}" opacity=".18"/><circle class="ring" r="17" stroke="${ring}"/><g class="morph">${inner}</g></svg><span>${label}</span></div>`}
 
 function mapStatus(){
   const live=document.getElementById('maplive'), el=document.getElementById('mapstatus');
