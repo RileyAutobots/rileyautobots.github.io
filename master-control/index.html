@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-121844-fc6aed1d";</script>
+<script>window.MC_BUILD="20261127-122127-40984e97";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -817,6 +817,19 @@ button.soonbtn:hover{box-shadow:none;border-color:var(--line);opacity:.75}
 .mis{display:grid;grid-template-columns:150px 1fr 1fr;gap:16px;background:linear-gradient(135deg,#1a0d10,#0d1426);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:14px}
 body.light .mis{background:var(--panel2)}
 .mis img.mbadge{width:150px;height:150px;border-radius:50%;box-shadow:0 0 14px #22e4ff55;border:2px solid var(--cyan)}
+/* Leo Cub coin-spin: two faces, back pre-rotated so text stays readable. Transform-only for phones. */
+.coinspin{position:relative;width:150px;height:150px;perspective:700px;flex-shrink:0;display:block}
+.coinspin-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:coin-spin 6s linear infinite;will-change:transform}
+.coinspin-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 14px #22e4ff55;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.coinspin-front{transform:translateZ(1px)}
+.coinspin-back{transform:rotateY(180deg) translateZ(1px);filter:sepia(.3) saturate(1.4) brightness(1.08)}
+@keyframes coin-spin{to{transform:rotateY(360deg)}}
+.coinspin-sm{width:24px;height:24px;perspective:240px;display:inline-block;vertical-align:middle}
+.coinspin-sm .coinspin-face{border-width:1px;box-shadow:none}
+@media (prefers-reduced-motion:reduce){
+  .coinspin-inner{animation:none;will-change:auto}
+  .coinspin-back{visibility:hidden}
+}
 .mis h3{margin:0 0 4px;letter-spacing:2px;text-transform:uppercase;font-size:16px}
 .mis .mmeta{font-size:12px;color:var(--silver);line-height:1.6}
 .mstat{display:inline-block;font-weight:700;font-size:11px;letter-spacing:2px;padding:3px 9px;border-radius:3px;margin:6px 0}
@@ -829,7 +842,7 @@ body.light .mis{background:var(--panel2)}
 .mthreat{margin-top:8px;font-size:12px;border-left:3px solid var(--warn);padding:4px 8px;background:#ffc53112}
 .mfeed{max-height:260px;overflow:auto;font-size:12px}.mfeed div{padding:5px 0;border-bottom:1px solid var(--line)}.mfeed time{color:var(--red);font-weight:700;display:block;font-size:11px;letter-spacing:1px}
 .mis h4{margin:0 0 4px;font-size:11px;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
-@media(max-width:900px){.mis{grid-template-columns:1fr}.mis img.mbadge{margin:auto}}
+@media(max-width:900px){.mis{grid-template-columns:1fr}.mis img.mbadge,.mis .coinspin{margin:auto}}
 .mtag{display:flex;flex-wrap:wrap;max-width:100%;line-height:1.25;align-items:center;gap:6px;margin-top:5px;padding:3px 8px 3px 3px;font-size:11px;border:1px solid var(--red);border-radius:16px;background:#e0262f18;text-align:left}
 .mtag img{width:24px;height:24px;border-radius:50%;border:1px solid var(--cyan)}.mtag .mstat{margin:0;font-size:9px;padding:1px 5px}
 .mlive{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;padding:7px 10px;border:1px solid var(--cyan);border-radius:6px;background:#22e4ff10;font-size:12px}
@@ -838,7 +851,7 @@ body.light .mis{background:var(--panel2)}
 /* missions block inside the Spark Cards grid, next to its vehicle */
 .misrow{grid-column:2/-1;min-width:0}.misrow>h2{margin:0 0 8px}
 @media(max-width:1100px){.misrow{grid-column:1/-1}}
-@media(max-width:1300px){.misrow .mis{grid-template-columns:120px 1fr}.misrow .mis>div:last-child{grid-column:1/-1}.misrow img.mbadge{width:120px;height:120px}}
+@media(max-width:1300px){.misrow .mis{grid-template-columns:120px 1fr}.misrow .mis>div:last-child{grid-column:1/-1}.misrow img.mbadge,.misrow .coinspin{width:120px;height:120px}}
 /* mission calendar + party roster */
 .mcal{margin-top:12px}
 .mcal-range{font-size:12px;color:var(--silver);line-height:1.5;margin:0 0 8px}
@@ -878,6 +891,24 @@ body.light .mis{background:var(--panel2)}
 .cardshd{display:flex;align-items:center;gap:8px}.focusbtn{margin-left:auto;font-size:11px;letter-spacing:1px;text-transform:none}
 .focusbtn.on,.focuschip.on{border-color:var(--cyan);color:var(--cyan);background:#22e4ff1a;box-shadow:0 0 10px #22e4ff55}
 .focuschip{position:absolute;z-index:600;top:10px;left:50%;transform:translateX(-50%);font-size:11px;padding:4px 10px;border-radius:14px;background:#0b0e14e6}
+.botlist{position:absolute;z-index:600;left:10px;bottom:12px;min-width:148px;max-width:190px;background:#0b0e14ee;border:1px solid var(--line);border-radius:8px;box-shadow:0 0 14px #22e4ff22;backdrop-filter:blur(6px);color:var(--txt);pointer-events:auto}
+.botlist-toggle{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--cyan);font:700 10px/1.2 inherit;letter-spacing:1.6px;text-transform:uppercase;padding:7px 8px 5px;border-radius:8px}
+.botlist-toggle:hover{box-shadow:none;color:var(--cyan);border-color:transparent}
+.botlist-items{list-style:none;margin:0;padding:0 6px 6px;max-height:228px;overflow:auto}
+.botlist-items li{margin:0}
+.botlist-items button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 7px;font-size:11.5px;font-weight:600;color:var(--txt);letter-spacing:.2px}
+.botlist-items button:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px #22e4ff33}
+.botlist-items button.on{border-color:var(--cyan);color:var(--cyan);background:#22e4ff1a;box-shadow:0 0 8px #22e4ff44}
+.botlist-items button.nopos,.botlist-items button:disabled{opacity:.45;cursor:not-allowed;border-color:transparent;box-shadow:none}
+.botlist.collapsed .botlist-items{display:none}
+.botlist.collapsed .botlist-toggle{padding-bottom:7px}
+.pin.sel{filter:drop-shadow(0 0 12px var(--cyan))}
+.pin.sel:after{content:"";position:absolute;left:50%;top:22px;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 12px #22e4ff99;pointer-events:none}
+.pin.home span{border-color:var(--mut);color:var(--mut)}
+body.light .botlist{background:#fffffff2;box-shadow:0 2px 12px #0002}
+body.light .botlist-toggle,body.light .botlist-items button.on{color:#0a6e8a}
+@media (max-width:700px){.botlist{left:8px;bottom:10px;min-width:132px;max-width:46vw}.botlist-items{max-height:160px}.botlist-items button{padding:5px 7px}}
+
 .card{position:relative}.mutebtn{position:absolute;right:8px;bottom:8px;font-size:12px;padding:2px 6px;opacity:.55}.mutebtn:hover{opacity:1}
 .mutedrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--panel2);font-size:12px;opacity:.85}
 .mutedrow>button{font-size:12px;padding:3px 9px}.mchip{border:1px solid var(--line);border-radius:12px;padding:2px 4px 2px 9px;color:var(--mut)}.mchip button{font-size:10px;padding:0 5px;border-radius:10px}
@@ -992,7 +1023,8 @@ const fleet=[
  {id:'RA-SM-004',name:'Tesla Semi · Giga Nevada (sample)',model:'Semi',callsign:'Optimus Prime',type:'vehicle',mode:'robot',status:'ok',spark:66,x:690,y:250,lat:39.5380,lon:-119.4420,site:'Giga Nevada',mission:'Semi production plant · Giga Nevada (Sparks, NV)',prog:0,miles:0,trail:[],cardTag:'SAMPLE · not yet on the Tesla account',note:'Sample data until it appears on the Tesla account'},
  {id:'RA-OP-101',name:'Optimus Unit 1 (future)',callsign:'Spark-1',type:'humanoid',mode:'robot',status:'ok',spark:71,x:688,y:250,mission:'Warehouse sort — Giga Texas',prog:48,miles:0,trail:[]},
  {id:'RA-OP-102',name:'Optimus Unit 2 (future)',callsign:'Spark-2',type:'humanoid',mode:'charging',status:'caution',spark:18,x:692,y:252,mission:'Charging · Giga Texas',prog:0,miles:0,trail:[]},
- {id:'RA-PW-201',name:'Powerwall 3 (Giga Texas)',callsign:'Reservoir',type:'energy',mode:'charging',status:'ok',spark:77,x:690,y:248,mission:'Solar soak / grid backup · Giga Texas',prog:77,miles:0,trail:[]}
+ {id:'RA-PW-201',name:'Powerwall 3 (Giga Texas)',callsign:'Reservoir',type:'energy',mode:'charging',status:'ok',spark:77,x:690,y:248,mission:'Solar soak / grid backup · Giga Texas',prog:77,miles:0,trail:[]},
+ {id:'RA-CC-002',name:'Tesla Cybercab One · Robotaxi Network',role:'Tesla Robotaxi Network',callsign:'Cybercab One',type:'vehicle',mode:'idle',status:'ok',spark:91,lat:30.2208,lon:-97.6175,site:'Giga Texas',mission:'Enrolled in Tesla Robotaxi Network · staged at Giga Texas',prog:0,miles:0,trail:[],cardTag:'SAMPLE · not yet on the Tesla account',note:'Sample data until it appears on the Tesla account'}
 ];
 fleet.forEach(b=>b.logs=[]);
 const hasSp=b=>typeof b.spark==='number'&&isFinite(b.spark);const spTxt=(b,d=0)=>hasSp(b)?b.spark.toFixed(d)+'%':'—';
@@ -1259,7 +1291,7 @@ function statusOf(b){const s=hasSp(b)?b.spark:null,T=b.tesla&&b.tesla.tpms,any=k
  if((s!=null&&s<12)||any('hard'))return'critical';if((s!=null&&s<25)||any('soft')||b.mode==='repair')return'caution';return'ok'}
 /* ---- portraits: original inline SVG art (64x64 space). p = unique id prefix ---- */
 const PORTRAITS={'RA-OP-101':{k:'optimus',a:'#22e4ff',n:'1'},'RA-OP-102':{k:'optimus',a:'#ff3b4a',n:'2'},'RA-CT-001':{k:'truck',a:'#22e4ff'},
- 'RA-CC-001':{k:'cab',a:'#ffc531'},'RA-MY-002':{k:'suv',a:'#ff3b4a'},'RA-RD-003':{k:'roadster',a:'#ffc531'},'RA-SM-004':{k:'semi',a:'#e0262f'},'RA-PW-201':{k:'wall',a:'#2ee66b'}};
+ 'RA-CC-001':{k:'cab',a:'#ffc531'},'RA-MY-002':{k:'suv',a:'#ff3b4a'},'RA-RD-003':{k:'roadster',a:'#ffc531'},'RA-SM-004':{k:'semi',a:'#e0262f'},'RA-PW-201':{k:'wall',a:'#2ee66b'},'RA-CC-002':{k:'cab',a:'#22e4ff'}};
 const wheel=(x,r=5.6)=>`<circle cx="${x}" cy="42" r="${r}" fill="#0b0e14"/><circle cx="${x}" cy="42" r="${r*.6}" fill="#3a4250"/><path d="M${x},${42-r*.57} V${42+r*.57} M${x-r*.57},42 H${x+r*.57}" stroke="#8a939f" stroke-width=".8"/>`;
 function portraitArt(P,p){
  const bg=`<radialGradient id="${p}bg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#1c2a44"/><stop offset="1" stop-color="#07090e"/></radialGradient>`;
@@ -1383,9 +1415,11 @@ function shape(b){const c='var(--cyan)';
    Never navigator.geolocation, never the demo affine fallback, never the viewer's device location. */
 const LL=(x,y)=>[30.2985-(y-120)*(0.0765679/130),-97.7050+(x-300)*(0.0862267/390)];
 const ironGPS=t=>t&&t.lat!=null&&t.lon!=null;
-const onMap=b=>b.id!=='RA-CT-001'?true:ironGPS(b.tesla);
+/* Home fallback for Ironhide when Tesla GPS is not on the map: SYNC at Mueller, 4646 Mueller Blvd, Austin, TX 78723 (OSM house node). Live vehicle GPS still wins when present. */
+const IRON_HOME=[30.29987,-97.70708];
+const onMap=b=>b.id!=='RA-CT-001'?true:true;
 function botLL(b){
-  if(b.id==='RA-CT-001')return ironGPS(b.tesla)?[b.tesla.lat,b.tesla.lon]:null;
+  if(b.id==='RA-CT-001')return ironGPS(b.tesla)?[b.tesla.lat,b.tesla.lon]:IRON_HOME;
   const t=b.tesla;return t&&t.lat!=null&&t.lon!=null?[t.lat,t.lon]:b.lat!=null?[b.lat,b.lon]:LL(b.x,b.y)}
 const LANDMARKS=[['Mueller HQ',30.2985,-97.7050,'hq'],['Downtown',30.2672,-97.7431,''],['Lady Bird Lake',30.2620,-97.7550,'w'],['Giga Texas',30.2219,-97.6188,'giga'],['AUS Airport',30.1975,-97.6664,''],['UT Austin',30.2849,-97.7341,''],['Giga Nevada · Semi plant',39.5380,-119.4420,'giga']];
 /* OSM standard tiles (no API key; CARTO basemaps now require one). Dark look is a CSS filter on the tile pane. */
@@ -1415,13 +1449,43 @@ function drawMapBase(){const el=$('#mapll');if(!el)return;
  map.on('move zoomend resize',edgeInd);
  map.on('dragstart',()=>{if(track.id&&!track.paused){track.paused=true;refresh();if(openId)openDrawer(openId)}});
  new ResizeObserver(()=>map.invalidateSize()).observe(el);
- if(track.id)setTimeout(()=>{const b=fleet.find(x=>x.id===track.id);if(b&&onMap(b))map.setView(botLL(b),b.lat!=null?15:16);trackPill()},50);}
+ if(track.id)setTimeout(()=>{const b=fleet.find(x=>x.id===track.id);if(b&&onMap(b))map.setView(botLL(b),b.lat!=null?15:16);trackPill()},50);
+ botList();}
+/* Clickable Autobot roster in the bottom-left of the Live Spatial Overview map. */
+const AUTOBOTS=[
+ {id:'RA-SM-004',label:'Optimus Prime'},
+ {id:'RA-CT-001',label:'Ironhide'},
+ {id:'RA-CC-001',label:'Shockwave'},
+ {id:'RA-PW-201',label:'Energon Reservoir'},
+ {id:'RA-OP-101',label:'Sparky Humanoid'},
+ {id:'RA-MY-002',label:'Starscream'},
+ {id:'RA-RD-003',label:'Bumblebee'},
+ {id:'RA-CC-002',label:'Cybercab One'}
+];
+let selBot=null;
+function botList(){const el=$('#mapll');if(!el||!map)return;
+ let box=el.querySelector('.botlist');
+ if(!box){box=L.DomUtil.create('div','botlist',el);box.setAttribute('role','navigation');box.setAttribute('aria-label','Autobots');
+  L.DomEvent.disableClickPropagation(box);L.DomEvent.disableScrollPropagation(box);
+  box.innerHTML='<button type="button" class="botlist-toggle" aria-expanded="true" aria-controls="botlist-items">Autobots</button><ul id="botlist-items" class="botlist-items"></ul>';
+  box.querySelector('.botlist-toggle').onclick=()=>{const c=box.classList.toggle('collapsed');box.querySelector('.botlist-toggle').setAttribute('aria-expanded',String(!c))};
+  if(window.matchMedia&&window.matchMedia('(max-width:700px)').matches){box.classList.add('collapsed');box.querySelector('.botlist-toggle').setAttribute('aria-expanded','false')}}
+ const ul=box.querySelector('.botlist-items');
+ ul.innerHTML=AUTOBOTS.map(({id,label})=>{const b=fleet.find(x=>x.id===id),ok=!!(b&&botLL(b));
+  return `<li><button type="button" data-a="botlist" data-id="${id}" class="${selBot===id?'on':''}${ok?'':' nopos'}" ${ok?'':'disabled aria-disabled="true"'}>${label}</button></li>`}).join('')}
+function focusBot(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;const ll=botLL(b);if(!ll)return;
+ selBot=id;botList();drawBots();
+ const far=map.distance(map.getCenter(),ll)>200000,z=far?15:16;
+ const reveal=()=>{const m=mk[b.id];if(!m)return;if(m.getPopup&&m.getPopup())m.openPopup();
+  const ic=m._icon;if(ic){ic.classList.add('sel');const pin=ic.querySelector('.pin');if(pin)pin.classList.add('sel')}};
+ map.flyTo(ll,z,{duration:far?1.6:1.0});map.once('moveend',reveal);reveal()}
 function setMapTheme(light){if(tiles)tiles.setUrl(light?TILES.light:TILES.dark)}
 function pinHTML(b){const t=b.tesla,ins=!!(t&&(t.in_service||t.location_override));
  const c=ins?'var(--warn)':SC[b.status];const inner=PORTRAITS[b.id]?mapPortrait(b):`<g>${shape(b)}</g>`;
  const f=fixInfo(t),hd=(!ins&&t&&t.heading!=null)?`<i class="hdg" style="--h:${Math.round(t.heading)}deg" title="Heading ${Math.round(t.heading)}°"></i>`:'';
- const label=ins?`${b.callsign} · In service`:`${b.callsign}`;
- return `<div class="pin${isTr(b.id)?' tracked':''}${f&&!f.live&&!ins?' stale':''}${ins?' insvc':''}" style="--sc:${c}">${hd}<svg viewBox="-20 -20 40 40" width="44" height="44"><circle r="17" fill="${c}" opacity=".18"/><circle class="ring" r="17" stroke="${c}"/><g class="morph">${inner}</g></svg><span>${label}</span></div>`}
+ const home=b.id==='RA-CT-001'&&!ironGPS(t);
+ const label=ins?`${b.callsign} · In service`:home?`${b.callsign} · Home`:`${b.callsign}`;
+ return `<div class="pin${isTr(b.id)?' tracked':''}${selBot===b.id?' sel':''}${f&&!f.live&&!ins?' stale':''}${ins?' insvc':''}${home?' home':''}" style="--sc:${c}">${hd}<svg viewBox="-20 -20 40 40" width="44" height="44"><circle r="17" fill="${c}" opacity=".18"/><circle class="ring" r="17" stroke="${c}"/><g class="morph">${inner}</g></svg><span>${label}</span></div>`}
 
 function mapStatus(){
   const live=document.getElementById('maplive'), el=document.getElementById('mapstatus');
@@ -1437,7 +1501,7 @@ function mapStatus(){
 function ensureIronhideVisible(){
   if(!map)return;
   const b=fleet.find(x=>x.id==='RA-CT-001');
-  if(!b||!onMap(b))return;
+  if(!b||!ironGPS(b.tesla))return;
   const ll=botLL(b); if(!ll)return;
   const off=!map.getBounds().pad(-0.08).contains(ll);
   let first=false;
@@ -1495,7 +1559,7 @@ function drawBots(){if(!map)return;const pos=spread();setTimeout(edgeInd,0);setT
   if(!m){m=mk[b.id]=L.marker(ll,{title:b.callsign,riseOnHover:true,icon:L.divIcon({className:'botpin',html:'',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(map);
    m.on('click',()=>openDrawer(b.id));m.on('mouseover',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mousemove',e=>e.originalEvent&&tip(e.originalEvent,b));m.on('mouseout',()=>$('#tip').style.display='none')}
   else m.setLatLng(ll);
-  const key=b.mode+b.status+(isTr(b.id)?'T':'')+(b.tesla?Math.round(b.tesla.heading||0)+(fixInfo(b.tesla).live?'L':'S'):'');if(isTr(b.id)||b.id==='RA-CT-001')m.setZIndexOffset(1000);else m.setZIndexOffset(0);if(m._k!==key){m._k=key;m.setIcon(L.divIcon({className:'botpin',html:pinHTML(b),iconSize:[44,44],iconAnchor:[22,22]}))}
+  const key=b.mode+b.status+(isTr(b.id)?'T':'')+(selBot===b.id?'SEL':'')+(b.tesla?Math.round(b.tesla.heading||0)+(fixInfo(b.tesla).live?'L':'S'):'');if(isTr(b.id)||b.id==='RA-CT-001')m.setZIndexOffset(1000);else m.setZIndexOffset(0);if(m._k!==key){m._k=key;m.setIcon(L.divIcon({className:'botpin',html:pinHTML(b),iconSize:[44,44],iconAnchor:[22,22]}))}
   const pts=b.tesla?[]:b.trail.map(p=>LL(p[0],p[1]));
   if(pts.length>1){pts.push(botLL(b));if(!trl[b.id])trl[b.id]=L.polyline(pts,{color:'#22e4ff',opacity:.55,weight:2,dashArray:'3 4',interactive:false}).addTo(map);else trl[b.id].setLatLngs(pts)}});}
 function tip(e,b){const t=$('#tip');t.style.display='block';t.style.left=e.clientX+14+'px';t.style.top=e.clientY+14+'px';
@@ -1508,6 +1572,7 @@ function renderCards(){$('#cards').innerHTML=fleet.filter(b=>!isMuted(b)).map(b=
  <div class="acts">${trackBtn(b)}<button data-a="det" data-id="${b.id}">Details</button>${soonBtns(b)}${b.id==='RA-CT-001'?'<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app · needs Sentry Mode on + Premium Connectivity">📹 Live Camera</button>':''}</div>${muteBtn(b)}</div>`).join('')+mutedRow()}
 document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
  if(a==='soon'){e.preventDefault();return hint(e.target,`${e.target.dataset.n} · display only, not connected yet`)}
+ if(a==='botlist'){e.preventDefault();return focusBot(e.target.dataset.id)}
  if(a==='untrack'){e.preventDefault();return stopTrack()}
  if(a==='resume'){e.preventDefault();track.paused=false;refresh();return followTracked()}
  const b=fleet.find(x=>x.id===e.target.dataset.id);
@@ -1582,7 +1647,7 @@ $('#shotbtn').onclick=()=>setShot(!shot);
 turoVehicles.forEach(v=>$('#tveh').insertAdjacentHTML('beforeend',`<option>${v.v}</option>`));
 ['#tperiod','#tveh','#tfixed'].forEach(s=>$(s).addEventListener('input',renderTuro));
 /* ---- loop ---- */
-function refresh(){fleet.forEach(b=>b.status=statusOf(b));drawBots();renderCards();renderKan();renderAlerts();renderAnalytics();renderTuro();renderMissions()}
+function refresh(){fleet.forEach(b=>b.status=statusOf(b));drawBots();botList();renderCards();renderKan();renderAlerts();renderAnalytics();renderTuro();renderMissions()}
 telemetry.subscribe(u=>{const b=fleet.find(x=>x.id===u.id);if(!b)return;
  if(u.log){b.logs.push(ts()+' '+u.log);return}
  if(u.x!==undefined){b.trail.push([b.x,b.y]);if(b.trail.length>20)b.trail.shift()}
@@ -1617,7 +1682,14 @@ const MS=typeof MISSIONS==='undefined'?[]:MISSIONS;
 /* Missions block sits in the Spark Cards grid right after the first card that has a mission (else after the first card). */
 const MS_ANCHOR=(fleet.find(b=>MS.some(m=>m.vehicleId===b.id))||fleet[0]||{}).id;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const missionTag=b=>MS.filter(m=>m.vehicleId===b.id).map(m=>`<button class="mtag" data-a="gomis" data-m="${esc(m.id)}" title="Assigned mission · click to view">${m.badge?`<img src="${esc(m.badge)}" alt="">`:''}<span><span class="mut">Mission</span> <b>${esc(m.name)}</b></span><span class="mstat ${esc(m.status)}">${esc(m.status)}</span></button>`).join('');
+function missionBadge(m,kind){
+  if(!m||!m.badge)return '';
+  const src=esc(m.badge),alt=esc(m.name||'Mission')+' badge';
+  if(m.id!=='olc')return kind==='tag'?`<img src="${src}" alt="">`:`<img class="mbadge" src="${src}" alt="${alt}">`;
+  const wrap=kind==='tag'?'coinspin coinspin-sm':'coinspin';
+  return `<div class="${wrap}" role="img" aria-label="${alt}"><div class="coinspin-inner"><img class="coinspin-face coinspin-front" src="${src}" alt=""><img class="coinspin-face coinspin-back" src="${src}" alt="" aria-hidden="true"></div></div>`;
+}
+const missionTag=b=>MS.filter(m=>m.vehicleId===b.id).map(m=>`<button class="mtag" data-a="gomis" data-m="${esc(m.id)}" title="Assigned mission · click to view">${missionBadge(m,'tag')}<span><span class="mut">Mission</span> <b>${esc(m.name)}</b></span><span class="mstat ${esc(m.status)}">${esc(m.status)}</span></button>`).join('');
 function liveStrip(m){const b=fleet.find(x=>x.id===m.vehicleId);if(!b)return '';const t=b.tesla;
  const body=t?`<span>🔋 ${hasSp(b)?spTxt(b):'—'}</span><span>${t.range_mi!=null?Math.round(t.range_mi)+' mi range':'range not reported'}</span><span>${esc(t.stateLabel||'')}</span>${fixLbl(b)}`:`<span style="color:var(--warn)">no live feed</span>`;
  return `<div class="mlive"><b>${esc(b.callsign)}</b> ${t?`<span class="livetag">${fixInfo(t).live?'LIVE':'LAST KNOWN'}</span>`:''}${body}<span class="mlacts">${trackBtn(b)}<button data-a="gocard" data-id="${b.id}">Open ${esc(b.callsign)} card</button></span></div>`}
@@ -1711,7 +1783,7 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
     const label=`<b>${esc(a.callsign||a.id||'')}</b>${esc(a.unit||a.name||'')}`;
     return a.id?`<li><button class="abot" data-a="gocard" data-id="${esc(a.id)}">${label}</button></li>`:`<li>${label}</li>`;
   }).join('');
-  return `<div class="mis" id="mission-${esc(m.id)}"><div>${m.badge?`<img class="mbadge" src="${esc(m.badge)}" alt="${esc(m.name)} badge">`:''}</div>
+  return `<div class="mis" id="mission-${esc(m.id)}"><div>${missionBadge(m)}</div>
   <div><h3>${esc(m.name)}</h3>${m.subtitle?`<div class="msub">${esc(m.subtitle)}</div>`:''}<span class="mstat ${esc(m.status)}">${esc(m.status)}</span><div class="mmeta">📅 ${esc(m.dates)}<br>🚙 ${esc(m.vehicle)}<br>🗺 ${esc(m.route)}${m.crew?`<br>👥 ${esc(m.crew)}`:''}<br><span class="mut">${esc(m.source)}</span></div>
   ${liveStrip(m)}
   ${renderMissionCal(m)}
