@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-125428-da8afb72";</script>
+<script>window.MC_BUILD="20261127-125801-15e4c4bc";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1530,7 +1530,7 @@ function focusList(){const rail=mapRail();if(!rail)return;
  const list=upcomingMissions();
  const escName=typeof esc==='function'?esc:s=>String(s);
  if(!list.length){ul.innerHTML='<li class="mut">No upcoming missions</li>';return}
- ul.innerHTML=list.map(m=>`<li><button type="button" data-a="focusmis" data-m="${escName(m.id)}" class="${selMission===m.id?'on':''}">${escName(m.name)}</button></li>`).join('')}
+ ul.innerHTML=list.map(m=>`<li><button type="button" data-a="focusmis" data-m="${escName(m.id)}" class="${selMission===m.id?'on':''}" aria-pressed="${selMission===m.id?'true':'false'}">${escName(m.name)}</button></li>`).join('')}
 function botList(){const el=$('#mapll');if(!el||!map)return;
  const rail=mapRail();
  let box=rail.querySelector('.botlist');
@@ -1867,14 +1867,12 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
   ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`}).join('')}
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
-function selectMission(id){if(!id)return;selMission=id;saveSelMission();focusList();renderMissions();$('#drawer').classList.remove('open');flash(document.getElementById('mission-'+id))}
+function toggleFocusMission(id){if(!id)return;selMission=selMission===id?null:id;saveSelMission();focusList();renderMissions()}
 document.addEventListener('click',e=>{
  const fm=e.target.closest('[data-a="focusmis"]');
- if(fm){e.preventDefault();e.stopPropagation();return selectMission(fm.dataset.m)}
- const card=e.target.closest('#missions .mis[data-m]');
- if(card&&!e.target.closest('a,button,details,summary,input,select,textarea')){selMission=card.dataset.m;saveSelMission();focusList();renderMissions();return}
+ if(fm){e.preventDefault();e.stopPropagation();return toggleFocusMission(fm.dataset.m)}
  const t=e.target.closest('[data-a="gomis"],[data-a="gocard"]');if(!t)return;e.preventDefault();
- if(t.dataset.a==='gomis')selectMission(t.dataset.m);
+ if(t.dataset.a==='gomis'){$('#drawer').classList.remove('open');flash(document.getElementById('mission-'+t.dataset.m))}
  else flash(document.querySelector(`.card[data-card="${t.dataset.id}"]`))});
 drawMapBase();refresh();setTimeout(()=>map&&map.invalidateSize(),0);window.addEventListener('load',()=>map&&map.invalidateSize());applyRole();setShot(shot);focusUI();if(focusOn&&track.id!==FOCUS_ID)startTrack(FOCUS_ID);telemetry.connect();
 })();
