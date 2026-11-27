@@ -1,4 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Riley Autobots · Fleet Master Control</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta http-equiv="Pragma" content="no-cache">
+<title>Riley Autobots · Fleet Master Control</title>
+<script>window.MC_BUILD="20261127-110211-2639d8d4";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1100,6 +1104,19 @@ const LIVE=(()=>{try{const h=new URLSearchParams(location.hash.slice(1));
   history.replaceState(null,'',location.pathname+location.search)}
  if(h.has('disconnect')){localStorage.removeItem('rmc.bridge');localStorage.removeItem('rmc.key');history.replaceState(null,'',location.pathname+location.search)}
  const b=localStorage.getItem('rmc.bridge'),k=localStorage.getItem('rmc.key');return b&&k?{b,k}:null}catch(e){return null}})();
+/* Auto-update: fetch public version.json; if it differs from this page’s build, reload once (sessionStorage guards loops). LIVE already stored bridge/key in localStorage, so a missing hash after reload is fine. */
+function checkVersion(){
+  const cur=window.MC_BUILD;if(!cur||cur==='__MC_BUILD__')return;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+    const b=j&&j.build;if(!b||b===cur)return;
+    const k='rmc.reloaded.'+b;
+    try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(_){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(b)+location.hash);
+  }).catch(()=>{});
+}
+checkVersion();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
+setInterval(checkVersion,5*60*1000);
 const telemetry=LIVE?Object.assign(new TeslaSSETelemetryAdapter(LIVE.b+'/stream',new SimulatedTelemetryAdapter(1500)),{key:LIVE.k}):new SimulatedTelemetryAdapter(1500);
 (function liveBox(){const d=document.createElement('div');d.id='liveBox';
  d.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9999;background:rgba(10,16,28,.92);border:1px solid #2a3b55;border-radius:8px;padding:6px 8px;font:12px system-ui;color:#cfe3ff';
