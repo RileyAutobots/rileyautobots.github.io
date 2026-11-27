@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-135917-f518fc53";</script>
+<script>window.MC_BUILD="20261127-140214-4c6e4967";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -856,25 +856,6 @@ body.light .mis{background:var(--panel2)}
 .mabots button.abot:hover{background:transparent;border:0;box-shadow:none;color:var(--cyan)}
 
 .mthreat{margin-top:8px;font-size:12px;border-left:3px solid var(--warn);padding:4px 8px;background:#ffc53112}
-.twx{margin-top:10px;border:1px solid #3a6a8855;border-left:3px solid var(--cyan);border-radius:6px;padding:10px 12px;background:#1a2a3614;font-size:12px}
-.twx h5{margin:0 0 4px;letter-spacing:1.6px;text-transform:uppercase;color:var(--cyan);font-size:11px}
-.twx-label{color:var(--silver);font-size:11px;line-height:1.45;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.twx-upd{color:var(--mut);font-weight:600;letter-spacing:.2px}
-.twx-leg{margin-top:8px}
-.twx-leg h6{margin:0 0 4px;letter-spacing:1.4px;text-transform:uppercase;color:var(--red);font-size:10px}
-.twx-place{padding:5px 0;border-top:1px dashed var(--line)}
-.twx-leg .twx-place:first-of-type{border-top:0;padding-top:0}
-.twx-name{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
-.twx-name b{color:var(--txt)}
-.twx-typ{margin-top:2px;line-height:1.4}
-.twx-typ b{font-variant-numeric:tabular-nums;color:var(--cyan)}
-.twx-days{width:100%;border-collapse:collapse;font-size:11px;margin-top:3px}
-.twx-days th{text-align:left;font-weight:600;padding:2px 8px 2px 0;white-space:nowrap;color:var(--silver)}
-.twx-days td{padding:2px 8px 2px 0;vertical-align:top}
-.twx-days td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.twx-note{margin:0 0 4px;color:var(--mut);font-size:11px;line-height:1.4}
-.twx-src{margin-top:8px;color:var(--mut);font-size:10px;line-height:1.45}
-
 .menergon{margin-top:8px;border:1px solid #e8c36a55;border-left:3px solid #e8c36a;border-radius:6px;padding:10px 12px;background:#e8c36a12;font-size:12px}
 .menergon h5{margin:0 0 4px;letter-spacing:1.6px;text-transform:uppercase;color:#e8c36a;font-size:11px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
 .menergon h5 span{letter-spacing:.3px;text-transform:none;color:var(--mut);font-weight:600;font-size:11px}
@@ -1062,40 +1043,10 @@ const MISSIONS=[
    ],
    assumptions:'Estimates only \u2014 site prices vary. 1,749 mi one way (Travelmath, typical I-30/I-40/I-81 corridor) + 150 mi NYC local (assumed, ~15 mi/day). 43 kWh/100 mi (EPA 2025 Cybertruck AWD; 2024 has no fueleconomy.gov rating; trim not in the live feed) with +25% winter (20\u201330%). First 100 kWh outbound at Austin Energy (~12\u201318\u00a2/kWh). Highway Supercharging $0.24\u2013$0.57/kWh (Tesla-owner off-peak to peak/non-member). NYC overnight mostly destination/garage L2 (~$0.20\u2013$0.50/kWh). Confirm rates in the Tesla app.'
   },
-  weather:{
-   label:'Typical December (climate normals) — live forecast starts ~Dec 8',
-   source:'NOAA NCEI 1991–2020 U.S. Climate Normals (December). Stations: Austin–Camp Mabry (USW00013958), Little Rock Adams Field (USW00013963), Nashville Intl (USW00013897), Roanoke–Blacksburg Rgnl (USW00013741), Harrisburg Intl (USW00014711), NYC Central Park (USW00094728). Daily forecasts from Open-Meteo (16-day window) when a date is in range.',
-   places:[
-    {id:'aus',name:'Austin, TX',lat:30.27,lon:-97.74,normals:{high:64,low:43,prcp:2.72,prcpDays:8,snow:0,note:'Snow is rare'}},
-    {id:'lit',name:'Little Rock, AR',lat:34.75,lon:-92.29,normals:{high:53,low:33,prcp:5.08,prcpDays:10,snow:0.6,note:'Light snow possible (avg 0.6")'}},
-    {id:'bna',name:'Nashville, TN',lat:36.16,lon:-86.78,normals:{high:52,low:33,prcp:4.43,prcpDays:11,snow:0.4,note:'Light snow possible (avg 0.4")'}},
-    {id:'roa',name:'Roanoke, VA',lat:37.27,lon:-79.94,normals:{high:50,low:32,prcp:3.08,prcpDays:9,snow:3.2,note:'Snow is likely (avg 3.2")'}},
-    {id:'mdt',name:'Harrisburg, PA',lat:40.27,lon:-76.89,normals:{high:43,low:28,prcp:3.43,prcpDays:10,snow:4.4,note:'Snow is common (avg 4.4")'}},
-    {id:'nyc',name:'New York City, NY',lat:40.78,lon:-73.97,normals:{high:44,low:34,prcp:4.38,prcpDays:11,snow:4.9,note:'Snow is common (avg 4.9")'}}
-   ],
-   legs:[
-    {title:'Outbound · Dec 18–20',places:[
-     {id:'aus',when:'Departure · Dec 18',dates:['2026-12-18']},
-     {id:'lit',when:'I-30 corridor',dates:['2026-12-18','2026-12-19','2026-12-20']},
-     {id:'bna',when:'I-40 corridor',dates:['2026-12-18','2026-12-19','2026-12-20']},
-     {id:'roa',when:'I-81 corridor',dates:['2026-12-18','2026-12-19','2026-12-20']},
-     {id:'mdt',when:'I-81 corridor',dates:['2026-12-18','2026-12-19','2026-12-20']}
-    ]},
-    {title:'New York City · Dec 18–28',places:[
-     {id:'nyc',when:'Dec 18–28',dates:['2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28']}
-    ]},
-    {title:'Return · Dec 28–29',places:[
-     {id:'mdt',when:'I-81 corridor',dates:['2026-12-28','2026-12-29']},
-     {id:'roa',when:'I-81 corridor',dates:['2026-12-28','2026-12-29']},
-     {id:'bna',when:'I-40 corridor',dates:['2026-12-28','2026-12-29']},
-     {id:'lit',when:'I-30 corridor',dates:['2026-12-28','2026-12-29']},
-     {id:'aus',when:'Arrival · Dec 29',dates:['2026-12-29']}
-    ]}
-   ]
-  },
+  threats:'Coordinate dates with Cpt. Kirklander and Sara around the baby\'s schedule; keep newborn visits short. Pick 1 big attraction per day. Buy CityPass and tickets online in advance. Attractions party: group of 3 (Rick, John, Carol).',
   updates:[
-   {t:'2026-11-27T13:54:00-06:00',msg:'Threats / notes replaced with Trip weather — December climate normals for now; live forecasts start once dates are in range (~Dec 8).'},
-{t:'2026-11-27T13:22:00-06:00',msg:'Energon budget moved to Ironhide\u2019s Spark Card.'},
+   {t:'2026-11-27T14:02:00-06:00',msg:'Trip weather removed. Threats / notes restored.'},
+   {t:'2026-11-27T13:22:00-06:00',msg:'Energon budget moved to Ironhide\u2019s Spark Card.'},
    {t:'2026-11-27T13:14:00-06:00',msg:'Energon budget added under Planning — Ironhide charging forecast for the Austin–NYC round trip.'},
    {t:'2026-11-27T13:05:37-06:00',msg:'Daily attractions proposed for Dec 21–24.'},
    {t:'2026-11-27T11:30:00-06:00',msg:'Revision: Autobots roster added \u2014 Ironhide (Cybertruck RA-CT-001) assigned.'},
@@ -2025,128 +1976,6 @@ function renderEnergon(){
   </div>`;
 }
 
-function wmoLabel(code){
-  const c=+code;
-  if(c===0)return 'Clear';
-  if(c===1)return 'Mostly clear';
-  if(c===2)return 'Partly cloudy';
-  if(c===3)return 'Overcast';
-  if(c===45||c===48)return 'Fog';
-  if(c>=51&&c<=57)return 'Drizzle';
-  if(c>=61&&c<=67)return c>=66?'Freezing rain':'Rain';
-  if(c>=71&&c<=77)return 'Snow';
-  if(c>=80&&c<=82)return 'Showers';
-  if(c>=85&&c<=86)return 'Snow showers';
-  if(c>=95)return 'Thunderstorms';
-  return '—';
-}
-function wxShortDate(iso){
-  const p=String(iso||'').split('-').map(Number);
-  if(p.length<3||!p[0])return iso||'';
-  const d=new Date(p[0],p[1]-1,p[2]);
-  return isNaN(+d)?iso:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-}
-function wxDeg(n){return n==null||n===''?'—':Math.round(Number(n))+'°'}
-function tripWxPlaceIndex(){
-  const out=[],seen=new Set();
-  (typeof MS!=='undefined'?MS:[]).forEach(m=>{(m.weather&&m.weather.places||[]).forEach(p=>{
-    if(!p||!p.id||seen.has(p.id)||p.lat==null||p.lon==null)return;
-    seen.add(p.id);out.push(p);
-  })});
-  return out;
-}
-function tripWxPlace(w,id){return (w.places||[]).find(p=>p.id===id)}
-function tripWxCache(allowStale){
-  try{
-    const j=JSON.parse(localStorage.getItem('rmc.tripWx.v1')||'');
-    if(!j||!j.days||!j.fetchedAt)return null;
-    if(allowStale||Date.now()-j.fetchedAt<3*60*60*1000)return j;
-  }catch(_){}
-  return null;
-}
-function saveTripWx(data){try{localStorage.setItem('rmc.tripWx.v1',JSON.stringify(data))}catch(_){}}
-window.__tripWx=window.__tripWx||tripWxCache(true);
-let tripWxLoading=0;
-function tripWxLive(placeId,iso){
-  const d=window.__tripWx&&window.__tripWx.days;
-  return d&&d[placeId]&&d[placeId][iso]||null;
-}
-function renderPlaceWx(base,row){
-  const n=base.normals||{};
-  const typ=`typ ${n.high}° / ${n.low}°`;
-  const stats=(n.prcp!=null?(n.prcp.toFixed(1)+'" precip'):'')+(n.prcpDays!=null?(' · ~'+n.prcpDays+' wet days'):'')+(n.snow>0?(' · '+n.snow.toFixed(1)+'" snow'):'');
-  const dates=row.dates||[];
-  const days=dates.map(iso=>{
-    const f=tripWxLive(base.id,iso);
-    return f?{iso,live:true,high:f.high,low:f.low,code:f.code,pop:f.pop,precipIn:f.precipIn,snowIn:f.snowIn}:{iso,live:false};
-  });
-  const anyLive=days.some(d=>d.live);
-  let body;
-  if(!anyLive){
-    body=`<div class="twx-typ"><b>${esc(typ)}</b> <span>${esc(n.note||'')}</span>${stats?`<div class="mut">${esc(stats)}</div>`:''}</div>`;
-  }else{
-    const rows=days.map(d=>{
-      if(d.live){
-        const snow=d.snowIn>=0.1?` · ${Number(d.snowIn).toFixed(1)}" snow`:'';
-        const pop=d.pop!=null?` · ${Math.round(d.pop)}% precip`:'';
-        return `<tr><th>${esc(wxShortDate(d.iso))}</th><td class="num">${wxDeg(d.high)} / ${wxDeg(d.low)}</td><td>${esc(wmoLabel(d.code))}${esc(snow)}${esc(pop)}</td></tr>`;
-      }
-      return `<tr><th>${esc(wxShortDate(d.iso))}</th><td class="num">${n.high}° / ${n.low}°</td><td>Typical Dec${n.note?' · '+esc(n.note):''}</td></tr>`;
-    }).join('');
-    body=`<table class="twx-days"><tbody>${rows}</tbody></table>`;
-  }
-  return `<div class="twx-place"><div class="twx-name"><b>${esc(base.name)}</b>${row.when?`<span class="mut">${esc(row.when)}</span>`:''}</div>${body}</div>`;
-}
-function renderTripWeather(m){
-  const w=m.weather;if(!w)return '';
-  let live=0,total=0;
-  (w.legs||[]).forEach(leg=>(leg.places||[]).forEach(row=>(row.dates||[]).forEach(iso=>{total++;if(tripWxLive(row.id,iso))live++})));
-  const ts=window.__tripWx&&window.__tripWx.fetchedAt;
-  const upd=ts&&live?('Updated '+new Date(ts).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' CT'):'';
-  const head=live?(live===total?'Forecast — daily conditions':'Live forecast where available · typical December for later dates'):(w.label||'Typical December (climate normals) — live forecast starts ~Dec 8');
-  const legs=(w.legs||[]).map(leg=>{
-    const rows=leg.places||[];
-    const anyLive=rows.some(row=>(row.dates||[]).some(iso=>tripWxLive(row.id,iso)));
-    /* When only climate normals are on hand, don't repeat the same corridor typ rows on the return. */
-    const list=(/^Return/i.test(leg.title||'')&&!anyLive)?rows.filter(r=>r.id==='aus'):rows;
-    const note=(list!==rows&&list.length)?`<div class="twx-note">Same I-30 / I-40 / I-81 corridor westbound — typical December as outbound.</div>`:'';
-    const places=list.map(row=>{
-      const base=tripWxPlace(w,row.id);if(!base)return '';
-      return renderPlaceWx(base,row);
-    }).join('');
-    return `<div class="twx-leg"><h6>${esc(leg.title)}</h6>${note}${places}</div>`;
-  }).join('');
-  return `<div class="twx" id="tripwx-${esc(m.id)}" data-mid="${esc(m.id)}"><h5>Trip weather</h5><div class="twx-label">${esc(head)}${upd?`<span class="twx-upd">${esc(upd)}</span>`:''}</div>${legs}${w.source?`<div class="twx-src">${esc(w.source)}</div>`:''}</div>`;
-}
-function paintTripWeather(){
-  document.querySelectorAll('.twx[data-mid]').forEach(el=>{
-    const m=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===el.dataset.mid);
-    if(m&&m.weather)el.outerHTML=renderTripWeather(m);
-  });
-}
-function loadTripWeather(){
-  const places=tripWxPlaceIndex();if(!places.length)return;
-  const fresh=tripWxCache(false);
-  if(fresh){window.__tripWx=fresh;return}
-  if(tripWxLoading)return;
-  tripWxLoading=1;
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+places.map(p=>p.lat).join(',')+'&longitude='+places.map(p=>p.lon).join(',')+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=America/New_York&forecast_days=16';
-  fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
-    const arr=Array.isArray(data)?data:[data];
-    const days={};
-    arr.forEach((res,i)=>{
-      const p=places[i],d=res&&res.daily;if(!p||!d)return;
-      const map={};
-      (d.time||[]).forEach((iso,j)=>{
-        map[iso]={high:d.temperature_2m_max&&d.temperature_2m_max[j],low:d.temperature_2m_min&&d.temperature_2m_min[j],code:d.weather_code&&d.weather_code[j],pop:d.precipitation_probability_max&&d.precipitation_probability_max[j],precipIn:d.precipitation_sum&&d.precipitation_sum[j],snowIn:d.snowfall_sum&&d.snowfall_sum[j]};
-      });
-      days[p.id]=map;
-    });
-    const pack={fetchedAt:Date.now(),days};
-    window.__tripWx=pack;saveTripWx(pack);paintTripWeather();
-  }).catch(()=>{setTimeout(()=>{tripWxLoading=0},5*60*1000)}).finally(()=>{if(tripWxLoading===1)tripWxLoading=2});
-}
-
 function missionCardHTML(m,opts){
  const withId=!(opts&&opts.skipId);
  const ct=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' CT';
@@ -2162,7 +1991,7 @@ function missionCardHTML(m,opts){
   ${renderTravelDetails(m)}
   ${liveStrip(m)}
   ${renderDailyObjectives(m)}
-  ${m.weather?renderTripWeather(m):(m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:'')}</div>
+  ${m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:''}</div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`;
 }
 function renderCompletedMission(m){
@@ -2189,7 +2018,6 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
  const doneHtml=done.length?done.map(renderCompletedMission).join(''):'<p class="mut">No completed missions</p>';
  el.innerHTML=`<div class="mis-block" id="missions-upcoming"><h2>Upcoming Missions</h2>${upHtml}</div>
   <div class="mis-block" id="missions-completed"><h2>Completed Missions</h2><div class="mis-done-list">${doneHtml}</div></div>`;
- loadTripWeather();
 }
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
 function toggleFocusMission(id){if(!id)return;selMission=selMission===id?null:id;saveSelMission();focusList();renderMissions()}
