@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-134257-fa377cc0";</script>
+<script>window.MC_BUILD="20261127-134509-ad460f00";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1877,6 +1877,8 @@ function renderDailyObjectives(m){
  const items=shown.length?shown.map(r=>`<li data-obj="${r.i}"><b>${esc(r.d)}</b>${esc(r.t)}</li>`).join(''):`<li class="mobj-none">No objectives</li>`;
  return `<div class="mobj-panel" id="daily-objectives-${esc(m.id)}"><div class="mobj-head"><h4>Daily Objectives</h4><span class="mobj-when">${esc(when)}</span><button type="button" class="mobj-all" data-a="objall" data-m="${esc(m.id)}">Show all</button></div><ol class="mobj">${items}</ol></div>`;
 }
+const openDetails=new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('mcal-details')&&d.dataset.mid){d.open?openDetails.add(d.dataset.mid):openDetails.delete(d.dataset.mid)}},true);
 function renderMissionCal(m){
  const span=missionSpan(m);if(!span)return '';
  const {start,end}=span,n=Math.round((end-start)/86400000)+1;
@@ -1904,7 +1906,7 @@ function renderMissionCal(m){
   }
   return `<div class="mcal-month"><div class="mcal-month-name">${esc(name)}</div><div class="mcal-grid" role="grid" aria-label="${esc(name)}">${dows}${cells.join('')}</div></div>`;
  }).join('');
- const details=m.travel?`<details class="mcal-details"><summary>Travel Details</summary><ol>${m.travel.map(([d,t])=>`<li><b>${esc(d)}</b>${esc(t)}</li>`).join('')}</ol></details>`:items.length?`<details class="mcal-details"><summary>Details</summary><ol>${items.map(e=>`<li><b>${esc(e.lab)}</b>${esc(e.txt)}</li>`).join('')}</ol></details>`:'';
+ const details=m.travel?`<details class="mcal-details" data-mid="${esc(m.id)}"${openDetails.has(m.id)?' open':''}><summary>Travel Details</summary><ol>${m.travel.map(([d,t])=>`<li><b>${esc(d)}</b>${esc(t)}</li>`).join('')}</ol></details>`:items.length?`<details class="mcal-details" data-mid="${esc(m.id)}"${openDetails.has(m.id)?' open':''}><summary>Details</summary><ol>${items.map(e=>`<li><b>${esc(e.lab)}</b>${esc(e.txt)}</li>`).join('')}</ol></details>`:'';
  return `<div class="mcal">${range}<div class="mcal-months">${months}</div>${details}</div>`;
 }
 function renderParty(m){
