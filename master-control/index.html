@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-141730-6a8d611e";</script>
+<script>window.MC_BUILD="20261127-141940-76f5c119";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -887,6 +887,7 @@ body.light .mis{background:var(--panel2)}
 @media(max-width:1300px){.misrow .mis{grid-template-columns:120px 1fr}.misrow .mis>div:last-child{grid-column:1/-1}.misrow img.mbadge{width:120px;height:120px}}
 /* mission calendar + party roster */
 .mcal{margin-top:12px}
+.mcal-details>.mcal{margin-top:8px}
 .mcal-range{font-size:12px;color:var(--silver);line-height:1.5;margin:0 0 8px}
 .mcal-range b{color:var(--red);font-weight:700}
 .mcal-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -1948,7 +1949,8 @@ function renderMissionCal(m){
   }
   return `<div class="mcal-month"><div class="mcal-month-name">${esc(name)}</div><div class="mcal-grid" role="grid" aria-label="${esc(name)}">${dows}${cells.join('')}</div></div>`;
  }).join('');
- return `<div class="mcal">${range}<div class="mcal-months">${months}</div></div>`;
+ const det=m.id+'-dates';
+ return `<details class="mcal-details" data-mid="${esc(det)}"${openDetails.has(det)?' open':''}><summary>Dates</summary><div class="mcal">${range}<div class="mcal-months">${months}</div></div></details>`;
 }
 function renderTravelDetails(m){
  const span=missionSpan(m);
