@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-135756-b8c028db";</script>
+<script>window.MC_BUILD="20261127-135917-f518fc53";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1986,11 +1986,16 @@ function renderMissionCal(m){
   }
   return `<div class="mcal-month"><div class="mcal-month-name">${esc(name)}</div><div class="mcal-grid" role="grid" aria-label="${esc(name)}">${dows}${cells.join('')}</div></div>`;
  }).join('');
- const details=m.travel?`<details class="mcal-details" data-mid="${esc(m.id)}"${openDetails.has(m.id)?' open':''}><summary>Travel Details</summary><ol>${m.travel.map(([d,t])=>`<li><b>${esc(d)}</b>${esc(t)}</li>`).join('')}</ol></details>`:items.length?`<details class="mcal-details" data-mid="${esc(m.id)}"${openDetails.has(m.id)?' open':''}><summary>Details</summary><ol>${items.map(e=>`<li><b>${esc(e.lab)}</b>${esc(e.txt)}</li>`).join('')}</ol></details>`:'';
- return `<div class="mcal">${range}<div class="mcal-months">${months}</div>${details}</div>`;
+ return `<div class="mcal">${range}<div class="mcal-months">${months}</div></div>`;
+}
+function renderTravelDetails(m){
+ const span=missionSpan(m);
+ const items=span?(m.milestones||[]).map(([lab,txt])=>{const w=parseMilestoneWhen(lab,span.start,span.end);return {lab,txt}}):(m.milestones||[]).map(([lab,txt])=>({lab,txt}));
+ return m.travel?`<details class="mcal-details" data-mid="${esc(m.id)}"${openDetails.has(m.id)?' open':''}><summary>Travel Details</summary><ol>${m.travel.map(([d,t])=>`<li><b>${esc(d)}</b>${esc(t)}</li>`).join('')}</ol></details>`:items.length?`<details class="mcal-details" data-mid="${esc(m.id)}"${openDetails.has(m.id)?' open':''}><summary>Details</summary><ol>${items.map(e=>`<li><b>${esc(e.lab)}</b>${esc(e.txt)}</li>`).join('')}</ol></details>`:'';
 }
 function renderParty(m){
  const party=m.party||[];if(!party.length)return '';
+ const mid=m.id+'-party';
  const rows=party.map(p=>{
   const tag=p.initials||p.callsign||'';
   const name=p.name||p.unit||'';
@@ -1999,7 +2004,7 @@ function renderParty(m){
   const email=p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:(p.emailText?`<em>${esc(p.emailText)}</em>`:'\u2014');
   return `<tr><td>${tagHtml}</td><td>${nameHtml}</td><td class="mparty-em">${email}</td></tr>`;
  }).join('');
- return `<h4 style="margin-top:10px">Party</h4><div class="mparty"><table class="mparty-table"><thead><tr><th>Who</th><th>Name</th><th>Email</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ return `<details class="mcal-details" data-mid="${esc(mid)}"${openDetails.has(mid)?' open':''}><summary>Party</summary><div class="mparty"><table class="mparty-table"><thead><tr><th>Who</th><th>Name</th><th>Email</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 function usd(n){return '$'+Math.round(n).toLocaleString('en-US')}
 function ironhideEnergon(){
@@ -2154,6 +2159,7 @@ function missionCardHTML(m,opts){
   <div><h3>${esc(m.name)}</h3>${m.subtitle?`<div class="msub">${esc(m.subtitle)}</div>`:''}<span class="mstat ${esc(m.status)}">${esc(m.status)}</span>${m.id==='olc'?'':`<div class="mmeta">📅 ${esc(m.dates)}<br>🚙 ${esc(m.vehicle)}<br>🗺 ${esc(m.route)}${m.crew?`<br>👥 ${esc(m.crew)}`:''}<br><span class="mut">${esc(m.source)}</span></div>`}
   ${renderMissionCal(m)}
   ${renderParty(m)}
+  ${renderTravelDetails(m)}
   ${liveStrip(m)}
   ${renderDailyObjectives(m)}
   ${m.weather?renderTripWeather(m):(m.threats?`<div class="mthreat">⚠ <b>Threats / notes:</b> ${esc(m.threats)}</div>`:'')}</div>
