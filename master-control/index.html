@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-132601-45caa38e";</script>
+<script>window.MC_BUILD="20261127-133134-9d7043e3";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1964,7 +1964,7 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
     return a.id?`<li><button class="abot" data-a="gocard" data-id="${esc(a.id)}">${label}</button></li>`:`<li>${label}</li>`;
   }).join('');
   return `<div class="mis${m.id===selMission?' sel':''}" id="mission-${esc(m.id)}" data-m="${esc(m.id)}"><div>${missionBadge(m)}</div>
-  <div><h3>${esc(m.name)}</h3>${m.subtitle?`<div class="msub">${esc(m.subtitle)}</div>`:''}<span class="mstat ${esc(m.status)}">${esc(m.status)}</span><div class="mmeta">📅 ${esc(m.dates)}<br>🚙 ${esc(m.vehicle)}<br>🗺 ${esc(m.route)}${m.crew?`<br>👥 ${esc(m.crew)}`:''}<br><span class="mut">${esc(m.source)}</span></div>
+  <div><h3>${esc(m.name)}</h3>${m.subtitle?`<div class="msub">${esc(m.subtitle)}</div>`:''}<span class="mstat ${esc(m.status)}">${esc(m.status)}</span>${m.id==='olc'?'':`<div class="mmeta">📅 ${esc(m.dates)}<br>🚙 ${esc(m.vehicle)}<br>🗺 ${esc(m.route)}${m.crew?`<br>👥 ${esc(m.crew)}`:''}<br><span class="mut">${esc(m.source)}</span></div>`}
   ${renderMissionCal(m)}
   ${renderParty(m)}
   ${(abots||liveStrip(m))?`<h4 style="margin-top:10px">Autobots</h4>${abots?`<ol class="mabots">${abots}</ol>`:''}${liveStrip(m)}`:''}
