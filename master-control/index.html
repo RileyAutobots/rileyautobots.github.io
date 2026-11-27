@@ -2,7 +2,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-114648-007c4c79";</script>
+<script>window.MC_BUILD="20261127-114727-73ead3f9";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -928,7 +928,9 @@ const MISSIONS=[
 'use strict';
 const $=s=>document.querySelector(s);
 let shot=new URLSearchParams(location.search).get('shot')==='1';
-const mis=b=>shot&&b.mode==='repair'?'In repair':b.mission;
+const mis=b=>{if(shot&&b.mode==='repair')return'In repair';
+ if(b.tesla&&b.tesla.in_service&&b.tesla.location_name)return'In service · '+b.tesla.location_name;
+ return b.mission};
 const PLACES={base:{x:300,y:120,n:'Mueller HQ'},giga:{x:690,y:250,n:'Giga Texas'},collision:{x:250,y:60,n:'Tesla Collision Center'},sc:{x:420,y:170,n:'Supercharger'}};
 const fleet=[
  {id:'RA-CT-001',name:"Rick's 2024 Cybertruck",callsign:'Ironhide',type:'vehicle',mode:'no feed',status:'ok',spark:null,x:250,y:60,mission:'Home · collision repair pending (scheduled after NYC trip)',prog:0,miles:0,trail:[],pendingTag:'Repair pending',note:'State Farm claim 53-0S3M-601 · Tesla Collision'},
@@ -1045,6 +1047,10 @@ function locUnavailable(t){
   const mode=t.bridge&&t.bridge.mode;
   return reason==='scope missing'||reason==='asleep'||mode==='asleep'||t.location_status==='unavailable'||t.lat==null||t.lon==null}
 function locMsg(t){
+  if(t&&t.location_override&&t.location_name){
+    const bits=[t.location_name,'In service',t.location_label||''].filter(Boolean);
+    return bits.join(' · ');
+  }
   const ts=locStamp(t);
   const last=ts?` · last known ${ts}`:'';
   if(!t||t.lat==null||t.lon==null||t.location_reason==='scope missing'||t.location_reason==='asleep'||(t.bridge&&t.bridge.mode==='asleep'&&(t.location_status==='unavailable'||t.lat==null)))
@@ -1053,7 +1059,10 @@ function locMsg(t){
     return `Last known Tesla vehicle GPS${last}`;
   return `Tesla vehicle GPS${ts?' · '+ts:''}`}
 function teslaLine(b){const t=b.tesla;if(!t)return '';
- const fI=fixInfo(t);return `<div class="mut" style="margin-top:4px;color:var(--cyan)">● ${fI.live?'LIVE TESLA':'LAST KNOWN'} · ${t.range_mi!=null?Math.round(t.range_mi)+' mi range':''} · ${t.stateLabel} · ${t.charging_state||''}<br>📍 ${locMsg(t)}${t.heading!=null?' · heading '+Math.round(t.heading)+'°':''} · ${t.speed_mph?Math.round(t.speed_mph)+' mph · ':''}${fixLbl(b)}</div>`}
+ const fI=fixInfo(t);
+ const head=t.in_service||t.location_override?'IN SERVICE':(fI.live?'LIVE TESLA':'LAST KNOWN');
+ const extra=t.location_override&&t.location_address?`<br><span class="mut">${esc(t.location_address)}</span>`:'';
+ return `<div class="mut" style="margin-top:4px;color:var(--cyan)">● ${head} · ${t.range_mi!=null?Math.round(t.range_mi)+' mi range':''} · ${t.stateLabel||''} · ${t.charging_state||''}<br>📍 ${locMsg(t)}${extra}${t.location_override?'':(t.heading!=null?' · heading '+Math.round(t.heading)+'°':'')+(t.speed_mph?' · '+Math.round(t.speed_mph)+' mph · ':' ')}${t.location_override?'':fixLbl(b)}</div>`}
 function fmtT(ts){try{const d=new Date(ts),now=new Date();const t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===now.toDateString()?t:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+t}catch(_){return ''}}
 const CAM_BTN=`<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app (Sentry Mode › Live Camera)">📹 View Live Camera</button>`;
 const CAM_NOTE='<div class="mut camnote">Opens the official Tesla app. Live view needs Sentry Mode on and Premium Connectivity. This button is view-only; it doesn’t change anything on the truck.</div>';
@@ -1398,7 +1407,7 @@ function tip(e,b){const t=$('#tip');t.style.display='block';t.style.left=e.clien
  t.innerHTML=`<b>${b.callsign}</b> · ${b.id}<br>Mode: ${b.mode} · Spark ${hasSp(b)?spTxt(b):(b.id==='RA-CT-001'?'no live feed':'—')}<br>${mis(b)}`}
 /* ---- cards ---- */
 function isIdle(b){return !missions.some(m=>m.col==='active'&&m.bot===b.callsign)&&b.mode!=='repair'&&b.mode!=='charging'&&b.mode!=='no feed'}
-function renderCards(){$('#cards').innerHTML=fleet.filter(b=>!isMuted(b)).map(b=>`<div class="card ${isIdle(b)?'idle':''}" data-card="${b.id}"><div class="top"><div class="who">${avatar(b)}<div><b>${b.callsign}</b><div class="mut">${b.name} · ${b.id}</div>${b.owner?`<div class="mut owner">Owner: <b>${b.owner}</b></div>`:''}${b.role&&!b.name.includes(b.role.replace(/^Tesla /,''))?`<div class="mut owner">Role: <b>${b.role}</b></div>`:''}${b.cardTag?`<div class="ctag">${b.cardTag}</div>`:''}${b.pendingTag?`<div class="rtag">🔧 ${b.pendingTag}</div>`:''}${missionTag(b)}</div></div><span>${warnCount(b)?`<span class="wbadge" title="Warnings from Tesla in the last 24 h">⚠ ${warnCount(b)}</span> `:''}<span class="pill" style="border-color:${SC[b.status]};color:${SC[b.status]}">${b.mode}</span></span></div>
+function renderCards(){$('#cards').innerHTML=fleet.filter(b=>!isMuted(b)).map(b=>`<div class="card ${isIdle(b)?'idle':''}" data-card="${b.id}"><div class="top"><div class="who">${avatar(b)}<div><b>${b.callsign}</b><div class="mut">${b.name} · ${b.id}</div>${b.owner?`<div class="mut owner">Owner: <b>${b.owner}</b></div>`:''}${b.role&&!b.name.includes(b.role.replace(/^Tesla /,''))?`<div class="mut owner">Role: <b>${b.role}</b></div>`:''}${b.cardTag?`<div class="ctag">${b.cardTag}</div>`:''}${(b.tesla&&b.tesla.in_service)?`<div class="rtag">In service</div>`:(b.pendingTag?`<div class="rtag">🔧 ${b.pendingTag}</div>`:'')}${missionTag(b)}</div></div><span>${warnCount(b)?`<span class="wbadge" title="Warnings from Tesla in the last 24 h">⚠ ${warnCount(b)}</span> `:''}<span class="pill" style="border-color:${SC[b.status]};color:${SC[b.status]}">${(b.tesla&&b.tesla.in_service)?'In service':b.mode}</span></span></div>
  <div class="mut" style="margin-top:6px">Spark ${hasSp(b)?spTxt(b)+(b.tesla?' · live battery':''):'— <span style="color:var(--warn)">no live feed</span>'}</div><div class="bar ${hasSp(b)&&b.spark<25?'lo':''}"><i style="width:${hasSp(b)?b.spark:0}%"></i></div>${teslaLine(b)}${tireSummary(b)}
  <div class="mut">${mis(b)}${isIdle(b)?' · <span style="color:var(--cyan)">AVAILABLE</span>':''}</div>${b.id==='RA-CT-001'?'':`<div class="bar"><i style="width:${b.prog}%;background:linear-gradient(90deg,var(--red),var(--blue))"></i></div>`}
  <div class="acts">${trackBtn(b)}<button data-a="det" data-id="${b.id}">Details</button>${soonBtns(b)}${b.id==='RA-CT-001'?'<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app · needs Sentry Mode on + Premium Connectivity">📹 Live Camera</button>':''}</div>${muteBtn(b)}</div>`).join('')+mutedRow()}
@@ -1450,7 +1459,7 @@ function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#
  ${b.note&&!shot?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  <div class="video" style="margin:10px 0">${b.id==='RA-CT-001'?'◉ LIVE CAMERA — VIEW IN TESLA APP (button below)':'◉ LIVE VIDEO FEED — NO SIGNAL (placeholder)'}</div>
  <table><tr><th>Sensor</th><th>Value</th></tr>${sentryRow(b)}${sentrySwitchRow(b)}${camRow(b)}${swRows(b)}<tr><td>Spark / SoC</td><td>${hasSp(b)?spTxt(b,1)+(b.tesla?' (live)':' (sample)'):'— (no live feed)'}</td></tr><tr><td>Position</td><td>${b.id==='RA-CT-001'?(b.tesla?esc(locMsg(b.tesla)):'Location unavailable (vehicle asleep / scope missing)'):(!onMap(b)?'— (no live GPS)':(()=>{const p=botLL(b);return p?p[0].toFixed(4)+', '+p[1].toFixed(4)+' (demo)':'—'})())}</td></tr>${b.id==='RA-CT-001'&&b.tesla?`<tr><td>GPS fix</td><td>${fixLbl(b)}<br><span class="mut">${esc(locMsg(b.tesla))}${b.tesla.heading!=null?' · heading '+Math.round(b.tesla.heading)+'°':''}${b.tesla.speed_mph?' · '+Math.round(b.tesla.speed_mph)+' mph':''}</span></td></tr>`:''}<tr><td>Mode</td><td>${b.mode}</td></tr></table>${tiresHTML(b)}${warningsHTML(b)}
- ${b.id==='RA-CT-001'?`<h2 style="margin-top:12px">Location</h2><div class="mut">${b.tesla?esc(locMsg(b.tesla)):'Location unavailable (vehicle asleep / scope missing)'}. Map pin uses Tesla vehicle GPS only when a fix is available; it never uses this device's location.</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#22e4ff" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
+ ${b.id==='RA-CT-001'?`<h2 style="margin-top:12px">Location</h2><div class="mut">${b.tesla?esc(locMsg(b.tesla))+(b.tesla.location_address?' · '+b.tesla.location_address:''):'Location unavailable (vehicle asleep / scope missing)'}. ${b.tesla&&b.tesla.location_override?'Pinned from a location Rick set; a newer Tesla vehicle GPS clearly away from the shop will replace it.':'Map pin uses Tesla vehicle GPS only when a fix is available; it never uses this device\'s location.'}</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#22e4ff" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
  <h2 style="margin-top:12px">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div>`;
  dr.classList.add('open');$('#cls').onclick=()=>{dr.classList.remove('open');openId=null}}
 /* ---- NL query ---- */
