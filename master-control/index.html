@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261127-143725-ba0d422e";</script>
+<script>window.MC_BUILD="20261127-143923-86a4308c";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -879,7 +879,8 @@ body.light .mis{background:var(--panel2)}
 .mtag{display:flex;flex-wrap:wrap;max-width:100%;line-height:1.25;align-items:center;gap:6px;margin-top:5px;padding:3px 8px 3px 3px;font-size:11px;border:1px solid var(--red);border-radius:16px;background:#e0262f18;text-align:left}
 .mtag img{width:24px;height:24px;border-radius:50%;border:1px solid var(--cyan)}.mtag .mstat{margin:0;font-size:9px;padding:1px 5px}
 .mlive{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;padding:7px 10px;border:1px solid var(--cyan);border-radius:6px;background:#ff3b3b10;font-size:12px}
-.mcal-details .mlive{margin-top:8px}
+.mcal-details .mlive,.mcal-details .menergon{margin-top:8px}
+.mcal-details>p.mobj-none{margin:8px 0 0;color:var(--mut);font-style:italic}
 .mlive .mlacts{margin-left:auto;display:flex;gap:6px}
 @keyframes mflash{0%,60%{box-shadow:0 0 0 2px var(--cyan),0 0 22px var(--cyan)}100%{box-shadow:none}}.flash{animation:mflash 2.2s ease-out}
 /* missions block inside the Spark Cards grid, next to its vehicle */
@@ -1580,7 +1581,7 @@ function todayCT(){return new Date().toLocaleDateString('en-CA',{timeZone:'Ameri
 let selObjDate=(()=>{try{const v=localStorage.getItem('rmc.objDate');if(v==='all')return null;if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v))return v}catch(_){}
  return todayCT()})();
 function saveSelObjDate(){try{selObjDate?localStorage.setItem('rmc.objDate',selObjDate):localStorage.setItem('rmc.objDate','all')}catch(_){}}
-function setObjDate(k,mid){selObjDate=k||null;if(k&&mid)openDetails.add(mid+'-obj');saveSelObjDate();renderMissions();
+function setObjDate(k,mid){selObjDate=k||null;if(k&&mid){openDetails.add(mid+'-obj');saveOpenDetails()}saveSelObjDate();renderMissions();
  if(!mid)return;const panel=document.getElementById('daily-objectives-'+mid);if(!panel)return;
  panel.scrollIntoView({behavior:'smooth',block:'start'});panel.classList.remove('flash');void panel.offsetWidth;panel.classList.add('flash')}
 function isUpcomingMission(m){const st=String(m&&m.status||'').toUpperCase();if(st==='COMPLETE')return false;const span=typeof missionSpan==='function'?missionSpan(m):null;if(span&&span.end&&ymd(span.end)<todayCT())return false;return true}
@@ -1937,8 +1938,9 @@ function renderDailyObjectives(m){
  return `<details class="mcal-details" data-mid="${esc(det)}" id="daily-objectives-${esc(m.id)}"${open}><summary>Daily Objectives</summary>${body}</details>`;
 }
 
-const openDetails=new Set();
-document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('mcal-details')&&d.dataset.mid){d.open?openDetails.add(d.dataset.mid):openDetails.delete(d.dataset.mid)}},true);
+const openDetails=(()=>{try{const a=JSON.parse(localStorage.getItem('rmc.details')||'[]');return new Set(Array.isArray(a)?a:[])}catch(_){return new Set()}})();
+function saveOpenDetails(){try{localStorage.setItem('rmc.details',JSON.stringify([...openDetails]))}catch(_){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('mcal-details')&&d.dataset.mid){d.open?openDetails.add(d.dataset.mid):openDetails.delete(d.dataset.mid);saveOpenDetails()}},true);
 function renderMissionCal(m){
  const span=missionSpan(m);if(!span)return '';
  const {start,end}=span,n=Math.round((end-start)/86400000)+1;
@@ -1995,17 +1997,25 @@ function ironhideEnergon(){
   const m=list.find(x=>x&&x.id==='olc'&&x.energon&&x.vehicleId==='RA-CT-001');
   return m?m.energon:null;
 }
-function renderEnergon(){
-  const e=ironhideEnergon();if(!e)return '';
-  const title=e.title||'Energon budget \u00b7 Operation Leo Cub';
-  const legs=(e.legs||[]).map(L=>`<tr><td>${esc(L.name)}</td><td class="num">${Number(L.mi).toLocaleString('en-US')} mi</td><td class="num">${Number(L.kwh.expected).toLocaleString('en-US')} kWh</td><td class="num">${usd(L.cost.expected)} <span class="mut">${usd(L.cost.low)}\u2013${usd(L.cost.high)}</span></td></tr>`).join('');
+function energonBody(e){
+  if(!e)return '';
+  const title=e.title||'Energon budget';
+  const legs=(e.legs||[]).map(L=>`<tr><td>${esc(L.name)}</td><td class="num">${Number(L.mi).toLocaleString('en-US')} mi</td><td class="num">${Number(L.kwh.expected).toLocaleString('en-US')} kWh</td><td class="num">${usd(L.cost.expected)} <span class="mut">${usd(L.cost.low)}–${usd(L.cost.high)}</span></td></tr>`).join('');
   return `<div class="menergon">
    <h5>${esc(title)}<span>${esc(e.subtitle||'')}</span></h5>
    <div class="mut">${esc(e.vehicle||'')}</div>
-   <div class="menergon-tot"><span>Expected <b>${usd(e.cost.expected)}</b></span><span>Range ${usd(e.cost.low)}\u2013${usd(e.cost.high)}</span><span class="mut">${Number(e.kwh.expected).toLocaleString('en-US')} kWh expected (${Number(e.kwh.low).toLocaleString('en-US')}\u2013${Number(e.kwh.high).toLocaleString('en-US')} kWh) \u00b7 ${Number(e.totalMi).toLocaleString('en-US')} mi</span></div>
+   <div class="menergon-tot"><span>Expected <b>${usd(e.cost.expected)}</b></span><span>Range ${usd(e.cost.low)}–${usd(e.cost.high)}</span><span class="mut">${Number(e.kwh.expected).toLocaleString('en-US')} kWh expected (${Number(e.kwh.low).toLocaleString('en-US')}–${Number(e.kwh.high).toLocaleString('en-US')} kWh) · ${Number(e.totalMi).toLocaleString('en-US')} mi</span></div>
    <table><thead><tr><th>Leg</th><th class="num">Miles</th><th class="num">Energy</th><th class="num">Cost (est.)</th></tr></thead><tbody>${legs}</tbody></table>
    <div class="assum">${esc(e.assumptions||'')}</div>
   </div>`;
+}
+function renderEnergon(){const e=ironhideEnergon();return e?energonBody(e):''}
+function renderEnergonBudget(m){
+  if(!objectiveRows(m).length)return '';
+  const det=m.id+'-energon';
+  const open=openDetails.has(det)?' open':'';
+  const body=m.energon?energonBody(m.energon):'<p class="mobj-none">No budget entered yet</p>';
+  return `<details class="mcal-details" data-mid="${esc(det)}" id="energon-budget-${esc(m.id)}"${open}><summary>Energon Budget</summary>${body}</details>`;
 }
 
 function missionCardHTML(m,opts){
@@ -2018,6 +2028,7 @@ function missionCardHTML(m,opts){
   ${renderParty(m)}
   ${renderTravelDetails(m)}
   ${renderDailyObjectives(m)}
+  ${renderEnergonBudget(m)}
 </div>
   <div><h4>Mission Control Updates</h4><div class="mfeed">${up.map(u=>`<div><time>${ct(u.t)}</time>${esc(u.msg)}</div>`).join('')||'<span class="mut">No updates yet.</span>'}</div></div></div>`;
 }
@@ -2041,9 +2052,9 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
  const up=upcomingMissions();
  const done=completedMissions();
  const upHtml=up.length?up.map(m=>missionCardHTML(m)).join(''):'<p class="mut">No upcoming missions</p>';
- const doneHtml=done.length?done.map(renderCompletedMission).join(''):'<p class="mut">No completed missions</p>';
+ const doneHtml=done.length?done.map(renderCompletedMission).join(''):'<p class="mut">No past missions</p>';
  el.innerHTML=`<div class="mis-block" id="missions-upcoming"><h2>Upcoming Missions</h2>${upHtml}</div>
-  <div class="mis-block" id="missions-completed"><h2>Completed Missions</h2><div class="mis-done-list">${doneHtml}</div></div>`;
+  <div class="mis-block" id="missions-completed"><h2>Past Missions</h2><div class="mis-done-list">${doneHtml}</div></div>`;
 }
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
 function toggleFocusMission(id){if(!id)return;selMission=selMission===id?null:id;saveSelMission();focusList();renderMissions();drawBots();botList()}
