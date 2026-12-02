@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261201-220353-029b647a";</script>
+<script>window.MC_BUILD="20261201-221018-1306ec49";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1298,12 +1298,16 @@ const PLACES={base:{x:300,y:120,n:'Mueller HQ'},giga:{x:690,y:250,n:'Giga Texas'
    Earlier snapshot: 77% at 2026-11-27 11:19:05 CST. Charge limit, charging rate, and time-to-full were
    not stored in last_live, so those fields are omitted (shown as n/a) rather than invented.
    The truck has been asleep/offline since; the bridge does not wake it.
-   Public Pages has no Tesla bridge, so the card shows this snapshot as last known until a private live feed connects.
+   Public Pages has no Tesla bridge, so the card shows this snapshot as last known until a private live feed connects,
+   unless a newer manual report (IRON_SPARK_REPORT) is in effect.
    Snapshot is battery-only (no GPS, no tokens, no private URL). */
 const IRON_LAST={spark:40,ts:1796089821944,range_mi:110.06,charging_state:'Disconnected',stateLabel:'Parked',stale:true,source:'tesla-fleet-api (last reading)',service_mode:false,service_mode_plus:false,service_mode_ts:1796089821944};
 /* Rick reported Service mode Off on Dec 1, 2026, 9:04 PM CT. Used until a newer bridge vehicle_state.service_mode reading arrives. */
 const IRON_SERVICE_MODE={on:false,ts:1796180640000,source:'rick',note:'Reported by Rick on Dec 1, 2026, 9:04 PM CT'};
-const IRON_SPARK_HIST=[{spark:77,ts:1795799945899},{spark:40,ts:1796089821944}];
+/* Rick reported 71% from the Tesla app on Dec 1, 2026, 10:06 PM CT.
+   Used only until a newer bridge charge_state.battery_level (spark) reading arrives. Does not wake the truck. */
+const IRON_SPARK_REPORT={spark:71,ts:1796184360000,source:'rick',note:'Reported by Rick, Dec 1, 2026, 10:06 PM CT'};
+const IRON_SPARK_HIST=[{spark:77,ts:1795799945899},{spark:40,ts:1796089821944},{spark:71,ts:1796184360000,source:'rick'}];
 /* Tesla Collision Austin South. Address: Tesla Find Us body shops (tesla.com/findus).
    Coords: OSM building at 6320 East Stassney Lane, Nominatim way 1202648248, fetched 2026-11-27 (30.204523, -97.718104). */
 const IRON_SHOP={name:'Tesla Collision Austin South',address:'6320 E Stassney Ln, Building 4, Austin, TX 78744',lat:30.204523,lon:-97.718104};
@@ -1319,9 +1323,11 @@ const fleet=[
  {id:'RA-CC-002',name:'Tesla Cybercab One · Robotaxi Network',role:'Tesla Robotaxi Network',callsign:'Cybercab One',type:'vehicle',mode:'idle',status:'ok',spark:91,lat:30.2208,lon:-97.6175,site:'Giga Texas',mission:'Enrolled in Tesla Robotaxi Network · staged at Giga Texas',prog:0,miles:0,trail:[],cardTag:'SAMPLE · not yet on the Tesla account',note:'Sample data until it appears on the Tesla account'}
 ];
 fleet.forEach(b=>b.logs=[]);
-const hasSp=b=>typeof b.spark==='number'&&isFinite(b.spark);const spTxt=(b,d=0)=>hasSp(b)?b.spark.toFixed(d)+'%':'—';
+const hasSp=b=>typeof ironSpark(b)==='number'&&isFinite(ironSpark(b));const spTxt=(b,d=0)=>hasSp(b)?ironSpark(b).toFixed(d)+'%':'—';
 function sparkCaption(b){
- if(!hasSp(b))return (b.id==='RA-CT-001'?'— <span style="color:var(--warn)">no live feed</span>':'—');
+ if(b&&b.id==='RA-CT-001'){const i=sparkInfo(b);if(i.spark==null)return '— <span style="color:var(--warn)">no live feed</span>';
+  return Math.round(i.spark)+'%'+(i.note?' · '+i.note:'')}
+ if(!hasSp(b))return '—';
  const t=b.tesla;if(!t)return spTxt(b);
  const when=t.ts?fmtCT(t.ts):'';
  const kind=(t.stale||t.source&&String(t.source).indexOf('last reading')>=0)?'last known':'live';
@@ -1344,10 +1350,41 @@ function serviceModeInfo(b){
  }
  return {on:!!man.on,plus:false,source:man.source,ts:man.ts,label:man.on?'On':'Off',note:man.note};
 }
+function sparkInfo(b){
+ const t=(b&&b.tesla)||{};
+ if(!b||b.id!=='RA-CT-001'){
+  const sp=typeof b.spark==='number'&&isFinite(b.spark)?b.spark:null;
+  return {spark:sp,source:t.source||'sample',ts:t.ts||null,note:'',range_mi:null,range_estimated:false,fromReport:false};
+ }
+ const man=IRON_SPARK_REPORT;
+ const hasBridge=typeof t.spark==='number'&&isFinite(t.spark);
+ const bts=hasBridge?(t.spark_ts||t.ts):null;
+ if(hasBridge&&bts!=null&&bts>man.ts){
+  const live=!(t.stale||(t.source&&String(t.source).indexOf('last reading')>=0));
+  const rm=typeof t.range_mi==='number'&&isFinite(t.range_mi)?t.range_mi:null;
+  return {spark:t.spark,source:'bridge',ts:bts,note:(live?'live':'last known')+(bts?' · as of '+fmtCT(bts):''),range_mi:rm,range_estimated:false,fromReport:false};
+ }
+ let range_mi=null,range_estimated=false;
+ const lastPct=IRON_LAST.spark,lastRange=IRON_LAST.range_mi;
+ if(typeof lastPct==='number'&&lastPct>0&&typeof lastRange==='number'&&isFinite(lastRange)){
+  range_mi=man.spark*lastRange/lastPct;range_estimated=true;
+ }
+ return {spark:man.spark,source:man.source,ts:man.ts,note:man.note,range_mi,range_estimated,fromReport:true};
+}
+function ironSpark(b){if(!b)return null;if(b.id==='RA-CT-001'){const i=sparkInfo(b);return i&&typeof i.spark==='number'&&isFinite(i.spark)?i.spark:null}return (typeof b.spark==='number'&&isFinite(b.spark))?b.spark:null}
+function rangeText(b){
+ const i=sparkInfo(b);
+ if(b&&b.id==='RA-CT-001'){
+  if(i.range_mi==null||!isFinite(i.range_mi))return 'n/a';
+  return Math.round(i.range_mi)+' mi range'+(i.range_estimated?' (estimated)':'');
+ }
+ const t=b&&b.tesla;return t&&t.range_mi!=null?Math.round(t.range_mi)+' mi range':'range not reported';
+}
 function statusBadge(b){
  if(b.id!=='RA-CT-001')return '';
- const s=ironStatus(b),sm=serviceModeInfo(b);
+ const s=ironStatus(b),sm=serviceModeInfo(b),sp=sparkInfo(b);
  return `<div class="strow"><span class="stbadge ${s.kind}">${s.label}</span>${s.seen?`<span class="stseen">last seen ${s.seen}</span>`:''}</div>
+  <div class="smrow"><span class="smlabel">Battery:</span> <b class="smval">${sp.spark!=null?Math.round(sp.spark)+'%':'n/a'}</b><span class="smnote">${esc(sp.note||'')}</span></div>
   <div class="smrow"><span class="smlabel">Service mode:</span> <b class="smval ${sm.on?'on':'off'}">${sm.label}</b><span class="smnote">${esc(sm.note)}</span></div>`;
 }
 function fmtChargeMins(m){m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return r?h+'h '+r+'m':h+'h'}
@@ -1365,7 +1402,8 @@ function sparkHistSeries(b){
 }
 function chargeTracker(b){
  if(b.id!=='RA-CT-001')return '';
- const t=b.tesla||{};
+ const t=b.tesla||{},sp=sparkInfo(b);
+ const batt=sp.spark!=null?Math.round(sp.spark)+'%':'n/a';
  const lim=t.charge_limit_soc!=null?Math.round(t.charge_limit_soc)+'%':'n/a';
  let rate='n/a';
  if(t.charger_power!=null)rate=t.charger_power+' kW'+(t.charge_rate!=null?' · '+Math.round(t.charge_rate)+' mi/h':'');
@@ -1374,9 +1412,10 @@ function chargeTracker(b){
  if(t.minutes_to_full_charge!=null&&t.minutes_to_full_charge>0)ttf=fmtChargeMins(t.minutes_to_full_charge);
  else if(t.time_to_full_charge!=null&&t.time_to_full_charge>0)ttf=fmtChargeMins(t.time_to_full_charge*60);
  const hist=sparkHistSeries(b);
- const chart=hist.length>1?`<div class="chgchart" title="Battery snapshots (Tesla Fleet API)">${spark(hist,'#ff3b3b')}</div>`:`<div class="mut">Chart needs at least two snapshots.</div>`;
+ const chart=hist.length>1?`<div class="chgchart" title="Battery snapshots (Tesla Fleet API and reports)">${spark(hist,'#ff3b3b')}</div>`:`<div class="mut">Chart needs at least two snapshots.</div>`;
  return `<div class="chgtrack"><div class="chghdr">Charging tracker</div>
-  <div class="chggrid"><span>Charge limit</span><b>${lim}</b><span>Charging rate</span><b>${rate}</b><span>Time to full</span><b>${ttf}</b></div>
+  <div class="chggrid"><span>Battery</span><b>${batt}</b><span>Charge limit</span><b>${lim}</b><span>Charging rate</span><b>${rate}</b><span>Time to full</span><b>${ttf}</b></div>
+  ${sp.note?`<div class="smnote">${esc(sp.note)}</div>`:''}
   ${chart}</div>`;
 }
 
@@ -1500,7 +1539,7 @@ function teslaLine(b){const t=b.tesla;if(!t)return '';
  const extra=t.location_override&&t.location_address?`<br><span class="mut">${esc(t.location_address)}</span>`:'';
  const hasLoc=t.location_override||(t.lat!=null&&t.lon!=null);
  const loc=hasLoc?`<br>📍 ${locMsg(t)}${extra}${t.location_override?'':(t.heading!=null?' · heading '+Math.round(t.heading)+'°':'')+(t.speed_mph?' · '+Math.round(t.speed_mph)+' mph · ':' ')}${t.location_override?'':fixLbl(b)}`:'';
- return `<div class="mut" style="margin-top:4px;color:var(--cyan)">● ${head} · ${t.range_mi!=null?Math.round(t.range_mi)+' mi range':''} · ${t.stateLabel||''} · ${t.charging_state||''}${loc}</div>`}
+ return `<div class="mut" style="margin-top:4px;color:var(--cyan)">● ${head} · ${rangeText(b)} · ${t.stateLabel||''} · ${t.charging_state||''}${loc}</div>`}
 function fmtT(ts){try{const d=new Date(ts),now=new Date();const t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===now.toDateString()?t:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+t}catch(_){return ''}}
 const CAM_BTN=`<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app (Sentry Mode › Live Camera)">📹 View Live Camera</button>`;
 const CAM_NOTE='<div class="mut camnote">Opens the official Tesla app. Live view needs Sentry Mode on and Premium Connectivity. This button is view-only; it doesn’t change anything on the truck.</div>';
@@ -1646,7 +1685,7 @@ let ac=null,sound=false;
 function blip(f=660,dur=.08){if(!sound)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}
 function ts(){return new Date().toLocaleTimeString('en-US',{hour12:false})}
 const SC={ok:'var(--ok)',caution:'var(--warn)',critical:'var(--crit)'};
-function statusOf(b){const s=hasSp(b)?b.spark:null,T=b.tesla&&b.tesla.tpms,any=k=>T&&T[k]&&Object.values(T[k]).some(Boolean);
+function statusOf(b){const s=ironSpark(b),T=b.tesla&&b.tesla.tpms,any=k=>T&&T[k]&&Object.values(T[k]).some(Boolean);
  if((s!=null&&s<12)||any('hard'))return'critical';if((s!=null&&s<25)||any('soft')||b.mode==='repair')return'caution';return'ok'}
 /* ---- portraits: original inline SVG art (64x64 space). p = unique id prefix ---- */
 const PORTRAITS={'RA-OP-101':{k:'optimus',a:'#ff3b3b'},'RA-CT-001':{k:'truck',a:'#ff3b3b'},
@@ -1961,7 +2000,7 @@ function tip(e,b){const t=$('#tip');t.style.display='block';t.style.left=e.clien
 /* ---- cards ---- */
 function isIdle(b){return !missions.some(m=>m.col==='active'&&m.bot===b.callsign)&&b.mode!=='repair'&&b.mode!=='charging'&&b.mode!=='no feed'}
 function renderCards(){$('#cards').innerHTML=fleet.filter(b=>!isMuted(b)).map(b=>`<div class="card ${isIdle(b)?'idle':''}${b.id==='RA-CT-001'&&typeof ironhideEnergon==='function'&&ironhideEnergon()?' has-energon':''}" data-card="${b.id}"><div class="top"><div class="who">${avatar(b)}<div><b>${b.callsign}</b><div class="mut">${b.name} · ${b.id}</div>${b.owner?`<div class="mut owner">Owner: <b>${b.owner}</b></div>`:''}${b.role&&!b.name.includes(b.role.replace(/^Tesla /,''))?`<div class="mut owner">Role: <b>${b.role}</b></div>`:''}${b.cardTag?`<div class="ctag">${b.cardTag}</div>`:''}${(b.tesla&&b.tesla.in_service)?`<div class="rtag">In service</div>`:(b.pendingTag?`<div class="rtag">🔧 ${b.pendingTag}</div>`:'')}${missionTag(b)}</div></div><span>${warnCount(b)?`<span class="wbadge" title="Warnings from Tesla in the last 24 h">⚠ ${warnCount(b)}</span> `:''}<span class="pill" style="border-color:${SC[b.status]};color:${SC[b.status]}">${(b.tesla&&b.tesla.in_service)?'In service':b.mode}</span></span></div>
- <div class="mut" style="margin-top:6px">Spark ${sparkCaption(b)}</div><div class="bar ${hasSp(b)&&b.spark<25?'lo':''}"><i style="width:${hasSp(b)?b.spark:0}%"></i></div>${statusBadge(b)}${chargeTracker(b)}${teslaLine(b)}${tireSummary(b)}
+ <div class="mut" style="margin-top:6px">Spark ${sparkCaption(b)}</div><div class="bar ${hasSp(b)&&ironSpark(b)<25?'lo':''}"><i style="width:${hasSp(b)?ironSpark(b):0}%"></i></div>${statusBadge(b)}${chargeTracker(b)}${teslaLine(b)}${tireSummary(b)}
  <div class="mut">${mis(b)}${isIdle(b)?' · <span style="color:var(--cyan)">AVAILABLE</span>':''}</div>${b.id==='RA-CT-001'?'':`<div class="bar"><i style="width:${b.prog}%;background:linear-gradient(90deg,var(--red),var(--blue))"></i></div>`}
  <div class="acts">${trackBtn(b)}<button data-a="det" data-id="${b.id}">Details</button>${soonBtns(b)}${b.id==='RA-CT-001'?'<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app · needs Sentry Mode on + Premium Connectivity">📹 Live Camera</button>':''}</div>${muteBtn(b)}${b.id==='RA-CT-001'?renderEnergon():''}</div>`).join('')+mutedRow()}
 document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
@@ -1987,7 +2026,7 @@ function renderKan(){$('#idle').innerHTML='<span class="mut" style="border:0;col
 const fired=new Set();
 /* Real data only: alerts come solely from live Tesla API data (b.tesla). Simulated/sample vehicles never raise alerts. */
 function renderAlerts(){const a=[];fleet.forEach(b=>{if(isMuted(b)||!b.tesla)return;
- if(hasSp(b)&&b.spark<20)a.push(['crit',`${b.callsign}: battery low ${b.spark.toFixed(0)}% (Tesla)`]);
+ if(ironSpark(b)!=null&&ironSpark(b)<20)a.push(['crit',`${b.callsign}: battery low ${ironSpark(b).toFixed(0)}% (Tesla)`]);
  const w=warnList(b);w.now.forEach(x=>a.push([x[0],`${b.callsign}: ${x[1]}`]));
  w.recent.forEach(x=>a.push(['warn',`${b.callsign}: ${(x.text||x.name||'').split('/')[0]}${x.time?' · '+fmtCT(x.time):''}`]));});
  $('#alerts').innerHTML=a.map(x=>`<div class="alert ${x[0]==='crit'?'crit':x[0]==='info'?'info':''}">${x[1]}</div>`).join('')||'<div class="mut">No active alerts</div>';
@@ -1999,11 +2038,12 @@ function spark(vals,color){const mx=Math.max(...vals.map(v=>v[1])),mn=Math.min(.
  return`<svg width="100%" viewBox="0 0 ${w} ${h+16}"><polyline points="${vals.map(([t,v])=>`${(t-t0)/tr*w},${h-(v-mn)/rg*(h-8)+4}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/><text x="0" y="${h+14}">${fmtCT(t0)}</text><text x="${w}" y="${h+14}" text-anchor="end">${fmtCT(vals[vals.length-1][0])} · ${mn.toFixed(0)}–${mx.toFixed(0)}%</text></svg>`}
 function renderAnalytics(){const tr=turoVehicles.map(v=>turoCalc(v,30)).reduce((a,r)=>{for(const k in a)a[k]+=r[k];return a},{avail:0,booked:0,trips:0,canc:0,gross:0,payout:0,cost:0});
  const ih=fleet.find(b=>b.id==='RA-CT-001'),t=ih&&ih.tesla;const live=(v,f)=>t&&v!=null?f(v):'—';
+ const si=sparkInfo(ih),battTxt=si.spark!=null?Math.round(si.spark)+'%':'—',rangeTxt=si.range_mi!=null?Math.round(si.range_mi)+' mi'+(si.range_estimated?' (estimated)':''):'n/a';
  const tag=t?`<span class="livetag">${t.stale?'LAST KNOWN':'LIVE'}</span>`:'<span class="mut">no live feed</span>';
  $('#analytics').innerHTML=`<div class="mut" style="margin-bottom:6px">Ironhide (Tesla Fleet API) ${tag}</div>
- <div class="kpis"><div class="kpi">Battery<div>${live(t&&t.spark,v=>v+'%')}</div></div><div class="kpi">Range<div>${live(t&&t.range_mi,v=>Math.round(v)+' mi')}</div></div><div class="kpi">Odometer<div>${live(t&&t.odometer_mi,v=>Math.round(v).toLocaleString()+' mi')}</div></div><div class="kpi">Outside temp<div>${live(t&&t.outside_temp_c,v=>Math.round(v*9/5+32)+'°F')}</div></div></div>
+ <div class="kpis"><div class="kpi">Battery<div>${battTxt}</div></div><div class="kpi">Range<div>${rangeTxt}</div></div><div class="kpi">Odometer<div>${live(t&&t.odometer_mi,v=>Math.round(v).toLocaleString()+' mi')}</div></div><div class="kpi">Outside temp<div>${live(t&&t.outside_temp_c,v=>Math.round(v*9/5+32)+'°F')}</div></div></div>
  <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi">Turo earn 30d <span class="sample">SAMPLE</span><div>${money(tr.payout)}</div></div><div class="kpi">Turo RevPAD <span class="sample">SAMPLE</span><div>${money(ratios(tr,0).revpad)}</div></div></div>
- <div><div class="mut">Ironhide battery · Tesla snapshots (last known until a live feed connects)</div>${sparkHistSeries(fleet.find(x=>x.id==='RA-CT-001')||{}).length>1?spark(sparkHistSeries(fleet.find(x=>x.id==='RA-CT-001')||{}),'#ff3b3b'):'<div class="mut" style="padding:14px 0">Waiting for live readings (needs the private link and an awake truck).</div>'}</div>
+ <div><div class="mut">Ironhide battery · Tesla snapshots and reports (manual report used until a newer bridge reading)</div>${sparkHistSeries(fleet.find(x=>x.id==='RA-CT-001')||{}).length>1?spark(sparkHistSeries(fleet.find(x=>x.id==='RA-CT-001')||{}),'#ff3b3b'):'<div class="mut" style="padding:14px 0">Waiting for live readings (needs the private link and an awake truck).</div>'}</div>
  <div class="mut">Turo figures are SAMPLE until Turo host data is connected.</div>`}
 window._hist=IRON_SPARK_HIST.map(p=>[p.ts,p.spark]);
 /* ---- drawer ---- */
@@ -2020,7 +2060,7 @@ function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#
  dr.classList.add('open');$('#cls').onclick=()=>{dr.classList.remove('open');openId=null}}
 /* ---- NL query ---- */
 function query(q){q=q.toLowerCase();let r=fleet.slice(),why=[];
- if(/low|spark|battery|charge/.test(q)&&/low/.test(q)){r=r.filter(b=>hasSp(b)&&b.spark<30);why.push('spark < 30%')}
+ if(/low|spark|battery|charge/.test(q)&&/low/.test(q)){r=r.filter(b=>ironSpark(b)!=null&&ironSpark(b)<30);why.push('spark < 30%')}
  if(/available|idle|free/.test(q)){r=r.filter(isIdle);why.push('available')}
  if(/repair|damage/.test(q)){r=r.filter(b=>b.mode==='repair'||b.pendingTag);why.push('repair pending')}
  if(/robotaxi|ride.?hail|cybercab/.test(q)){r=r.filter(b=>/Robotaxi/.test(b.role||'')||/Cybercab/.test(b.name));why.push('Tesla Robotaxi Network')}
@@ -2031,7 +2071,7 @@ function query(q){q=q.toLowerCase();let r=fleet.slice(),why=[];
  if(/charging/.test(q)){r=r.filter(b=>b.mode==='charging');why.push('charging')}
  if(/turo/.test(q))return'Turo: Starscream (Model Y L) and Bumblebee (Roadster) are listed. Figures are sample until Turo host data is connected.';
  if(!why.length)return'Try: "low spark and available", "repair", "alerts", "charging", "optimus", "semi", "robotaxi".';
- return`${why.join(' + ')} → ${r.length?r.map(b=>b.callsign+' ('+(hasSp(b)?spTxt(b):'no live feed')+')').join(', '):'none'}${/low/.test(q)&&/available/.test(q)&&!r.length?' · low-spark bots: '+fleet.filter(b=>hasSp(b)&&b.spark<30).map(b=>b.callsign+' (busy/charging)').join(', '):''}`}
+ return`${why.join(' + ')} → ${r.length?r.map(b=>b.callsign+' ('+(hasSp(b)?spTxt(b):'no live feed')+')').join(', '):'none'}${/low/.test(q)&&/available/.test(q)&&!r.length?' · low-spark bots: '+fleet.filter(b=>ironSpark(b)!=null&&ironSpark(b)<30).map(b=>b.callsign+' (busy/charging)').join(', '):''}`}
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#qres').textContent='› '+query(e.target.value);blip(1200)}});
 /* ---- toggles ---- */
 
@@ -2085,7 +2125,7 @@ function missionBadge(m,kind){
 }
 const missionTag=b=>MS.filter(m=>m.vehicleId===b.id).map(m=>`<button class="mtag" data-a="gomis" data-m="${esc(m.id)}" title="Assigned mission · click to view">${missionBadge(m,'tag')}<span><span class="mut">Mission</span> <b>${esc(m.name)}</b>${m.demo?' <span class="mdemo">DEMO</span>':''}</span><span class="mstat ${esc(m.status)}">${esc(m.status)}</span></button>`).join('');
 function liveStrip(m){const b=fleet.find(x=>x.id===m.vehicleId);if(!b)return '';const t=b.tesla;
- const body=t?`<span>🔋 ${sparkCaption(b)}</span><span>${t.range_mi!=null?Math.round(t.range_mi)+' mi range':'range not reported'}</span><span>${esc(t.stateLabel||'')}</span>${fixLbl(b)}`:`<span style="color:var(--warn)">no live feed</span>`;
+ const body=t?`<span>🔋 ${sparkCaption(b)}</span><span>${rangeText(b)}</span><span>${esc(t.stateLabel||'')}</span>${fixLbl(b)}`:`<span style="color:var(--warn)">no live feed</span>`;
  return `<div class="mlive"><b>${esc(b.callsign)}</b> ${t?`<span class="livetag">${fixInfo(t).live?'LIVE':'LAST KNOWN'}</span>`:''}${body}<span class="mlacts">${trackBtn(b)}<button data-a="gocard" data-id="${b.id}">Open ${esc(b.callsign)} card</button></span></div>`}
 
 function parseISODate(iso){const p=String(iso||'').split('-').map(Number);if(p.length<3||!p[0])return null;const d=new Date(p[0],p[1]-1,p[2]);return isNaN(+d)?null:d}
@@ -2325,12 +2365,19 @@ function missionListTitle(m){
    No Tesla data => Unknown (no data). Non-vehicles (Powerwall, humanoid) => N/A. */
 function batteryInfo(b){
  const t=b&&b.tesla;
+ if(b&&b.id==='RA-CT-001'){
+  const i=sparkInfo(b);
+  if(i.spark==null)return {real:false,pct:null,mi:null,asof:'',live:false,note:'',estimated:false,fromReport:false};
+  const st=typeof ironStatus==='function'?ironStatus(b):{kind:'asleep'};
+  const mi=i.range_mi!=null&&isFinite(i.range_mi)?Math.round(i.range_mi):null;
+  return {real:true,pct:Math.max(0,Math.min(100,i.spark)),mi,live:st.kind!=='asleep',asof:i.fromReport?'':(i.ts?fmtCT(i.ts):''),note:i.note||'',estimated:!!i.range_estimated,fromReport:!!i.fromReport};
+ }
  const pct=t&&typeof t.spark==='number'&&isFinite(t.spark)?t.spark:null;
- if(pct==null)return {real:false,pct:null,mi:null,asof:'',live:false};
+ if(pct==null)return {real:false,pct:null,mi:null,asof:'',live:false,note:'',estimated:false,fromReport:false};
  const st=typeof ironStatus==='function'?ironStatus(b):{kind:'asleep'};
  const mi=typeof t.range_mi==='number'&&isFinite(t.range_mi)?Math.round(t.range_mi):null;
  const live=st.kind!=='asleep';
- return {real:true,pct:Math.max(0,Math.min(100,pct)),mi,live,asof:t.ts?fmtCT(t.ts):''};
+ return {real:true,pct:Math.max(0,Math.min(100,pct)),mi,live,asof:t.ts?fmtCT(t.ts):'',note:'',estimated:false,fromReport:false};
 }
 function summonInfo(b){
  if(b.type&&b.type!=='vehicle')return {k:'na',label:'Summon: N/A (not a vehicle)',why:''};
@@ -2368,8 +2415,8 @@ function profileEnergyHTML(b){
  const bi=batteryInfo(b);
  const showMi=b.type!=='energy';
  const pctTxt=bi.real?Math.round(bi.pct)+'%':'--%';
- const miTxt=!showMi?'':(bi.real&&bi.mi!=null?bi.mi+' mi':'-- mi');
- const note=bi.real?(bi.live?'Live':'Last known')+(bi.asof?' · as of '+bi.asof:''):'sample / no data';
+ const miTxt=!showMi?'':(bi.real?(bi.mi!=null?bi.mi+' mi'+(bi.estimated?' est.':''):'n/a'):'-- mi');
+ const note=bi.real?(bi.note||((bi.live?'Live':'Last known')+(bi.asof?' · as of '+bi.asof:''))):'sample / no data';
  return `<div class="up-batt${bi.real?'':' nodata'}" title="${esc(bi.real?'Real Tesla reading':'No Tesla data for this Autobot: sample / not on the Tesla account')}">
   ${boltSVG(b.id,bi.real?bi.pct:null)}
   <div class="up-batt-txt"><b class="up-pct">${pctTxt}</b>${showMi?`<span class="up-mi">${miTxt}</span>`:''}</div>
