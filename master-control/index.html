@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261201-214039-ad30fbb9";</script>
+<script>window.MC_BUILD="20261201-214621-48d9daea";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1008,8 +1008,8 @@ body.light .focuslist-toggle{color:var(--red)}
 .chgchart{margin-top:6px}
 .chgchart svg{display:block;width:100%;height:auto;color:var(--mut);font-size:9px;fill:var(--mut)}
 
-/* ---- Upcoming Missions redesign: Autobot roster (cel-shaded photos + mission badges) + expandable mission rows ---- */
-.up-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px;margin:0 0 14px}
+/* ---- Autobot Profiles roster + Upcoming Missions list ---- */
+.up-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px;margin:0}
 .up-bot{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(135deg,#1a0d10,#0d1426);padding:8px;min-width:0}
 .up-bot.hit{border-color:var(--cyan);box-shadow:0 0 14px #26c8ff66}
 .up-bot.dim{opacity:.55}
@@ -2041,7 +2041,7 @@ telemetry.subscribe(u=>{const b=fleet.find(x=>x.id===u.id);if(!b)return;
  refresh();if(openId===b.id&&document.activeElement.tagName!=='BUTTON')openDrawer(openId)});
 setInterval(()=>{tickFix()},5000);
 setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString('en-US')+' CT',1000);
-/* ---- Upcoming Missions (data in missions.js) · linked to vehicles via vehicleId ---- */
+/* ---- Autobot Profiles + Upcoming Missions (data in missions.js) · linked to vehicles via vehicleId ---- */
 /* ---- Focus / mute (display only; saved in localStorage 'rmc.focus' and 'rmc.muted') ---- */
 const FOCUS_ID='RA-CT-001';
 let focusOn=false,mutedIds=new Set(),mutedOpen=false;
@@ -2293,8 +2293,18 @@ function renderCompletedMission(m){
 }
 function botPhotoSrc(id){return (typeof BOT_PHOTOS!=='undefined'&&BOT_PHOTOS[id]&&BOT_PHOTOS[id].src)||''}
 function missionBotsOf(m){const ids=missionBotIds(m);return fleet.filter(b=>ids.has(b.id))}
+function missionListTitle(m){
+ const bots=typeof missionBotsOf==='function'?missionBotsOf(m):[];
+ const names=bots.map(b=>b.callsign);
+ let base=String(m&&m.name||'');
+ names.forEach(n=>{
+  const re=new RegExp('\\s*[·\\-]\\s*'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$','i');
+  base=base.replace(re,'');
+ });
+ return names.length?base.trim()+' - '+names.join(', '):base.trim();
+}
 function upcomingRoster(up){
- return `<div class="up-roster" role="list" aria-label="Autobots and their upcoming missions">${fleet.map(b=>{
+ return `<div class="up-roster" role="list" aria-label="Autobot Profiles">${fleet.map(b=>{
   const P=(typeof BOT_PHOTOS!=='undefined'&&BOT_PHOTOS[b.id])||null;
   const ms=up.filter(m=>missionBotIds(m).has(b.id));
   const hit=isMissionBot(b.id);
@@ -2316,7 +2326,7 @@ function upcomingMissionHTML(m){
    <button type="button" class="up-main" data-a="upexpand" data-m="${esc(m.id)}" aria-expanded="${open?'true':'false'}">
     ${missionBadge(m)}
     <span class="up-info">
-     <span class="up-title">${esc(m.name)}${m.demo?' <span class="mdemo">DEMO</span>':''}</span>
+     <span class="up-title">${esc(missionListTitle(m))}${m.demo?' <span class="mdemo">DEMO</span>':''}</span>
      <span class="up-sub"><span class="mstat ${esc(m.status)}">${esc(m.status)}</span> <span class="up-dates">📅 ${esc(m.dates||'')}</span></span>
      <span class="up-bots">${chips||'<span class="mut">No Autobots assigned</span>'}</span>
     </span>
@@ -2330,9 +2340,11 @@ function upcomingMissionHTML(m){
 function renderMissions(){const el=document.getElementById('missions');if(!el)return;
  const up=upcomingMissions();
  const done=completedMissions();
- const upHtml=up.length?upcomingRoster(up)+`<div class="up-list">${up.map(upcomingMissionHTML).join('')}</div>`:'<p class="mut">No upcoming missions</p>';
+ const roster=upcomingRoster(up);
+ const upHtml=up.length?`<div class="up-list">${up.map(upcomingMissionHTML).join('')}</div>`:'<p class="mut">No upcoming missions</p>';
  const doneHtml=done.length?done.map(renderCompletedMission).join(''):'<p class="mut">No past missions</p>';
- el.innerHTML=`<div class="mis-block" id="missions-upcoming"><h2>Upcoming Missions</h2>${upHtml}</div>
+ el.innerHTML=`<div class="mis-block" id="missions-profiles"><h2>Autobot Profiles</h2>${roster}</div>
+  <div class="mis-block" id="missions-upcoming"><h2>Upcoming Missions</h2>${upHtml}</div>
   <div class="mis-block" id="missions-completed"><h2>Past Missions</h2><div class="mis-done-list">${doneHtml}</div></div>`;
 }
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
