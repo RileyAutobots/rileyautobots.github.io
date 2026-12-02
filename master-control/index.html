@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261201-215906-058bdd4a";</script>
+<script>window.MC_BUILD="20261201-220353-029b647a";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1076,7 +1076,7 @@ body.light .up-m,body.light .up-bot{background:var(--panel2)}
 <button id="theme">☀ Light</button><span class="mut" id="clock"></span></header>
 <div id="qres"></div>
 <main>
-<section class="panel s12" id="map" data-roles="operator manager maintenance"><h2>Live Spatial Overview · Austin <span class="demo" id="maplive">DEMO DATA</span> <span id="mapstatus" class="mut" style="letter-spacing:.4px;text-transform:none;font-weight:600"></span></h2><div id="mapll" role="application" aria-label="Map of Austin fleet positions"></div><div class="maphint mut">Drag to pan · pinch or ± to zoom · click a portrait for details</div></section>
+<section class="panel s12" id="map" data-roles="operator manager maintenance"><h2>Autobot Tracking · Austin <span class="demo" id="maplive">DEMO DATA</span> <span id="mapstatus" class="mut" style="letter-spacing:.4px;text-transform:none;font-weight:600"></span></h2><div id="mapll" role="application" aria-label="Autobot Tracking map of Austin fleet positions"></div><div class="maphint mut">Drag to pan · pinch or ± to zoom · click a portrait for details</div></section>
 <section class="panel s12" id="missionspanel" data-roles="operator manager maintenance"><div id="missions"></div></section>
 <section class="panel s12" data-roles="operator manager maintenance"><h2 class="cardshd">Autobots · Spark Cards <span class="demo">DEMO DATA</span><button id="focusbtn" class="focusbtn" data-a="focus" aria-pressed="false">🎯 Focus: Ironhide + Mission</button></h2><div class="cards" id="cards"></div></section>
 <section class="panel s12" data-roles="operator manager"><h2>Mission &amp; Task Control</h2><div class="idlebots" id="idle"></div><div class="kan" id="kan"></div></section>
@@ -1814,7 +1814,7 @@ function drawMapBase(){const el=$('#mapll');if(!el)return;
  new ResizeObserver(()=>map.invalidateSize()).observe(el);
  if(track.id)setTimeout(()=>{const b=fleet.find(x=>x.id===track.id);if(b&&onMap(b))map.setView(botLL(b),b.lat!=null?15:16);trackPill()},50);
  botList();}
-/* Clickable Autobot roster in the bottom-left of the Live Spatial Overview map.
+/* Clickable Autobot roster in the bottom-left of the Autobot Tracking map.
    Built from the same fleet used to draw markers, in the same order, using each bot's callsign. */
 function mapRoster(){return fleet.filter(b=>!isMuted(b)&&onMap(b)&&botLL(b)).map(b=>({id:b.id,label:b.callsign}))}
 let selBot=null;
