@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261201-195257-cc828d58";</script>
+<script>window.MC_BUILD="20261201-210634-8a294b31";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -994,6 +994,12 @@ body.light .focuslist-toggle{color:var(--red)}
 .stbadge.asleep{color:var(--warn);border-color:var(--warn);background:#ffc5311a}
 .stbadge.charging{color:#fff;border-color:var(--red);background:#e0262f33;box-shadow:0 0 8px #e0262f55}
 .stseen{font-size:11px;color:var(--mut)}
+.smrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 6px;font-size:12px}
+.smlabel{color:var(--mut)}
+.smval{font-weight:700;letter-spacing:.3px}
+.smval.off{color:var(--txt)}
+.smval.on{color:var(--warn)}
+.smnote{font-size:11px;color:var(--mut)}
 .chgtrack{margin:8px 0 6px;padding:8px;border:1px solid var(--line);border-radius:7px;background:#00000033}
 .chghdr{font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--red);margin:0 0 6px}
 .chggrid{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px;align-items:baseline}
@@ -1192,7 +1198,9 @@ const PLACES={base:{x:300,y:120,n:'Mueller HQ'},giga:{x:690,y:250,n:'Giga Texas'
    The truck has been asleep/offline since; the bridge does not wake it.
    Public Pages has no Tesla bridge, so the card shows this snapshot as last known until a private live feed connects.
    Snapshot is battery-only (no GPS, no tokens, no private URL). */
-const IRON_LAST={spark:40,ts:1796089821944,range_mi:110.06,charging_state:'Disconnected',stateLabel:'Parked',stale:true,source:'tesla-fleet-api (last reading)'};
+const IRON_LAST={spark:40,ts:1796089821944,range_mi:110.06,charging_state:'Disconnected',stateLabel:'Parked',stale:true,source:'tesla-fleet-api (last reading)',service_mode:false,service_mode_plus:false,service_mode_ts:1796089821944};
+/* Rick reported Service mode Off on Dec 1, 2026, 9:04 PM CT. Used until a newer bridge vehicle_state.service_mode reading arrives. */
+const IRON_SERVICE_MODE={on:false,ts:1796180640000,source:'rick',note:'Reported by Rick on Dec 1, 2026, 9:04 PM CT'};
 const IRON_SPARK_HIST=[{spark:77,ts:1795799945899},{spark:40,ts:1796089821944}];
 /* Tesla Collision Austin South. Address: Tesla Find Us body shops (tesla.com/findus).
    Coords: OSM building at 6320 East Stassney Lane, Nominatim way 1202648248, fetched 2026-11-27 (30.204523, -97.718104). */
@@ -1224,10 +1232,21 @@ function ironStatus(b){
  const label=kind==='charging'?'Charging':kind==='online'?'Online':'Asleep';
  return {kind,label,seen:t.ts?fmtCT(t.ts):''};
 }
+function serviceModeInfo(b){
+ const t=(b&&b.tesla)||{},man=IRON_SERVICE_MODE;
+ const hasBridge=typeof t.service_mode==='boolean';
+ const bts=hasBridge?(t.service_mode_ts||t.ts):null;
+ if(hasBridge&&bts!=null&&bts>man.ts){
+  const on=!!t.service_mode,plus=!!t.service_mode_plus;
+  return {on,plus,source:'bridge',ts:bts,label:on?(plus?'On (Service Mode Plus)':'On'):'Off',note:'Tesla vehicle_state · as of '+(bts?fmtCT(bts):'')};
+ }
+ return {on:!!man.on,plus:false,source:man.source,ts:man.ts,label:man.on?'On':'Off',note:man.note};
+}
 function statusBadge(b){
  if(b.id!=='RA-CT-001')return '';
- const s=ironStatus(b);
- return `<div class="strow"><span class="stbadge ${s.kind}">${s.label}</span>${s.seen?`<span class="stseen">last seen ${s.seen}</span>`:''}</div>`;
+ const s=ironStatus(b),sm=serviceModeInfo(b);
+ return `<div class="strow"><span class="stbadge ${s.kind}">${s.label}</span>${s.seen?`<span class="stseen">last seen ${s.seen}</span>`:''}</div>
+  <div class="smrow"><span class="smlabel">Service mode:</span> <b class="smval ${sm.on?'on':'off'}">${sm.label}</b><span class="smnote">${esc(sm.note)}</span></div>`;
 }
 function fmtChargeMins(m){m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return r?h+'h '+r+'m':h+'h'}
 function naCharge(v,fmt){return (v==null||v==='')?'n/a':(fmt?fmt(v):v)}
