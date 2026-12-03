@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261201-223230-80d249de";</script>
+<script>window.MC_BUILD="20261203-155054-ee50affa";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -736,8 +736,20 @@ svg text{fill:var(--mut);font-size:10px}
 .toast{background:#14070acc;backdrop-filter:blur(6px);border:1px solid var(--red);color:#fff;padding:10px 14px;border-radius:6px;min-width:260px;box-shadow:0 0 20px #e0262f55;animation:slide .4s}
 .toast b{color:var(--red);letter-spacing:3px;font-size:11px}
 @keyframes slide{from{transform:translateX(120%)}to{transform:none}}
-#drawer{position:fixed;top:0;right:0;height:100%;width:440px;background:var(--panel);border-left:1px solid var(--cyan);box-shadow:-10px 0 40px #000a;transform:translateX(105%);transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:40;overflow:auto;padding:16px}
+#drawer-back{display:none;position:fixed;inset:0;background:#00000099;z-index:39;-webkit-tap-highlight-color:transparent}
+#drawer-back.open{display:block}
+#drawer{position:fixed;top:0;right:0;height:100%;height:100vh;height:100dvh;max-height:100%;max-height:100dvh;width:min(440px,100%);max-width:100%;background:var(--panel);border-left:1px solid var(--cyan);box-shadow:-10px 0 40px #000a;transform:translateX(105%);transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:40;overflow:hidden;padding:0;display:flex;flex-direction:column;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #drawer.open{transform:none}
+#drawer .drawer-closebar{flex:none;position:sticky;top:0;z-index:2;display:flex;justify-content:center;align-items:center;padding:8px 12px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+#drawer .drawer-close{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:160px;padding:10px 28px;margin:0;font:700 15px/1 inherit;letter-spacing:1.6px;text-transform:uppercase;color:#fff;cursor:pointer;border-radius:8px;border:2px solid #050827;background:linear-gradient(180deg,#ff5c62 0 30%,#e0262f 30% 76%,#7a1016 76% 100%);box-shadow:0 2px 0 #050827,0 0 14px #e0262f66}
+#drawer .drawer-close:hover{border-color:#050827;box-shadow:0 2px 0 #050827,0 0 16px #e0262faa}
+#drawer .drawer-close:active{transform:translateY(1px);box-shadow:0 1px 0 #050827,0 0 8px #e0262f66}
+#drawer .drawer-body{flex:1 1 auto;min-width:0;min-height:0;overflow:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 24px}
+#drawer .drawer-body h2{min-width:0;overflow-wrap:anywhere}
+#drawer .drawer-body .botphoto img,#drawer .drawer-body svg,#drawer .drawer-body table,#drawer .drawer-body .video{max-width:100%}
+#drawer .drawer-body table{table-layout:fixed}#drawer .drawer-body td,#drawer .drawer-body th{overflow-wrap:anywhere;word-break:break-word}
+body.drawer-open{overflow:hidden}
+@media (max-width:600px){#drawer{width:100%;left:0;right:0;border-left:0}}
 .video{height:160px;background:repeating-linear-gradient(0deg,#0a0f18 0 2px,#0d1420 2px 4px);border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--cyan);letter-spacing:3px;font-size:11px}
 table{width:100%;border-collapse:collapse;font-size:11.5px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mut);font-weight:500}
 .logs{font-family:monospace;font-size:11px;max-height:130px;overflow:auto;background:#00000044;padding:6px;border-radius:5px}
@@ -2069,16 +2081,19 @@ function renderAnalytics(){const tr=turoVehicles.map(v=>turoCalc(v,30)).reduce((
 window._hist=IRON_SPARK_HIST.map(p=>[p.ts,p.spark]);
 /* ---- drawer ---- */
 let openId=null;
+function closeDrawer(){const dr=$('#drawer');if(dr)dr.classList.remove('open');const back=$('#drawer-back');if(back)back.classList.remove('open');document.body.classList.remove('drawer-open');openId=null}
+function ensureDrawerBack(){let back=$('#drawer-back');if(!back){back=document.createElement('div');back.id='drawer-back';back.addEventListener('click',closeDrawer);document.body.appendChild(back)}return back}
+document.addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='Esc')&&$('#drawer')&&$('#drawer').classList.contains('open')){e.preventDefault();closeDrawer()}});
 function botPhotoHTML(b){const P=typeof BOT_PHOTOS!=='undefined'&&BOT_PHOTOS[b.id];if(!P)return '';
  return `<figure class="botphoto" data-bot="${esc(b.id)}"><img src="${P.src}" alt="${esc(b.callsign)} · ${esc(P.model)}" width="640" height="360" decoding="async"><figcaption><b>${esc(P.model)}</b><span class="mut">Stylized representative photo · ${esc(P.credit)}</span></figcaption></figure>`}
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
- dr.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${b.callsign} <span class="mut">${b.id}</span></h2><span>${trackBtn(b)} <button id="cls">✕</button></span></div>${botPhotoHTML(b)}<div class="acts" style="margin:6px 0">${soonBtns(b)}</div><div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}${missionTag(b)}
+ dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${b.callsign} <span class="mut">${b.id}</span></h2><span>${trackBtn(b)} <button id="cls">✕</button></span></div>${botPhotoHTML(b)}<div class="acts" style="margin:6px 0">${soonBtns(b)}</div><div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}${missionTag(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  <div class="video" style="margin:10px 0">${b.id==='RA-CT-001'?'◉ LIVE CAMERA — VIEW IN TESLA APP (button below)':'◉ LIVE VIDEO FEED — NO SIGNAL (placeholder)'}</div>
  <table><tr><th>Sensor</th><th>Value</th></tr>${sentryRow(b)}${sentrySwitchRow(b)}${camRow(b)}${swRows(b)}<tr><td>Spark / SoC</td><td>${hasSp(b)?(b.tesla?sparkCaption(b):spTxt(b,1)+' (sample)'):'— (no live feed)'}</td></tr><tr><td>Position</td><td>${b.id==='RA-CT-001'?(b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'):(!onMap(b)?'— (no live GPS)':(()=>{const p=botLL(b);return p?p[0].toFixed(4)+', '+p[1].toFixed(4)+' (demo)':'—'})())}</td></tr>${b.id==='RA-CT-001'&&b.tesla&&b.tesla.lat!=null?`<tr><td>GPS fix</td><td>${fixLbl(b)}<br><span class="mut">${esc(locMsg(b.tesla))}${b.tesla.heading!=null?' · heading '+Math.round(b.tesla.heading)+'°':''}${b.tesla.speed_mph?' · '+Math.round(b.tesla.speed_mph)+' mph':''}</span></td></tr>`:''}<tr><td>Mode</td><td>${b.mode}</td></tr></table>${tiresHTML(b)}${warningsHTML(b)}
  ${b.id==='RA-CT-001'?`<h2 style="margin-top:12px">Location</h2><div class="mut">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<h2 style="margin-top:12px">Location</h2><div class="mut">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
- <h2 style="margin-top:12px">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div>`;
- dr.classList.add('open');$('#cls').onclick=()=>{dr.classList.remove('open');openId=null}}
+ <h2 style="margin-top:12px">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div></div>`;
+ ensureDrawerBack().classList.add('open');document.body.classList.add('drawer-open');dr.classList.add('open');const _close=()=>closeDrawer();$('#cls').onclick=_close;const dc=$('#drawer-close');if(dc)dc.onclick=_close}
 /* ---- NL query ---- */
 function query(q){q=q.toLowerCase();let r=fleet.slice(),why=[];
  if(/low|spark|battery|charge/.test(q)&&/low/.test(q)){r=r.filter(b=>ironSpark(b)!=null&&ironSpark(b)<30);why.push('spark < 30%')}
@@ -2131,7 +2146,7 @@ function focusUI(){const fb=$('#focusbtn');if(fb){fb.classList.toggle('on',focus
 function setFocus(v){focusOn=v;saveMute();if(v)startTrack(FOCUS_ID);else refresh();focusUI()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a="focus"],[data-a="mute"],[data-a="unmute"],[data-a="mutedtoggle"]');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset.a,id=t.dataset.id;
  if(a==='focus')return setFocus(!focusOn);
- if(a==='mute'){mutedIds.add(id);if(track.id===id)stopTrack();if(openId===id)$('#drawer').classList.remove('open')}
+ if(a==='mute'){mutedIds.add(id);if(track.id===id)stopTrack();if(openId===id)closeDrawer()}
  if(a==='unmute')mutedIds.delete(id);
  if(a==='mutedtoggle')mutedOpen=!mutedOpen;
  saveMute();refresh()},true);
@@ -2503,7 +2518,7 @@ document.addEventListener('click',e=>{
  const all=e.target.closest('[data-a="objall"]');
  if(all){e.preventDefault();e.stopPropagation();return setObjDate(null,all.dataset.m)}
  const t=e.target.closest('[data-a="gomis"],[data-a="gocard"]');if(!t)return;e.preventDefault();
- if(t.dataset.a==='gomis'){$('#drawer').classList.remove('open');const id=t.dataset.m,mm=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===id);if(mm&&!isUpcomingMission(mm)&&!openCompleted.has(id)){openCompleted.add(id);saveOpenCompleted();renderMissions()}else if(mm&&isUpcomingMission(mm)&&!openUpcoming.has(id)){openUpcoming.add(id);saveOpenUpcoming();renderMissions()}flash(document.getElementById('mission-'+id))}
+ if(t.dataset.a==='gomis'){closeDrawer();const id=t.dataset.m,mm=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===id);if(mm&&!isUpcomingMission(mm)&&!openCompleted.has(id)){openCompleted.add(id);saveOpenCompleted();renderMissions()}else if(mm&&isUpcomingMission(mm)&&!openUpcoming.has(id)){openUpcoming.add(id);saveOpenUpcoming();renderMissions()}flash(document.getElementById('mission-'+id))}
  else flash(document.querySelector(`.card[data-card="${t.dataset.id}"]`))});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!==' ')return;
