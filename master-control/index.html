@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-223357-a6ad516b";</script>
+<script>window.MC_BUILD="20261204-224638-b4adf272";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -783,11 +783,15 @@ body.drawer-open{overflow:hidden}
 #drawer .lkp-panel{margin:12px 0 10px}
 #drawer .vd-panel{margin:16px 0 10px}
 #drawer .vd-head{margin:0 0 8px;font-size:15px;letter-spacing:.8px}
-/* Unified Profiles pop-out section typography — match Commands / Location */
-#drawer .cmd-panel,#drawer .lkp-panel,#drawer .vd-panel,#drawer .dsec{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+/* Unified Profiles pop-out section typography — match Commands / Traveler */
+#drawer .cmd-panel,#drawer .trans-panel,#drawer .lkp-panel,#drawer .vd-panel,#drawer .dsec{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 #drawer .dcharge-batt{margin:0 0 8px}
-#drawer .dsummon-head{margin-top:14px}
 #drawer .dcharge .chgtrack{margin-top:8px}
+#drawer .trans-row{font-size:13px;line-height:1.45}
+#drawer .lkp-nbhd{list-style:none;margin:0;padding:0}
+#drawer .lkp-nbhd li{margin:0 0 4px;font-size:13px;line-height:1.45}
+#drawer .lkp-nbhd .mut{font-size:11px;font-weight:400;line-height:1.4}
+#drawer .lkp-dl dt.lkp-nbhd-dt{white-space:normal}
 #drawer .cmd-head,#drawer .lkp-head,#drawer .vd-head,#drawer .sec-head{margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #drawer .cmd-head h2,#drawer .lkp-head,#drawer .vd-head,#drawer .sec-head{font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:none;color:var(--txt);line-height:1.25}
 #drawer .cmd-head h2{margin:0}
@@ -2349,18 +2353,75 @@ function lkpGpsHTML(b){
  const home=b&&b.id==='RA-CT-001'?' <span class="mut">Home · Mueller</span>':'';
  return 'Unavailable on public view: connect live feed'+home;
 }
-function lkpHTML(b){
- const tr=transStatus(b),when=lkpWhen(b);
+function transPanelHTML(b){
+ const tr=transStatus(b);
  const pill='<span class="lkp-pill lkp-pill-'+esc(tr.pill||'unavailable')+'">'+esc(tr.text)+'</span>';
  const trNote=tr.detail?' <span class="mut">'+esc(tr.detail)+'</span>':'';
+ return '<section class="trans-panel dsec" aria-label="Transmission Status"><h2 class="sec-head">Transmission Status</h2><div class="trans-row">'+pill+trNote+'</div></section>';
+}
+const NBHD_LS='rmc.nbhd',NBHD_MAX=5,NBHD_GAP=1100,NBHD_PREC=3;
+let nbhdLastReq=0,nbhdPending=null;
+function nbhdLoad(id){try{const all=JSON.parse(localStorage.getItem(NBHD_LS)||'{}');const rec=all&&all[id];return rec&&Array.isArray(rec.list)?rec.list.filter(x=>x&&x.name):[]}catch(_){return []}}
+function nbhdWrite(all){try{localStorage.setItem(NBHD_LS,JSON.stringify(all))}catch(_){}}
+function nbhdAll(){try{return JSON.parse(localStorage.getItem(NBHD_LS)||'{}')||{}}catch(_){return {}}}
+function nbhdSave(id,list){const all=nbhdAll();all[id]={list:(list||[]).slice(0,NBHD_MAX)};nbhdWrite(all)}
+function nbhdKey(lat,lon){return Number(lat).toFixed(NBHD_PREC)+','+Number(lon).toFixed(NBHD_PREC)}
+function nbhdCacheGet(key){try{const c=(nbhdAll()._geo||{})[key];return c&&c.name?c:null}catch(_){return null}}
+function nbhdCacheSet(key,name){if(!name)return;const all=nbhdAll();all._geo=all._geo||{};all._geo[key]={name:name,ts:Date.now()};const keys=Object.keys(all._geo);if(keys.length>40){keys.sort((a,b)=>(all._geo[a].ts||0)-(all._geo[b].ts||0));keys.slice(0,keys.length-40).forEach(k=>delete all._geo[k])}nbhdWrite(all)}
+function nbhdRemember(id,name,when){if(!id||!name)return;const list=nbhdLoad(id).filter(x=>x.name!==name);list.unshift({name:name,seen:when||Date.now()});nbhdSave(id,list)}
+function nbhdLabel(j){const a=(j&&j.address)||{};const name=a.neighbourhood||a.suburb||a.quarter||a.city_district||a.hamlet||a.village||a.residential||'';return String(name||'').trim()}
+function nbhdLookup(lat,lon){
+ const key=nbhdKey(lat,lon),hit=nbhdCacheGet(key);
+ if(hit)return Promise.resolve(hit.name);
+ const wait=Math.max(0,NBHD_GAP-(Date.now()-nbhdLastReq));
+ return new Promise(function(resolve){
+  const run=function(){
+   nbhdLastReq=Date.now();
+   /* OSM Nominatim reverse geocoder, zoom 14 = neighbourhood/suburb. Browser-only; 1 req/s; cache on this device. */
+   const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&lat='+encodeURIComponent(String(lat))+'&lon='+encodeURIComponent(String(lon));
+   fetch(url,{headers:{'Accept':'application/json','Accept-Language':'en'}}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){
+    const name=nbhdLabel(j);if(name)nbhdCacheSet(key,name);resolve(name||'');
+   }).catch(function(){resolve('')});
+  };
+  if(wait)setTimeout(run,wait);else run();
+ });
+}
+function nbhdPaint(id){
+ const el=document.querySelector('#drawer .lkp-nbhd-dd');
+ if(!el||!id||openId!==id||!LIVE||lkpShot())return;
+ const b=fleet.find(function(x){return x.id===id});
+ if(b)el.innerHTML=nbhdListHTML(b);
+}
+function nbhdRecord(b){
+ if(!LIVE||!b||lkpShot())return;
+ const t=b.tesla;if(!lkpHasFeedCoords(t))return;
+ const lat=t.lat,lon=t.lon,when=t.gps_ts||t.ts||Date.now(),key=nbhdKey(lat,lon),hit=nbhdCacheGet(key);
+ if(hit&&hit.name){
+  const list=nbhdLoad(b.id),top=list[0];
+  if(top&&top.name===hit.name){if(when&&(!top.seen||when>top.seen)){top.seen=when;nbhdSave(b.id,list)}return}
+  nbhdRemember(b.id,hit.name,when);nbhdPaint(b.id);return;
+ }
+ if(nbhdPending===key)return;
+ nbhdPending=key;
+ nbhdLookup(lat,lon).then(function(name){if(nbhdPending===key)nbhdPending=null;if(!name)return;nbhdRemember(b.id,name,when);nbhdPaint(b.id)});
+}
+function nbhdListHTML(b){
+ if(!LIVE||lkpShot()||!(b&&b.tesla))return 'Available with live feed';
+ const list=nbhdLoad(b.id);
+ if(!list.length)return '<span class="mut" data-nbhd-empty="1">Waiting for a live position</span>';
+ return '<ul class="lkp-nbhd">'+list.map(function(x){return '<li><span class="lkp-nbhd-name">'+esc(x.name)+'</span> <span class="mut">'+esc(fmtCT(x.seen)||'')+'</span></li>'}).join('')+'</ul>';
+}
+function lkpHTML(b){
+ const when=lkpWhen(b);
  const whenNote=when.detail?' <span class="mut">'+esc(when.detail)+'</span>':'';
- return '<section class="lkp-panel" aria-label="Location"><h2 class="lkp-head">Location</h2><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>Transmission Status</dt><dd>'+pill+trNote+'</dd><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd></dl></section>';
+ try{nbhdRecord(b)}catch(_){}
+ return '<section class="lkp-panel" aria-label="Traveler"><h2 class="lkp-head">Traveler</h2><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd><dt class="lkp-nbhd-dt">Last known neighborhoods</dt><dd class="lkp-nbhd-dd">'+nbhdListHTML(b)+'</dd></dl></section>';
 }
 function drawerChargeSummonHTML(b){
- return `<section class="dsec dcharge" aria-label="Charge and Summon status"><h2 class="sec-head">Charge</h2><div class="dcharge-batt">${profileEnergyHTML(b)}</div>${typeof chargeTracker==='function'?chargeTracker(b):''}<h2 class="sec-head dsummon-head">Summon status</h2>${profileSummonHTML(b)}</section>`;
+ return `<section class="dsec dcharge" aria-label="Charge"><h2 class="sec-head">Charge</h2><div class="dcharge-batt">${profileEnergyHTML(b)}</div>${typeof chargeTracker==='function'?chargeTracker(b):''}</section>`;
 }
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
- dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${drawerChargeSummonHTML(b)}${lkpHTML(b)}
+ dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${transPanelHTML(b)}${drawerChargeSummonHTML(b)}${lkpHTML(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  ${tiresHTML(b)}${warningsHTML(b)}
  ${b.id==='RA-CT-001'?`<div class="mut" style="margin-top:12px">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<div class="mut" style="margin-top:12px">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<section class="dsec" aria-label="Location trail"><h2 class="sec-head">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg></section>`}
@@ -2400,6 +2461,7 @@ telemetry.subscribe(u=>{const b=fleet.find(x=>x.id===u.id);if(!b)return;
  if(u.tesla&&Array.isArray(u.tesla.spark_hist)){u.tesla.spark_hist.forEach(p=>{if(p&&p.ts!=null&&typeof p.spark==='number'){const H=window._hist;if(!H.some(x=>x[0]===p.ts))H.push([p.ts,p.spark])}});window._hist.sort((a,c)=>a[0]-c[0]);if(window._hist.length>240)window._hist=window._hist.slice(-240)}
  if(u.tesla&&hasSp(b)){const tt=u.tesla.ts||Date.now();const H=window._hist;if(!H.length||H[H.length-1][0]!==tt){H.push([tt,b.spark]);if(H.length>240)H.shift()}}
  if(u.tesla&&sentryCmd.st==='ok'&&u.tesla.sentry_mode!=null)sentryCmd={st:'ok',msg:'Live status: Sentry '+(u.tesla.sentry_mode?'ON':'OFF')+' (from truck)'};
+ try{if(typeof nbhdRecord==='function')nbhdRecord(b)}catch(_){}
  refresh();if(openId===b.id&&document.activeElement.tagName!=='BUTTON')openDrawer(openId)});
 setInterval(()=>{tickFix()},5000);
 setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString('en-US')+' CT',1000);
@@ -2679,7 +2741,7 @@ function missionListTitle(m){
  });
  return names.length?base.trim()+' - '+names.join(', '):base.trim();
 }
-/* ---- Charge (battery bolt) + Summon status: shown in the profile pop-out, not on Profiles cards ----
+/* ---- Charge (battery bolt): shown in the profile pop-out, not on Profiles cards ----
    Only Ironhide (RA-CT-001) has real Tesla data (b.tesla, from the Fleet API bridge / last reading). Every other bot's spark value is
    simulator/sample data, so it is NOT shown: the bolt is dimmed with '--%' / '-- mi' and labelled 'sample / no data'.
    Summon rule (Tesla does not expose the Summon setting through the bridge, so this is derived, not read):
