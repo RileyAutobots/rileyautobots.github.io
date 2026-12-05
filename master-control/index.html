@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-231644-39960a55";</script>
+<script>window.MC_BUILD="20261204-232253-b08440b2";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1032,6 +1032,8 @@ body.light .mis{background:var(--panel2)}
 }
 /* ---- Focus / mute ---- */
 .cardshd{display:flex;align-items:center;gap:8px}.focusbtn{margin-left:auto;font-size:11px;letter-spacing:1px;text-transform:none}
+#map h2{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#energonpanel .menergon{margin-top:0}
 .focusbtn.on,.focuschip.on{border-color:var(--cyan);color:var(--cyan);background:#ff3b3b1a;box-shadow:0 0 10px #ff3b3b55}
 .focuschip{position:absolute;z-index:600;top:10px;left:50%;transform:translateX(-50%);font-size:11px;padding:4px 10px;border-radius:14px;background:#0b0e14e6}
 .map-rail{position:absolute;z-index:600;left:10px;bottom:12px;display:flex;flex-direction:column;gap:8px;min-width:148px;max-width:190px;max-height:calc(100% - 20px);pointer-events:none}
@@ -1302,9 +1304,9 @@ body.light .mprev-panel,body.light .mprev-item,body.light .mrow-prev{background:
 <button id="theme">☀ Light</button><span class="mut" id="clock"></span></header>
 <div id="qres"></div>
 <main>
-<section class="panel s12" id="map" data-roles="operator manager maintenance"><h2>Autobot Tracking · Austin <span class="demo" id="maplive">DEMO DATA</span> <span id="mapstatus" class="mut" style="letter-spacing:.4px;text-transform:none;font-weight:600"></span></h2><div id="mapll" role="application" aria-label="Autobot Tracking map of Austin fleet positions"></div><div class="maphint mut">Drag to pan · pinch or ± to zoom · click a portrait for details</div></section>
+<section class="panel s12" id="map" data-roles="operator manager maintenance"><h2>Autobot Tracking · Austin <span class="demo" id="maplive">DEMO DATA</span> <span id="mapstatus" class="mut" style="letter-spacing:.4px;text-transform:none;font-weight:600"></span><button id="focusbtn" class="focusbtn" data-a="focus" aria-pressed="false">🎯 Focus: Ironhide + Mission</button></h2><div id="mapll" role="application" aria-label="Autobot Tracking map of Austin fleet positions"></div><div class="maphint mut">Drag to pan · pinch or ± to zoom · click a portrait for details</div></section>
 <section class="panel s12" id="missionspanel" data-roles="operator manager maintenance"><div id="missions"></div></section>
-<section class="panel s12" data-roles="operator manager maintenance"><h2 class="cardshd">Autobots · Spark Cards <span class="demo">DEMO DATA</span><button id="focusbtn" class="focusbtn" data-a="focus" aria-pressed="false">🎯 Focus: Ironhide + Mission</button></h2><div class="cards" id="cards"></div></section>
+<section class="panel s12" id="energonpanel" data-roles="operator manager maintenance"><div id="energon"></div></section>
 <section class="panel s12" data-roles="operator manager"><h2>Mission &amp; Task Control</h2><div class="idlebots" id="idle"></div><div class="kan" id="kan"></div></section>
 <section class="panel s6" id="analyticspanel" data-roles="manager operator"><h2>Team Analytics &amp; Performance</h2><div id="analytics"></div></section>
 <section class="panel s6" id="alertspanel" data-roles="operator manager maintenance"><h2>Health &amp; Predictive Alerts</h2><div id="alerts"></div></section>
@@ -2259,10 +2261,14 @@ function tip(e,b){const t=$('#tip');t.style.display='block';t.style.left=e.clien
  t.innerHTML=`<b>${b.callsign}</b> · ${b.id}<br>Mode: ${b.mode} · Spark ${sparkCaption(b)}<br>${mis(b)}`}
 /* ---- cards ---- */
 function isIdle(b){return !missions.some(m=>m.col==='active'&&m.bot===b.callsign)&&b.mode!=='repair'&&b.mode!=='charging'&&b.mode!=='no feed'}
-function renderCards(){$('#cards').innerHTML=fleet.filter(b=>!isMuted(b)).map(b=>`<div class="card ${isIdle(b)?'idle':''}${b.id==='RA-CT-001'&&typeof ironhideEnergon==='function'&&ironhideEnergon()?' has-energon':''}" data-card="${b.id}"><div class="top"><div class="who">${avatar(b)}<div><b>${b.callsign}</b><div class="mut">${b.name} · ${b.id}</div>${b.owner?`<div class="mut owner">Owner: <b>${b.owner}</b></div>`:''}${b.role&&!b.name.includes(b.role.replace(/^Tesla /,''))?`<div class="mut owner">Role: <b>${b.role}</b></div>`:''}${b.cardTag?`<div class="ctag">${b.cardTag}</div>`:''}${b.pendingTag?`<div class="rtag">🔧 ${b.pendingTag}</div>`:''}${missionRowHTML(b,'card')}</div></div><span>${warnCount(b)?`<span class="wbadge" title="Warnings from Tesla in the last 24 h">⚠ ${warnCount(b)}</span> `:''}<span class="pill" style="border-color:${SC[b.status]};color:${SC[b.status]}">${b.mode}</span></span></div>
- <div class="mut" style="margin-top:6px">Spark ${sparkCaption(b)}</div><div class="bar ${hasSp(b)&&ironSpark(b)<25?'lo':''}"><i style="width:${hasSp(b)?ironSpark(b):0}%"></i></div>${statusBadge(b)}${chargeTracker(b)}${teslaLine(b)}${tireSummary(b)}
- <div class="mut">${mis(b)}${isIdle(b)?' · <span style="color:var(--cyan)">AVAILABLE</span>':''}</div>${b.id==='RA-CT-001'?'':`<div class="bar"><i style="width:${b.prog}%;background:linear-gradient(90deg,var(--red),var(--blue))"></i></div>`}
- <div class="acts">${trackBtn(b)}<button data-a="det" data-id="${b.id}">Details</button>${soonBtns(b)}${b.id==='RA-CT-001'?'<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app · needs Sentry Mode on + Premium Connectivity">📹 Live Camera</button>':''}</div>${muteBtn(b)}${b.id==='RA-CT-001'?renderEnergon():''}</div>`).join('')+mutedRow()}
+function renderCards(){
+ const el=document.getElementById('energon');
+ if(!el)return;
+ const html=(typeof renderEnergon==='function'&&renderEnergon())||'';
+ el.innerHTML=html;
+ const panel=el.closest('#energonpanel')||el.closest('section');
+ if(panel)panel.hidden=!html;
+}
 document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||a==='prevmis'||a==='gomis')return;
  if(a==='soon'){e.preventDefault();return hint(e.target,`${e.target.dataset.n} · display only, not connected yet`)}
  if(a==='botlist'){e.preventDefault();return focusBot(e.target.dataset.id)}
@@ -2586,7 +2592,7 @@ function missionRowHTML(b,ctx){ctx=ctx||'x';const {current}=botMissions(b),key=c
  return `<div class="mrow" data-mrow="${esc(key)}"><div class="mrow-top">${badges}<button type="button" class="mrow-prev" data-a="prevmis" data-key="${esc(key)}" aria-expanded="${open?'true':'false'}">View Previous Missions</button></div>${prevMissionsHTML(b,ctx)}</div>`}
 function liveStrip(m){const b=fleet.find(x=>x.id===m.vehicleId);if(!b)return '';const t=b.tesla;
  const body=t?`<span>🔋 ${sparkCaption(b)}</span><span>${rangeText(b)}</span><span>${esc(t.stateLabel||'')}</span>${fixLbl(b)}`:`<span style="color:var(--warn)">no live feed</span>`;
- return `<div class="mlive"><b>${esc(b.callsign)}</b> ${t?`<span class="livetag">${fixInfo(t).live?'LIVE':'LAST KNOWN'}</span>`:''}${body}<span class="mlacts">${trackBtn(b)}<button data-a="gocard" data-id="${b.id}">Open ${esc(b.callsign)} card</button></span></div>`}
+ return `<div class="mlive"><b>${esc(b.callsign)}</b> ${t?`<span class="livetag">${fixInfo(t).live?'LIVE':'LAST KNOWN'}</span>`:''}${body}<span class="mlacts">${trackBtn(b)}<button data-a="gocard" data-id="${b.id}">Open ${esc(b.callsign)} pop-out</button></span></div>`}
 
 function parseISODate(iso){const p=String(iso||'').split('-').map(Number);if(p.length<3||!p[0])return null;const d=new Date(p[0],p[1]-1,p[2]);return isNaN(+d)?null:d}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -3020,7 +3026,7 @@ document.addEventListener('click',e=>{
  if(all){e.preventDefault();e.stopPropagation();return setObjDate(null,all.dataset.m)}
  const t=e.target.closest('[data-a="gomis"],[data-a="gocard"]');if(!t)return;e.preventDefault();
  if(t.dataset.a==='gomis'){closeDrawer();const id=t.dataset.m,mm=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===id);if(mm&&!isUpcomingMission(mm)&&!openCompleted.has(id)){openCompleted.add(id);saveOpenCompleted();renderMissions()}else if(mm&&isUpcomingMission(mm)){openUpcoming.add(id);saveOpenUpcoming();calFocus(id);renderMissions()}flash(document.getElementById('mission-'+id))}
- else flash(document.querySelector(`.card[data-card="${t.dataset.id}"]`))});
+ else {const id=t.dataset.id,prof=document.querySelector('.up-bot[data-bot="'+id+'"]');if(prof)flash(prof);if(id)openDrawer(id)}});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!==' ')return;
  const day=e.target.closest('[data-a="calday"]');if(!day)return;
