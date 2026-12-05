@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-211540-594c4457";</script>
+<script>window.MC_BUILD="20261204-212313-18fea2c0";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1138,14 +1138,14 @@ body.light .up-m,body.light .up-bot{background:var(--panel2)}
 .pin.av>span.lbl.r{top:50%;left:64px;transform:translateY(-50%)}
 /* ---- Mission row: badge + "Mission: <name> - <Status>" + View Previous Missions (+ past-missions panel) ---- */
 .mrow{margin:6px 0 2px;min-width:0}
-.mrow-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.mrow-badge{display:flex;align-items:center;gap:7px;flex:1 1 150px;min-width:0;max-width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;font-size:11.5px;line-height:1.25;padding:3px 10px 3px 3px;border:1px solid var(--red);border-radius:20px;background:#e0262f18;box-shadow:none}
+.mrow-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:1fr;align-items:stretch;gap:6px}
+.mrow-badge{box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;min-height:46px;min-width:0;max-width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;font-size:11.5px;line-height:1.25;padding:3px 10px 3px 3px;border:1px solid var(--red);border-radius:20px;background:#e0262f18;box-shadow:none}
 .mrow-badge:hover{border-color:var(--cyan);background:#26c8ff1c;box-shadow:0 0 10px #26c8ff55}
 .mrow-badge img{width:38px;height:38px;border-radius:50%;flex:none;border:1px solid var(--cyan);object-fit:cover}
 .mrow-lbl{min-width:0;font-weight:700;overflow-wrap:anywhere}
-.mrow-prev{flex:0 1 auto;cursor:pointer;font:inherit;font-size:11px;font-weight:700;letter-spacing:.3px;padding:5px 10px;border-radius:14px;border:1px solid var(--line);background:#0d1426;color:var(--cyan);white-space:nowrap}
+.mrow-prev{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;min-width:0;max-width:100%;cursor:pointer;font:inherit;font-size:11.5px;line-height:1.25;font-weight:700;text-align:center;padding:3px 10px;border-radius:20px;border:1px solid var(--cyan);background:#26c8ff12;color:var(--cyan);box-shadow:none;white-space:normal}
 .mrow-prev:hover,.mrow-prev[aria-expanded="true"]{border-color:var(--cyan);background:#26c8ff22;box-shadow:0 0 8px #26c8ff44}
-.up-bot .mrow{min-height:40px}.up-bot .mrow-prev{flex:1 1 100%;text-align:center;white-space:normal}
+.up-bot .mrow{min-height:40px}
 .mprev-panel{margin-top:6px;border:1px solid var(--line);border-radius:8px;background:#080b16;padding:6px}
 .mprev-panel[hidden]{display:none}
 .mprev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
@@ -1702,6 +1702,14 @@ function swRows(b){if(b.id!=='RA-CT-001')return '';const t=b.tesla;if(!t)return 
  return `<tr><td>Software</td><td>${t.car_version?t.car_version+lk:'<span class="mut">not reported yet</span>'}</td></tr>${t.driver_assist?`<tr><td>Driver-assist computer</td><td>${t.driver_assist}${lk}</td></tr>`:''}
  <tr><td>FSD version</td><td><span class="mut">not reported by Tesla API</span><div class="mut camnote">Tesla's Fleet API has no FSD version field. The FSD build isn't reported separately from the car software above.</div></td></tr>
  ${pend?`<tr><td>Update pending</td><td style="color:var(--warn)">${su.version.trim()}${su.status?' · '+su.status:''}</td></tr>`:''}`}
+function swInfoRows(b){if(b.id!=='RA-CT-001')return '';const t=b.tesla;if(!t)return `<tr><td>FSD version</td><td class="mut">— (no live feed)</td></tr>`;
+ const su=t.software_update,pend=su&&su.version&&su.version.trim();
+ return `<tr><td>FSD version</td><td><span class="mut">not reported by Tesla API</span><div class="mut camnote">Tesla's Fleet API has no FSD version field. The FSD build isn't reported separately from the car software above.</div></td></tr>
+ ${pend?`<tr><td>Update pending</td><td style="color:var(--warn)">${su.version.trim()}${su.status?' · '+su.status:''}</td></tr>`:''}`}
+function swBottomRows(b){if(b.id!=='RA-CT-001')return '';const t=b.tesla;if(!t)return `<tr><td>Software</td><td class="mut">— (no live feed)</td></tr>`;
+ const lk=t.stale?' <span class="mut">(last known)</span>':'';
+ return `<tr><td>Software</td><td>${t.car_version?t.car_version+lk:'<span class="mut">not reported yet</span>'}</td></tr>${t.driver_assist?`<tr><td>Driver-assist computer</td><td>${t.driver_assist}${lk}</td></tr>`:''}`}
+function drawerStatusTable(b){const mid=swInfoRows(b);const gps=(b.id==='RA-CT-001')?(b.tesla&&b.tesla.lat!=null?`<tr><td>GPS fix</td><td>${fixLbl(b)}<br><span class="mut">${esc(locMsg(b.tesla))}${b.tesla.heading!=null?' · heading '+Math.round(b.tesla.heading)+'°':''}${b.tesla.speed_mph?' · '+Math.round(b.tesla.speed_mph)+' mph':''}</span></td></tr>`:`<tr><td>GPS fix</td><td><span class="mut">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}</span></td></tr>`):'';const bot=swBottomRows(b);const rows=mid+gps+bot;return rows?`<table>${rows}</table>`:''}
 function camRow(b){return b.id==='RA-CT-001'?`<tr><td>Live Camera</td><td>${CAM_NOTE}</td></tr>`:''}
 function openTeslaApp(){let gone=false;const vis=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',vis);
  const t=setTimeout(()=>{document.removeEventListener('visibilitychange',vis);if(!gone&&!document.hidden)window.open('https://www.tesla.com/app','_blank','noopener')},1600);
@@ -2161,7 +2169,7 @@ function botPhotoHTML(b){const P=typeof BOT_PHOTOS!=='undefined'&&BOT_PHOTOS[b.i
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
  dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}<div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
- <table><tr><th>Sensor</th><th>Value</th></tr>${sentryRow(b)}${sentrySwitchRow(b)}${camRow(b)}${swRows(b)}<tr><td>Spark / SoC</td><td>${hasSp(b)?(b.tesla?sparkCaption(b):spTxt(b,1)+' (sample)'):'— (no live feed)'}</td></tr><tr><td>Position</td><td>${b.id==='RA-CT-001'?(b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'):(!onMap(b)?'— (no live GPS)':(()=>{const p=botLL(b);return p?p[0].toFixed(4)+', '+p[1].toFixed(4)+' (demo)':'—'})())}</td></tr>${b.id==='RA-CT-001'&&b.tesla&&b.tesla.lat!=null?`<tr><td>GPS fix</td><td>${fixLbl(b)}<br><span class="mut">${esc(locMsg(b.tesla))}${b.tesla.heading!=null?' · heading '+Math.round(b.tesla.heading)+'°':''}${b.tesla.speed_mph?' · '+Math.round(b.tesla.speed_mph)+' mph':''}</span></td></tr>`:''}<tr><td>Mode</td><td>${b.mode}</td></tr></table>${tiresHTML(b)}${warningsHTML(b)}
+ ${drawerStatusTable(b)}${tiresHTML(b)}${warningsHTML(b)}
  ${b.id==='RA-CT-001'?`<h2 style="margin-top:12px">Location</h2><div class="mut">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<h2 style="margin-top:12px">Location</h2><div class="mut">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
  <h2 style="margin-top:12px">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div></div>`;
  ensureDrawerBack().classList.add('open');document.body.classList.add('drawer-open');dr.classList.add('open');const dc=$('#drawer-close');if(dc)dc.onclick=()=>closeDrawer()}
