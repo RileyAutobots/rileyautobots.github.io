@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-224638-b4adf272";</script>
+<script>window.MC_BUILD="20261204-225228-97f13d77";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -792,6 +792,7 @@ body.drawer-open{overflow:hidden}
 #drawer .lkp-nbhd li{margin:0 0 4px;font-size:13px;line-height:1.45}
 #drawer .lkp-nbhd .mut{font-size:11px;font-weight:400;line-height:1.4}
 #drawer .lkp-dl dt.lkp-nbhd-dt{white-space:normal}
+#drawer .lkp-nbhd-top{margin:0 0 10px}
 #drawer .cmd-head,#drawer .lkp-head,#drawer .vd-head,#drawer .sec-head{margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #drawer .cmd-head h2,#drawer .lkp-head,#drawer .vd-head,#drawer .sec-head{font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:none;color:var(--txt);line-height:1.25}
 #drawer .cmd-head h2{margin:0}
@@ -2359,7 +2360,7 @@ function transPanelHTML(b){
  const trNote=tr.detail?' <span class="mut">'+esc(tr.detail)+'</span>':'';
  return '<section class="trans-panel dsec" aria-label="Transmission Status"><h2 class="sec-head">Transmission Status</h2><div class="trans-row">'+pill+trNote+'</div></section>';
 }
-const NBHD_LS='rmc.nbhd',NBHD_MAX=5,NBHD_GAP=1100,NBHD_PREC=3;
+const NBHD_LS='rmc.nbhd',NBHD_MAX=3,NBHD_GAP=1100,NBHD_PREC=3;
 let nbhdLastReq=0,nbhdPending=null;
 function nbhdLoad(id){try{const all=JSON.parse(localStorage.getItem(NBHD_LS)||'{}');const rec=all&&all[id];return rec&&Array.isArray(rec.list)?rec.list.filter(x=>x&&x.name):[]}catch(_){return []}}
 function nbhdWrite(all){try{localStorage.setItem(NBHD_LS,JSON.stringify(all))}catch(_){}}
@@ -2407,7 +2408,7 @@ function nbhdRecord(b){
 }
 function nbhdListHTML(b){
  if(!LIVE||lkpShot()||!(b&&b.tesla))return 'Available with live feed';
- const list=nbhdLoad(b.id);
+ const list=nbhdLoad(b.id).slice(0,NBHD_MAX);
  if(!list.length)return '<span class="mut" data-nbhd-empty="1">Waiting for a live position</span>';
  return '<ul class="lkp-nbhd">'+list.map(function(x){return '<li><span class="lkp-nbhd-name">'+esc(x.name)+'</span> <span class="mut">'+esc(fmtCT(x.seen)||'')+'</span></li>'}).join('')+'</ul>';
 }
@@ -2415,7 +2416,7 @@ function lkpHTML(b){
  const when=lkpWhen(b);
  const whenNote=when.detail?' <span class="mut">'+esc(when.detail)+'</span>':'';
  try{nbhdRecord(b)}catch(_){}
- return '<section class="lkp-panel" aria-label="Traveler"><h2 class="lkp-head">Traveler</h2><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd><dt class="lkp-nbhd-dt">Last known neighborhoods</dt><dd class="lkp-nbhd-dd">'+nbhdListHTML(b)+'</dd></dl></section>';
+ return '<section class="lkp-panel" aria-label="Traveler"><h2 class="lkp-head">Traveler</h2><dl class="lkp-dl lkp-nbhd-top"><dt class="lkp-nbhd-dt">Last known neighborhoods</dt><dd class="lkp-nbhd-dd">'+nbhdListHTML(b)+'</dd></dl><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd></dl></section>';
 }
 function drawerChargeSummonHTML(b){
  return `<section class="dsec dcharge" aria-label="Charge"><h2 class="sec-head">Charge</h2><div class="dcharge-batt">${profileEnergyHTML(b)}</div>${typeof chargeTracker==='function'?chargeTracker(b):''}</section>`;
