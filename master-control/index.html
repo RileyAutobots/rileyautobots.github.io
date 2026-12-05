@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-233951-e49ca6f9";</script>
+<script>window.MC_BUILD="20261205-155813-14523a63";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -919,6 +919,24 @@ button.soonbtn:hover{box-shadow:none;border-color:var(--line);opacity:.75}
 #missions{display:flex;flex-direction:column;gap:22px}
 .mis-block h2{margin:0 0 10px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--silver);display:flex;gap:8px;align-items:center}
 .mis-block h2:before{content:"";width:3px;height:12px;background:linear-gradient(var(--red),var(--blue))}
+#missions-completed > h2.past-head{margin:0;padding:0;display:block}
+#missions-completed > h2.past-head:before{display:none}
+#missions-completed:not(.past-closed) > h2.past-head{margin:0 0 10px}
+.past-toggle{appearance:none;-webkit-appearance:none;display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:8px 12px;box-sizing:border-box;cursor:pointer;text-align:left;font:700 11px/1 inherit;letter-spacing:3px;text-transform:uppercase;color:#f4f8ff;border:2px solid #050827;border-radius:9px;background:linear-gradient(180deg,#4a5568 0 30%,#2a3140 30% 76%,#161a21 76% 100%);box-shadow:0 3px 0 #050827,inset 0 1px 0 #ffffff33}
+.past-toggle:hover{filter:brightness(1.12);border-color:#050827;box-shadow:0 3px 0 #050827,inset 0 1px 0 #ffffff44,0 0 0 2px #ffffff22}
+.past-toggle:active{transform:translateY(2px);box-shadow:0 1px 0 #050827,inset 0 1px 0 #ffffff33}
+.past-toggle:focus{outline:none}
+.past-toggle:focus-visible{box-shadow:0 3px 0 #050827,inset 0 1px 0 #ffffff33,0 0 0 2px #8ec4ff}
+.past-toggle:before{content:"";width:3px;height:12px;flex:none;background:linear-gradient(var(--red),var(--blue))}
+.past-chev{flex:none;width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #f4f8ff;transform:rotate(0deg);transition:transform .16s ease}
+.past-toggle[aria-expanded="true"] .past-chev{transform:rotate(90deg)}
+.past-n{letter-spacing:2px;color:#c5cde0;font-weight:800}
+#past-missions-list[hidden],#missions-completed.past-closed .mis-done-list{display:none}
+
+body.light .past-toggle{color:#14181f;background:linear-gradient(180deg,#f4f6f9 0 30%,#dfe3ea 30% 76%,#c8ced8 76% 100%)}
+body.light .past-chev{border-color:transparent transparent transparent #14181f}
+body.light .past-n{color:#4a5260}
+
 .mis-done-list{display:flex;flex-direction:column;gap:14px}
 .mis-done.collapsed{display:inline-flex;width:auto;max-width:220px}
 .mis-toggle{cursor:pointer;background:transparent;color:var(--red);border:1px solid var(--red);border-radius:4px;font:700 11px/1.2 inherit;letter-spacing:1px;text-transform:uppercase;padding:4px 10px}
@@ -1337,7 +1355,7 @@ body.light .opill{background:#fff;color:#14181f;text-shadow:none}
 <section class="panel s12" id="map" data-roles="operator manager maintenance"><h2>Autobot Tracking · Austin <span class="demo" id="maplive">DEMO DATA</span> <span id="mapstatus" class="mut" style="letter-spacing:.4px;text-transform:none;font-weight:600"></span><button id="focusbtn" class="focusbtn" data-a="focus" aria-pressed="false">🎯 Focus: Ironhide + Mission</button></h2><div id="mapll" role="application" aria-label="Autobot Tracking map of Austin fleet positions"></div><div class="maphint mut">Drag to pan · pinch or ± to zoom · click a portrait for details</div></section>
 <section class="panel s12" id="missionspanel" data-roles="operator manager maintenance"><div id="missions"></div></section>
 <section class="panel s12" id="energonpanel" data-roles="operator manager maintenance"><div id="energon"></div></section>
-<section class="panel s12" data-roles="operator manager"><h2>Mission &amp; Task Control</h2><div class="idlebots" id="idle"></div><div class="kan" id="kan"></div></section>
+
 <section class="panel s6" id="analyticspanel" data-roles="manager operator"><h2>Team Analytics &amp; Performance</h2><div id="analytics"></div></section>
 <section class="panel s6" id="alertspanel" data-roles="operator manager maintenance"><h2>Health &amp; Predictive Alerts</h2><div id="alerts"></div></section>
 
@@ -2196,6 +2214,11 @@ let openUpcoming=(()=>{try{return new Set(JSON.parse(localStorage.getItem('rmc.u
 function saveOpenUpcoming(){try{localStorage.setItem('rmc.upOpen',JSON.stringify([...openUpcoming]))}catch(_){}}
 function toggleUpcomingMission(id){if(!id)return;openUpcoming.has(id)?openUpcoming.delete(id):openUpcoming.add(id);saveOpenUpcoming();renderMissions()}
 function toggleCompletedMission(id){if(!id)return;openCompleted.has(id)?openCompleted.delete(id):openCompleted.add(id);saveOpenCompleted();renderMissions()}
+let openPastMissions=(()=>{try{const v=localStorage.getItem('rmc.pastOpen');return v==='1'||v==='true'}catch(_){return false}})();
+function saveOpenPastMissions(){try{localStorage.setItem('rmc.pastOpen',openPastMissions?'1':'0')}catch(_){}}
+function togglePastMissions(){openPastMissions=!openPastMissions;saveOpenPastMissions();renderMissions();const nb=document.getElementById('past-toggle');if(nb)try{nb.focus({preventScroll:true})}catch(_){}}
+function revealPastMission(id){let dirty=false;if(!openPastMissions){openPastMissions=true;saveOpenPastMissions();dirty=true}if(id&&!openCompleted.has(id)){openCompleted.add(id);saveOpenCompleted();dirty=true}if(dirty)renderMissions()}
+
 function mapRail(){const el=$('#mapll');if(!el||!map)return null;
  let rail=el.querySelector('.map-rail');
  if(!rail){rail=L.DomUtil.create('div','map-rail',el);L.DomEvent.disableClickPropagation(rail);L.DomEvent.disableScrollPropagation(rail)}
@@ -2325,7 +2348,7 @@ function renderCards(){
  const panel=el.closest('#energonpanel')||el.closest('section');
  if(panel)panel.hidden=!html;
 }
-document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||a==='prevmis'||a==='gomis')return;
+document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||a==='prevmis'||a==='gomis'||a==='pasttoggle')return;
  if(a==='soon'){e.preventDefault();return hint(e.target,`${e.target.dataset.n} · display only, not connected yet`)}
  if(a==='botlist'){e.preventDefault();return focusBot(e.target.dataset.id)}
  if(a==='untrack'){e.preventDefault();return stopTrack()}
@@ -2337,8 +2360,8 @@ document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||a==='pre
  if(a==='det')return openDrawer(b.id);
  refresh();if($('#drawer').classList.contains('open'))openDrawer(b.id)});
 /* ---- kanban ---- */
-function renderKan(){$('#idle').innerHTML='<span class="mut" style="border:0;color:var(--mut)">Idle / available — drag onto a mission:</span> '+fleet.filter(isIdle).map(b=>`<span draggable="true" data-bot="${b.callsign}">${b.callsign}</span>`).join('');
- $('#kan').innerHTML=['active','queued','completed'].map(c=>`<div class="col" data-col="${c}"><h3>${c.toUpperCase()} (${missions.filter(m=>m.col===c).length})</h3>${missions.filter(m=>m.col===c).map(m=>`<div class="task ${c==='completed'?(m.ok?'done':'fail'):''}" draggable="true" data-m="${m.id}"><b>${m.t}</b><div class="mut">${m.bot||'Unassigned'} · ETA ${m.eta}</div><div class="bar"><i style="width:${m.prog}%"></i></div></div>`).join('')}</div>`).join('')+
+function renderKan(){const idle=$('#idle'),kan=$('#kan');if(!idle||!kan)return;idle.innerHTML='<span class="mut" style="border:0;color:var(--mut)">Idle / available — drag onto a mission:</span> '+fleet.filter(isIdle).map(b=>`<span draggable="true" data-bot="${b.callsign}">${b.callsign}</span>`).join('');
+ kan.innerHTML=['active','queued','completed'].map(c=>`<div class="col" data-col="${c}"><h3>${c.toUpperCase()} (${missions.filter(m=>m.col===c).length})</h3>${missions.filter(m=>m.col===c).map(m=>`<div class="task ${c==='completed'?(m.ok?'done':'fail'):''}" draggable="true" data-m="${m.id}"><b>${m.t}</b><div class="mut">${m.bot||'Unassigned'} · ETA ${m.eta}</div><div class="bar"><i style="width:${m.prog}%"></i></div></div>`).join('')}</div>`).join('')+
  `<div class="mut" style="grid-column:span 3">Success rate: ${pct(missions.filter(m=>m.ok).length/Math.max(1,missions.filter(m=>m.col==='completed').length))}</div>`;
  document.querySelectorAll('[draggable]').forEach(el=>el.addEventListener('dragstart',e=>e.dataTransfer.setData('text',JSON.stringify({m:el.dataset.m,bot:el.dataset.bot}))));
  document.querySelectorAll('.task').forEach(el=>{el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{const d=JSON.parse(e.dataTransfer.getData('text'));if(d.bot){e.stopPropagation();const m=missions.find(x=>x.id===el.dataset.m);m.bot=d.bot;blip(990);refresh()}})});
@@ -3081,7 +3104,7 @@ function renderMissions(){const el=document.getElementById('missions');if(!el)re
  const doneHtml=done.length?done.map(renderCompletedMission).join(''):'<p class="mut">No past missions</p>';
  el.innerHTML=`<div class="mis-block" id="missions-profiles"><h2>Profiles</h2>${roster}</div>
   <div class="mis-block" id="missions-upcoming"><h2>Upcoming Missions</h2>${upHtml}</div>
-  <div class="mis-block" id="missions-completed"><h2>Past Missions</h2><div class="mis-done-list">${doneHtml}</div></div>`;
+  <div class="mis-block${openPastMissions?'':' past-closed'}" id="missions-completed"><h2 class="past-head"><button type="button" class="past-toggle" id="past-toggle" data-a="pasttoggle" aria-expanded="${openPastMissions?'true':'false'}" aria-controls="past-missions-list"><span class="past-chev" aria-hidden="true"></span>Past Missions <span class="past-n">(${done.length})</span></button></h2><div class="mis-done-list" id="past-missions-list" role="region" aria-labelledby="past-toggle"${openPastMissions?'':' hidden'}>${doneHtml}</div></div>`;
 }
 const flash=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
 function toggleFocusMission(id){if(!id)return;selMission=selMission===id?null:id;saveSelMission();focusList();renderMissions();drawBots();botList()}
@@ -3097,6 +3120,8 @@ document.addEventListener('click',e=>{
  if(ue){e.preventDefault();e.stopPropagation();return toggleUpcomingMission(ue.dataset.m)}
  const ub=e.target.closest('[data-a="upbot"]');
  if(ub){e.preventDefault();e.stopPropagation();return openDrawer(ub.dataset.id)}
+ const pt=e.target.closest('[data-a="pasttoggle"]');
+ if(pt){e.preventDefault();e.stopPropagation();return togglePastMissions()}
  const ex=e.target.closest('[data-a="misexpand"]');
  if(ex){e.preventDefault();e.stopPropagation();return toggleCompletedMission(ex.dataset.m)}
  const day=e.target.closest('[data-a="calday"]');
@@ -3104,7 +3129,7 @@ document.addEventListener('click',e=>{
  const all=e.target.closest('[data-a="objall"]');
  if(all){e.preventDefault();e.stopPropagation();return setObjDate(null,all.dataset.m)}
  const t=e.target.closest('[data-a="gomis"],[data-a="gocard"]');if(!t)return;e.preventDefault();
- if(t.dataset.a==='gomis'){closeDrawer();const id=t.dataset.m,mm=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===id);if(mm&&!isUpcomingMission(mm)&&!openCompleted.has(id)){openCompleted.add(id);saveOpenCompleted();renderMissions()}else if(mm&&isUpcomingMission(mm)){openUpcoming.add(id);saveOpenUpcoming();calFocus(id);renderMissions()}flash(document.getElementById('mission-'+id))}
+ if(t.dataset.a==='gomis'){closeDrawer();const id=t.dataset.m,mm=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===id);if(mm&&!isUpcomingMission(mm)){revealPastMission(id)}else if(mm&&isUpcomingMission(mm)){openUpcoming.add(id);saveOpenUpcoming();calFocus(id);renderMissions()}flash(document.getElementById('mission-'+id))}
  else {const id=t.dataset.id,prof=document.querySelector('.up-bot[data-bot="'+id+'"]');if(prof)flash(prof);if(id)openDrawer(id)}});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!==' ')return;
