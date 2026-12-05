@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-220325-03989d2c";</script>
+<script>window.MC_BUILD="20261204-220959-f1f14874";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -783,6 +783,24 @@ body.drawer-open{overflow:hidden}
 #drawer .lkp-panel{margin:12px 0 10px}
 #drawer .vd-panel{margin:16px 0 10px}
 #drawer .vd-head{margin:0 0 8px;font-size:15px;letter-spacing:.8px}
+/* Unified Profiles pop-out section typography — match Commands / Location */
+#drawer .cmd-panel,#drawer .lkp-panel,#drawer .vd-panel,#drawer .dsec{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+#drawer .cmd-head,#drawer .lkp-head,#drawer .vd-head,#drawer .sec-head{margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#drawer .cmd-head h2,#drawer .lkp-head,#drawer .vd-head,#drawer .sec-head{font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:none;color:var(--txt);line-height:1.25}
+#drawer .cmd-head h2{margin:0}
+#drawer .cmd-preview,#drawer .sec-tag,#drawer .mrow .mdemo{display:inline-block;flex:none;padding:3px 7px;border-radius:6px;font-weight:700;font-size:9px;line-height:1;font-family:inherit;letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:#050827;border:1px solid #050827;box-shadow:0 0 0 1px var(--cmd,var(--silver));vertical-align:middle;margin-left:0}
+#drawer .mrow .mdemo{margin-left:4px}
+#drawer .vd-panel table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.45;table-layout:auto}
+#drawer .vd-panel td,#drawer .vd-panel th{padding:3px 0;border-bottom:0;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+#drawer .vd-panel td:first-child,#drawer .vd-panel th:first-child{color:var(--mut);font-weight:600;white-space:nowrap;width:1%;padding-right:12px;text-align:left}
+#drawer .vd-panel td:last-child,#drawer .vd-panel th:last-child{color:var(--txt);font-weight:400;text-align:left}
+#drawer .camnote,#drawer .vd-panel .camnote{text-align:left;margin:4px 0 0;max-width:none;margin-left:0;font-size:11px;font-weight:400;line-height:1.4;color:var(--mut)}
+#drawer .drawer-body > .mut,#drawer .dsec > .mut,#drawer .dsec .mut,#drawer .olderal,#drawer .olderal .mut,#drawer .logs .mut{font-size:11px;line-height:1.4;color:var(--mut)}
+#drawer .drawer-body > .mut{margin:12px 0 0}
+#drawer .note{color:var(--mut);font-size:11px;line-height:1.4;margin:8px 0 0}
+#drawer .logs{font-family:inherit;font-size:13px;line-height:1.45;max-height:160px;overflow:auto;background:transparent;padding:0;border-radius:0;color:var(--txt)}
+#drawer .alert{font-size:13px;line-height:1.45;padding:6px 0;background:transparent;margin-bottom:4px;border-radius:0}
+#drawer .mrow-badge,#drawer .mrow-prev,#drawer .mrow-lbl{font-size:13px;line-height:1.3}
 
 #drawer .lkp-head{margin:0 0 8px;font-size:15px;letter-spacing:.8px}
 #drawer .lkp-photo{margin:0 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0b0e14;box-shadow:0 0 12px #e0262f22}
@@ -1729,12 +1747,12 @@ function tireSVG(T){
  <rect x="142" y="211" width="76" height="3.5" rx="1.5" fill="#ff3b3b" style="filter:drop-shadow(0 0 4px #ff3b3b)"/>
  ${tires}</svg>`}
 function tiresHTML(b){if(b.id!=='RA-CT-001')return '';const t=b.tesla;
- if(!t)return `<h2 style="margin-top:12px">Tire pressures</h2><div class="mut">Not reported (no live feed).</div>`;
- const T=t.tpms;if(!T)return `<h2 style="margin-top:12px">Tire pressures</h2>${tireSVG(null)}<div class="mut">Not reported yet. Tesla only sends tire pressures while the truck is awake; this fills in on the next live reading.</div>`;
+ if(!t)return `<section class="dsec" aria-label="Tire pressures"><h2 class="sec-head">Tire pressures</h2><div class="mut">Not reported (no live feed).</div></section>`;
+ const T=t.tpms;if(!T)return `<section class="dsec" aria-label="Tire pressures"><h2 class="sec-head">Tire pressures</h2>${tireSVG(null)}<div class="mut">Not reported yet. Tesla only sends tire pressures while the truck is awake; this fills in on the next live reading.</div></section>`;
  const rcp=(T.rcp_psi.front!=null||T.rcp_psi.rear!=null)?`Recommended cold: front ${T.rcp_psi.front!=null?T.rcp_psi.front.toFixed(0):'—'} · rear ${T.rcp_psi.rear!=null?T.rcp_psi.rear.toFixed(0):'—'} psi`:'Recommended cold pressure not reported';
- return `<h2 style="margin-top:12px">Tire pressures <span class="mut" style="letter-spacing:0;text-transform:none">${t.tpms_last_known||t.stale?'last known · ':''}as of ${tpmsAsOf(b)||'—'}</span></h2>
+ return `<section class="dsec" aria-label="Tire pressures"><h2 class="sec-head">Tire pressures <span class="sec-tag">${t.tpms_last_known||t.stale?'last known · ':''}as of ${tpmsAsOf(b)||'—'}</span></h2>
  ${tireSVG(T)}
- <div class="mut">${rcp}. PSI = bar × 14.5038 from Tesla vehicle_state.</div>`}
+ <div class="mut">${rcp}. PSI = bar × 14.5038 from Tesla vehicle_state.</div></section>`}
 function tireSummary(b){if(b.id!=='RA-CT-001'||!b.tesla)return '';const T=b.tesla.tpms;
  if(!T)return `<div class="mut tsum">🛞 Tires: not reported yet</div>`;
  return `<div class="mut tsum">🛞 ${['fl','fr','rl','rr'].map(c=>{const st=tireState(T,c);return `<b style="color:${st.c}">${c.toUpperCase()} ${T.psi[c]!=null?Math.round(T.psi[c]):'—'}</b>`}).join(' · ')} psi${b.tesla.tpms_last_known||b.tesla.stale?' <span>(last known)</span>':''}</div>`}
@@ -1746,14 +1764,14 @@ function warnList(b){const t=b.tesla;if(!t)return{now:[],recent:[],older:[]};con
  return{now,recent:A.filter(a=>a.time&&a.time>=cut),older:A.filter(a=>!a.time||a.time<cut),fetched:t.alerts&&t.alerts.fetched}}
 function warnCount(b){const w=warnList(b);return w.now.length+w.recent.length}
 const altxt=a=>(a.text||a.name||'').split('/').map((x,i)=>i?`<span class="mut"> · ${x}</span>`:x).join('');
-function warningsHTML(b){if(b.id!=='RA-CT-001')return '';if(!b.tesla)return `<h2 style="margin-top:12px">Warnings</h2><div class="mut">Not reported (no live feed).</div>`;
+function warningsHTML(b){if(b.id!=='RA-CT-001')return '';if(!b.tesla)return `<section class="dsec" aria-label="Warnings"><h2 class="sec-head">Warnings</h2><div class="mut">Not reported (no live feed).</div></section>`;
  const w=warnList(b);const li=(cls,html,when)=>`<div class="alert ${cls}">${html}${when?`<div class="mut">${when}</div>`:''}</div>`;
- return `<h2 style="margin-top:12px">Warnings <span class="mut" style="letter-spacing:0;text-transform:none">${w.fetched?'Tesla alerts checked '+fmtCT(w.fetched):'alerts not fetched yet'}</span></h2>
+ return `<section class="dsec" aria-label="Warnings"><h2 class="sec-head">Warnings <span class="sec-tag">${w.fetched?'Tesla alerts checked '+fmtCT(w.fetched):'alerts not fetched yet'}</span></h2>
  ${w.now.map(x=>li(x[0]==='crit'?'crit':'',x[1])).join('')}
  ${w.recent.map(a=>li('',altxt(a),fmtCT(a.time)+' · '+a.name)).join('')}
  ${!w.now.length&&!w.recent.length?'<div class="mut">No warnings in the last 24 h.</div>':''}
  ${w.older.length?`<details class="olderal"><summary class="mut">Earlier alerts (${w.older.length})</summary>${w.older.slice(0,15).map(a=>`<div class="mut">${fmtCT(a.time)} · ${altxt(a)}</div>`).join('')}</details>`:''}
- <div class="mut" style="margin-top:4px">From Tesla's recent_alerts history (alerts the truck raised, not a guaranteed "still active" list).</div>`}
+ <div class="mut" style="margin-top:4px">From Tesla's recent_alerts history (alerts the truck raised, not a guaranteed "still active" list).</div></section>`}
 function swRows(b){if(b.id!=='RA-CT-001')return '';const t=b.tesla;if(!t)return `<tr><td>Software</td><td class="mut">— (no live feed)</td></tr><tr><td>FSD version</td><td class="mut">— (no live feed)</td></tr>`;
  const lk=t.stale?' <span class="mut">(last known)</span>':'';const su=t.software_update,pend=su&&su.version&&su.version.trim();
  return `<tr><td>Software</td><td>${t.car_version?t.car_version+lk:'<span class="mut">not reported yet</span>'}</td></tr>${t.driver_assist?`<tr><td>Driver-assist computer</td><td>${t.driver_assist}${lk}</td></tr>`:''}
@@ -2335,9 +2353,9 @@ function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#
  dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${lkpHTML(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  ${tiresHTML(b)}${warningsHTML(b)}
- ${b.id==='RA-CT-001'?`<div class="mut" style="margin-top:12px">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<div class="mut" style="margin-top:12px">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
+ ${b.id==='RA-CT-001'?`<div class="mut" style="margin-top:12px">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<div class="mut" style="margin-top:12px">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<section class="dsec" aria-label="Location trail"><h2 class="sec-head">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg></section>`}
  ${vehicleDetailsHTML(b)}
- <h2 style="margin-top:12px">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div></div>`;
+ <section class="dsec" aria-label="Recent logs"><h2 class="sec-head">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div></section></div>`;
  ensureDrawerBack().classList.add('open');document.body.classList.add('drawer-open');dr.classList.add('open');const dc=$('#drawer-close');if(dc)dc.onclick=()=>closeDrawer()}
 /* ---- NL query ---- */
 function query(q){q=q.toLowerCase();let r=fleet.slice(),why=[];
