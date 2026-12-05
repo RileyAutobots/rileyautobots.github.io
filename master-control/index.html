@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-220959-f1f14874";</script>
+<script>window.MC_BUILD="20261204-221219-fb061cd9";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -785,6 +785,9 @@ body.drawer-open{overflow:hidden}
 #drawer .vd-head{margin:0 0 8px;font-size:15px;letter-spacing:.8px}
 /* Unified Profiles pop-out section typography — match Commands / Location */
 #drawer .cmd-panel,#drawer .lkp-panel,#drawer .vd-panel,#drawer .dsec{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+#drawer .dcharge-batt{margin:0 0 8px}
+#drawer .dsummon-head{margin-top:14px}
+#drawer .dcharge .chgtrack{margin-top:8px}
 #drawer .cmd-head,#drawer .lkp-head,#drawer .vd-head,#drawer .sec-head{margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #drawer .cmd-head h2,#drawer .lkp-head,#drawer .vd-head,#drawer .sec-head{font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:none;color:var(--txt);line-height:1.25}
 #drawer .cmd-head h2{margin:0}
@@ -801,6 +804,7 @@ body.drawer-open{overflow:hidden}
 #drawer .logs{font-family:inherit;font-size:13px;line-height:1.45;max-height:160px;overflow:auto;background:transparent;padding:0;border-radius:0;color:var(--txt)}
 #drawer .alert{font-size:13px;line-height:1.45;padding:6px 0;background:transparent;margin-bottom:4px;border-radius:0}
 #drawer .mrow-badge,#drawer .mrow-prev,#drawer .mrow-lbl{font-size:13px;line-height:1.3}
+
 
 #drawer .lkp-head{margin:0 0 8px;font-size:15px;letter-spacing:.8px}
 #drawer .lkp-photo{margin:0 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0b0e14;box-shadow:0 0 12px #e0262f22}
@@ -2349,8 +2353,11 @@ function lkpHTML(b){
  const whenNote=when.detail?' <span class="mut">'+esc(when.detail)+'</span>':'';
  return '<section class="lkp-panel" aria-label="Location"><h2 class="lkp-head">Location</h2><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>Transmission Status</dt><dd>'+pill+trNote+'</dd><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd></dl></section>';
 }
+function drawerChargeSummonHTML(b){
+ return `<section class="dsec dcharge" aria-label="Charge and Summon status"><h2 class="sec-head">Charge</h2><div class="dcharge-batt">${profileEnergyHTML(b)}</div>${typeof chargeTracker==='function'?chargeTracker(b):''}<h2 class="sec-head dsummon-head">Summon status</h2>${profileSummonHTML(b)}</section>`;
+}
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
- dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${lkpHTML(b)}
+ dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${drawerChargeSummonHTML(b)}${lkpHTML(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  ${tiresHTML(b)}${warningsHTML(b)}
  ${b.id==='RA-CT-001'?`<div class="mut" style="margin-top:12px">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<div class="mut" style="margin-top:12px">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<section class="dsec" aria-label="Location trail"><h2 class="sec-head">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg></section>`}
@@ -2669,7 +2676,7 @@ function missionListTitle(m){
  });
  return names.length?base.trim()+' - '+names.join(', '):base.trim();
 }
-/* ---- Autobot Profiles: battery bolt + Summon status ----
+/* ---- Charge (battery bolt) + Summon status: shown in the profile pop-out, not on Profiles cards ----
    Only Ironhide (RA-CT-001) has real Tesla data (b.tesla, from the Fleet API bridge / last reading). Every other bot's spark value is
    simulator/sample data, so it is NOT shown: the bolt is dimmed with '--%' / '-- mi' and labelled 'sample / no data'.
    Summon rule (Tesla does not expose the Summon setting through the bridge, so this is derived, not read):
@@ -2747,7 +2754,6 @@ function upcomingRoster(up){
     <span class="up-bot-name">${esc(b.callsign)}</span><span class="up-bot-model mut">${esc(P?P.model:(b.role||''))}</span>
    </button>
    ${missionRowHTML(b,'prof')}
-   <div class="up-bot-stats">${profileEnergyHTML(b)}${profileSummonHTML(b)}</div>
   </div>`}).join('')}</div>`;
 }
 function upcomingMissionHTML(m){
