@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261205-155813-14523a63";</script>
+<script>window.MC_BUILD="20261205-161257-2742e7ae";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1061,6 +1061,61 @@ body.light .mis{background:var(--panel2)}
 .cardshd{display:flex;align-items:center;gap:8px}.focusbtn{margin-left:auto;font-size:11px;letter-spacing:1px;text-transform:none}
 #map h2{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #energonpanel .menergon{margin-top:0}
+#energonpanel .en-board{margin:0}
+.en-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 4px}
+#energonpanel .en-head h2{margin:0}
+.en-nav{display:flex;align-items:center;gap:8px}
+.en-shift{appearance:none;-webkit-appearance:none;flex:none;height:34px;min-width:36px;padding:0 10px;border:2px solid #050827;border-radius:9px;font:700 15px/1 inherit;color:#050827;cursor:pointer;background:linear-gradient(180deg,#bfeaff 0 42%,#35c7ff 42% 100%);box-shadow:0 3px 0 #050827}
+.en-shift:hover{filter:brightness(1.1);border-color:#050827;box-shadow:0 3px 0 #050827,0 0 0 2px #fff6}
+.en-shift:active{transform:translateY(2px);box-shadow:0 1px 0 #050827}
+.en-shift:focus{outline:none}.en-shift:focus-visible{box-shadow:0 3px 0 #050827,0 0 0 2px #8ec4ff}
+.en-month{font:700 15px/1 inherit;letter-spacing:.4px;color:var(--txt);min-width:10.5em;text-align:center}
+.en-sub{margin:0 0 12px;font-size:11px}
+.en-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.en-col{border:2px solid #050827;border-radius:12px;padding:12px 14px 10px;box-shadow:0 3px 0 #050827;min-width:0}
+.en-col.in{background:linear-gradient(180deg,#163524 0 36px,#0f1a14 36px 100%);box-shadow:0 3px 0 #050827,0 0 18px #2ee66b22}
+.en-col.out{background:linear-gradient(180deg,#3a1514 0 36px,#1a0d10 36px 100%);box-shadow:0 3px 0 #050827,0 0 18px #e0262f22}
+.en-col h3{margin:0 0 10px;font-size:12px;letter-spacing:2.2px;text-transform:uppercase}
+.en-col.in h3{color:#8cffb0}.en-col.out h3{color:#ffb3a8}
+.en-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.en-row{margin:0}
+.en-row-btn{appearance:none;-webkit-appearance:none;display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:start;width:100%;margin:0;padding:8px;border:1px solid #ffffff14;border-radius:8px;background:#00000033;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:none}
+.en-row-btn:hover{border-color:#ffffff44;background:#00000055}
+.en-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;box-shadow:0 0 0 1px #050827,0 0 8px currentColor;flex:none}
+.en-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.en-bot{font-size:13px;font-weight:700;letter-spacing:.3px}
+.en-lab{font-size:12px;line-height:1.3}
+.en-lab .mpill{margin-left:4px}
+.en-det{font-size:11px;line-height:1.3}
+.en-amt{font:800 18px/1.1 inherit;font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap;padding-top:2px}
+.en-col.in .en-amt{color:#8cffb0}.en-col.out .en-amt{color:#ffb3a8}
+.en-empty{padding:8px 2px;font-size:12px}
+.en-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 0;padding-top:10px;border-top:1px solid #ffffff22}
+.en-total span{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut)}
+.en-total b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.4px}
+.en-col.in .en-total b{color:#8cffb0}.en-col.out .en-total b{color:#ffb3a8}
+.en-net{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 0;padding:12px 14px;border:2px solid #050827;border-radius:12px;background:#0d1018;box-shadow:0 3px 0 #050827}
+.en-net span{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--silver)}
+.en-net b{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.en-net.pos{box-shadow:0 3px 0 #050827,0 0 18px #2ee66b33}.en-net.pos b{color:#2ee66b}
+.en-net.neg{box-shadow:0 3px 0 #050827,0 0 18px #e0262f33}.en-net.neg b{color:#ff5c62}
+.en-net.flat b{color:var(--silver)}
+.en-note{margin:10px 0 0;font-size:11px;line-height:1.4}
+@media(max-width:720px){
+ .en-cols{grid-template-columns:1fr}
+ .en-month{min-width:0;flex:1}
+ .en-total b{font-size:24px}
+ .en-net b{font-size:26px}
+}
+body.light .en-col.in{background:linear-gradient(180deg,#d9f6e5 0 36px,#f3fbf6 36px 100%)}
+body.light .en-col.out{background:linear-gradient(180deg,#fde2e0 0 36px,#fff6f5 36px 100%)}
+body.light .en-col.in h3,body.light .en-col.in .en-amt,body.light .en-col.in .en-total b{color:#0d6b38}
+body.light .en-col.out h3,body.light .en-col.out .en-amt,body.light .en-col.out .en-total b{color:#9b1c24}
+body.light .en-row-btn{background:#ffffff99}
+body.light .en-net{background:#fff}
+body.light .en-net.pos b{color:#0d6b38}
+body.light .en-net.neg b{color:#9b1c24}
+
 .focusbtn.on,.focuschip.on{border-color:var(--cyan);color:var(--cyan);background:#ff3b3b1a;box-shadow:0 0 10px #ff3b3b55}
 .focuschip{position:absolute;z-index:600;top:10px;left:50%;transform:translateX(-50%);font-size:11px;padding:4px 10px;border-radius:14px;background:#0b0e14e6}
 .map-rail{position:absolute;z-index:600;left:10px;bottom:12px;display:flex;flex-direction:column;gap:8px;min-width:148px;max-width:190px;max-height:calc(100% - 20px);pointer-events:none}
@@ -2343,10 +2398,9 @@ function isIdle(b){return !missions.some(m=>m.col==='active'&&m.bot===b.callsign
 function renderCards(){
  const el=document.getElementById('energon');
  if(!el)return;
- const html=(typeof renderEnergon==='function'&&renderEnergon())||'';
- el.innerHTML=html;
+ el.innerHTML=(typeof energonBoardHTML==='function'&&energonBoardHTML())||'';
  const panel=el.closest('#energonpanel')||el.closest('section');
- if(panel)panel.hidden=!html;
+ if(panel)panel.hidden=false;
 }
 document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||a==='prevmis'||a==='gomis'||a==='pasttoggle')return;
  if(a==='soon'){e.preventDefault();return hint(e.target,`${e.target.dataset.n} · display only, not connected yet`)}
@@ -2867,7 +2921,87 @@ function energonBody(e){
    <div class="assum">${esc(e.assumptions||'')}</div>
   </div>`;
 }
-function renderEnergon(){const e=ironhideEnergon();return e?energonBody(e):''}
+let enView=null;
+function enViewNow(){if(!enView){const t=typeof calToday==='function'?calToday():(function(){const p=todayCT().split('-').map(Number);return {y:p[0],m:p[1]-1,d:p[2]}})();enView={y:t.y,m:t.m}}return enView}
+/* Monthly Energon projections.
+   Leo Cub amounts come from missions.js energon.cost (real charging forecast, expected $789, range $435–$1,118).
+   Turo in-rate $102/day is the Starscream sample host-payout ADR in turoVehicles, rounded from $101.91.
+   Turo out-rate $25/day is a labeled demo daily rate for charging, cleaning, and fees (the Dec 14–19 mission has no real booking or price).
+   Robotaxi $80 in / $12 out per day are labeled demo daily rates (mission data lists earnings as TBD). */
+const ENERGON_RATES={
+ 'turo-demo':{inPerDay:102,inLabel:'Turo earnings',outPerDay:25,outLabel:'Turo costs',inNote:d=>d+' days × $102',outNote:d=>d+' days × $25 · charging, cleaning, fees'},
+ 'rtn-demo':{inPerDay:80,inLabel:'Robotaxi earnings',outPerDay:12,outLabel:'Robotaxi charging',inNote:d=>d+' days × $80 · sample rate, no real rides',outNote:d=>d+' days × $12 · sample charging'}
+};
+function enInclusiveDays(s,e){const a=parseISODate(s),b=parseISODate(e);if(!a||!b)return 0;const t1=a<=b?a:b,t2=a<=b?b:a;return Math.round((t2-t1)/864e5)+1}
+function enDaysInMonth(s,e,y,m){const a=parseISODate(s),b=parseISODate(e);if(!a||!b)return 0;const t1=a<=b?a:b,t2=a<=b?b:a;const ms=new Date(y,m,1),me=new Date(y,m+1,0);const x=t1>ms?t1:ms,z=t2<me?t2:me;if(z<x)return 0;return Math.round((z-x)/864e5)+1}
+function enBotOf(m){return fleet.find(x=>x.id===m.vehicleId)||null}
+function enItemsForMonth(y,m){
+ const inItems=[],outItems=[];
+ ((typeof MS!=='undefined'?MS:[])||[]).forEach(miss=>{
+  const sp=typeof missionSpan==='function'?missionSpan(miss):null;
+  const s=miss.start||(sp&&sp.start&&ymd(sp.start)),e=miss.end||(sp&&sp.end&&ymd(sp.end));
+  if(!s||!e)return;
+  const days=enDaysInMonth(s,e,y,m);if(!days)return;
+  const total=enInclusiveDays(s,e)||days;
+  const bot=enBotOf(miss),acc=bot&&typeof botAccent==='function'?botAccent(bot):'#b8c0cc';
+  const botName=bot?bot.callsign:(miss.vehicle||'Autobot');
+  const name=typeof missionBaseName==='function'?missionBaseName(miss,bot):String(miss.name||'Mission');
+  const rates=ENERGON_RATES[miss.id];
+  if(rates){
+   if(rates.inPerDay)inItems.push({id:miss.id,bot:botName,acc,label:rates.inLabel||name,detail:rates.inNote(days),amount:rates.inPerDay*days,demo:true});
+   if(rates.outPerDay)outItems.push({id:miss.id,bot:botName,acc,label:rates.outLabel||name,detail:rates.outNote(days),amount:rates.outPerDay*days,demo:true});
+  }
+  const eg=miss.energon&&miss.energon.cost;
+  if(eg&&typeof eg.expected==='number'){
+   const amt=total===days?eg.expected:Math.round(eg.expected*days/total);
+   const range=(eg.low!=null&&eg.high!=null)?'Range '+usd(eg.low)+'\u2013'+usd(eg.high)+' · ':'';
+   outItems.push({id:miss.id,bot:botName,acc,label:name+' charging forecast',detail:range+'expected · '+days+' day'+(days===1?'':'s')+' this month',amount:amt,demo:false});
+  }
+ });
+ return {inItems,outItems};
+}
+function enRowHTML(it){
+ const pill=it.demo?' <span class="mpill demo">Demo</span>':'';
+ return `<li class="en-row"><button type="button" class="en-row-btn" data-a="gomis" data-m="${esc(it.id)}" title="Open mission">
+  <span class="en-dot" style="background:${esc(it.acc)}"></span>
+  <span class="en-meta"><b class="en-bot">${esc(it.bot)}</b><span class="en-lab">${esc(it.label)}${pill}</span><span class="en-det mut">${esc(it.detail||'')}</span></span>
+  <span class="en-amt">${usd(it.amount)}</span>
+ </button></li>`;
+}
+function enColHTML(kind,title,items){
+ const sum=items.reduce((a,it)=>a+it.amount,0);
+ const body=items.length?items.map(enRowHTML).join(''):'<li class="en-empty mut">None this month</li>';
+ return `<section class="en-col ${kind}" aria-label="${esc(title)}"><h3>${esc(title)}</h3><ul class="en-list">${body}</ul><div class="en-total"><span>Total</span><b>${usd(sum)}</b></div></section>`;
+}
+function energonBoardHTML(){
+ const v=enViewNow(),title=(typeof CAL_MON!=='undefined'?CAL_MON[v.m]:['January','February','March','April','May','June','July','August','September','October','November','December'][v.m])+' '+v.y;
+ const {inItems,outItems}=enItemsForMonth(v.y,v.m);
+ const inSum=inItems.reduce((a,it)=>a+it.amount,0),outSum=outItems.reduce((a,it)=>a+it.amount,0),net=inSum-outSum;
+ const netCls=net>0?'pos':net<0?'neg':'flat';
+ const netTxt=(net<0?'\u2212':'')+usd(Math.abs(net));
+ return `<div class="en-board">
+  <div class="en-head"><h2>Energon</h2><div class="en-nav" role="group" aria-label="Energon month">
+   <button type="button" class="en-shift" data-en="prev" aria-label="Previous month">\u2039</button>
+   <div class="en-month" aria-live="polite">${esc(title)}</div>
+   <button type="button" class="en-shift" data-en="next" aria-label="Next month">\u203a</button>
+  </div></div>
+  <p class="en-sub mut">Projections only \u00b7 no actuals</p>
+  <div class="en-cols">${enColHTML('in','Energon In',inItems)}${enColHTML('out','Energon Out',outItems)}</div>
+  <div class="en-net ${netCls}"><span>Net \u00b7 ${esc(title)}</span><b>${netTxt}</b></div>
+  <p class="en-note mut">Leo Cub uses the existing charging forecast. Turo and Robotaxi amounts are labeled demo examples, not real bookings or earnings.</p>
+ </div>`;
+}
+function enClick(e){
+ const btn=e.target.closest('[data-en]');if(!btn)return false;
+ e.preventDefault();e.stopPropagation();
+ const a=btn.dataset.en,v=enViewNow();
+ if(a==='prev'||a==='next'){const d=new Date(v.y,v.m+(a==='next'?1:-1),1);enView={y:d.getFullYear(),m:d.getMonth()}}
+ else if(a==='today'){const t=typeof calToday==='function'?calToday():enViewNow();enView={y:t.y,m:t.m}}
+ renderCards();
+ const nb=document.querySelector('#energon [data-en="'+a+'"]');if(nb)try{nb.focus({preventScroll:true})}catch(_){}
+ return true;
+}
+function renderEnergon(){return energonBoardHTML()}
 function renderEnergonBudget(m){
   if(!objectiveRows(m).length)return '';
   const det=m.id+'-energon';
@@ -3120,6 +3254,7 @@ document.addEventListener('click',e=>{
  if(ue){e.preventDefault();e.stopPropagation();return toggleUpcomingMission(ue.dataset.m)}
  const ub=e.target.closest('[data-a="upbot"]');
  if(ub){e.preventDefault();e.stopPropagation();return openDrawer(ub.dataset.id)}
+ if(typeof enClick==='function'&&enClick(e))return;
  const pt=e.target.closest('[data-a="pasttoggle"]');
  if(pt){e.preventDefault();e.stopPropagation();return togglePastMissions()}
  const ex=e.target.closest('[data-a="misexpand"]');
