@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261205-161257-2742e7ae";</script>
+<script>window.MC_BUILD="20261205-162232-6af22102";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1156,8 +1156,41 @@ body.light .focuslist-toggle{color:var(--red)}
 .mutebtn{position:absolute;right:8px;bottom:8px;font-size:12px;padding:2px 6px;opacity:.55}.mutebtn:hover{opacity:1}
 .mutedrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--panel2);font-size:12px;opacity:.85}
 .mutedrow>button{font-size:12px;padding:3px 9px}.mchip{border:1px solid var(--line);border-radius:12px;padding:2px 4px 2px 9px;color:var(--mut)}.mchip button{font-size:10px;padding:0 5px;border-radius:10px}
-/* alerts beside Team Analytics; full row when Analytics is hidden for the role; Turo full row when it would sit alone */
+/* alerts beside Team Performance; full row when Performance is hidden for the role; Turo full row when it would sit alone */
 #analyticspanel.role-hide+#alertspanel{grid-column:span 12}
+.tp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 10px}
+.tp-cap{margin:0;font-size:11px;line-height:1.3}
+.tp-period{display:flex;gap:6px}
+.tp-seg{appearance:none;-webkit-appearance:none;height:30px;padding:0 10px;border:2px solid #050827;border-radius:9px;font:700 11px/1 inherit;letter-spacing:.6px;text-transform:uppercase;color:#f4f8ff;cursor:pointer;background:linear-gradient(180deg,#3a4254 0 30%,#232836 30% 76%,#161a21 76% 100%);box-shadow:0 2px 0 #050827,inset 0 1px 0 #ffffff22}
+.tp-seg:hover{filter:brightness(1.1);border-color:#050827}
+.tp-seg:focus{outline:none}.tp-seg:focus-visible{box-shadow:0 2px 0 #050827,0 0 0 2px #8ec4ff}
+.tp-seg[aria-pressed="true"]{color:#050827;background:linear-gradient(180deg,#bfeaff 0 42%,#35c7ff 42% 100%)}
+.tp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tp-row{margin:0}
+.tp-btn{appearance:none;-webkit-appearance:none;display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%;margin:0;padding:7px 8px;border:2px solid #050827;border-radius:10px;background:#0d1118;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 0 #050827}
+.tp-btn:hover{filter:brightness(1.08);border-color:#050827}
+.tp-btn:focus{outline:none}.tp-btn:focus-visible{box-shadow:0 2px 0 #050827,0 0 0 2px #8ec4ff}
+.tp-btn .up-chip{border-color:var(--ac,#3a7ec8);box-shadow:0 0 0 1px #050827;max-width:100%}
+.tp-rank{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:26px;padding:0 6px;border:2px solid #050827;border-radius:999px;font:800 11px/1 inherit;letter-spacing:.5px;text-transform:uppercase;color:#e6e9ee;background:linear-gradient(180deg,#3a4254 0 30%,#232836 30% 76%,#161a21 76% 100%);box-shadow:0 1px 0 #050827,inset 0 1px 0 #ffffff22}
+.tp-row.gold .tp-rank{color:#2a1c00;background:linear-gradient(180deg,#ffe9a3 0 30%,#e0b44a 30% 76%,#a07a14 76% 100%);box-shadow:0 1px 0 #050827,inset 0 1px 0 #fff6,0 0 10px #e0b44a88}
+.tp-row.silver .tp-rank{color:#14181f;background:linear-gradient(180deg,#f4f6fa 0 30%,#c5ccd6 30% 76%,#8b93a0 76% 100%);box-shadow:0 1px 0 #050827,inset 0 1px 0 #fff8,0 0 10px #c5ccd688}
+.tp-row.bronze .tp-rank{color:#2a1408;background:linear-gradient(180deg,#f3c49a 0 30%,#c67b3a 30% 76%,#8a4d1c 76% 100%);box-shadow:0 1px 0 #050827,inset 0 1px 0 #ffd8,0 0 10px #c67b3a88}
+.tp-row.gold .tp-btn{border-color:#e0b44a;box-shadow:0 2px 0 #050827,0 0 14px #e0b44a55;background:linear-gradient(90deg,#2a221000,#0d1118 40%)}
+.tp-row.silver .tp-btn{border-color:#c5ccd6;box-shadow:0 2px 0 #050827,0 0 14px #c5ccd655;background:linear-gradient(90deg,#1c222800,#0d1118 40%)}
+.tp-row.bronze .tp-btn{border-color:#c67b3a;box-shadow:0 2px 0 #050827,0 0 14px #c67b3a55;background:linear-gradient(90deg,#2a160800,#0d1118 40%)}
+.tp-net{font:800 16px/1 inherit;font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
+.tp-net.pos{color:#2ee66b}.tp-net.neg{color:#ff5c62}.tp-net.zero{color:var(--mut)}
+.tp-nodata{font-size:10px;letter-spacing:.4px;white-space:nowrap}
+@media(max-width:420px){
+ .tp-btn{grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:auto auto}
+ .tp-net{grid-column:3;grid-row:1}
+ .tp-nodata,.tp-btn .mpill{grid-column:2/4;grid-row:2;justify-self:end}
+}
+body.light .tp-btn{background:#fff}
+body.light .tp-row.gold .tp-btn,body.light .tp-row.silver .tp-btn,body.light .tp-row.bronze .tp-btn{background:#fff}
+body.light .tp-net.pos{color:#0d6b38}
+body.light .tp-net.neg{color:#9b1c24}
+
 #alertspanel+#turopanel{grid-column:span 12}
 
 
@@ -1411,7 +1444,7 @@ body.light .opill{background:#fff;color:#14181f;text-shadow:none}
 <section class="panel s12" id="missionspanel" data-roles="operator manager maintenance"><div id="missions"></div></section>
 <section class="panel s12" id="energonpanel" data-roles="operator manager maintenance"><div id="energon"></div></section>
 
-<section class="panel s6" id="analyticspanel" data-roles="manager operator"><h2>Team Analytics &amp; Performance</h2><div id="analytics"></div></section>
+<section class="panel s6" id="analyticspanel" data-roles="manager operator"><h2>Team Performance</h2><div id="analytics"></div></section>
 <section class="panel s6" id="alertspanel" data-roles="operator manager maintenance"><h2>Health &amp; Predictive Alerts</h2><div id="alerts"></div></section>
 
 <section class="panel s6" id="turopanel" data-roles="manager"><h2>Turo Performance <span class="mockbadge">SAMPLE FIGURES</span></h2><p class="note">Listed on Turo: Starscream (Model Y L) and Bumblebee (Roadster). Figures are sample data until Turo host data is connected.</p>
@@ -2402,7 +2435,7 @@ function renderCards(){
  const panel=el.closest('#energonpanel')||el.closest('section');
  if(panel)panel.hidden=false;
 }
-document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||a==='prevmis'||a==='gomis'||a==='pasttoggle')return;
+document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||a==='prevmis'||a==='gomis'||a==='pasttoggle'||a==='upbot')return;
  if(a==='soon'){e.preventDefault();return hint(e.target,`${e.target.dataset.n} · display only, not connected yet`)}
  if(a==='botlist'){e.preventDefault();return focusBot(e.target.dataset.id)}
  if(a==='untrack'){e.preventDefault();return stopTrack()}
@@ -2435,15 +2468,78 @@ function toast(h,m){blip(330,.25);const t=document.createElement('div');t.classN
 /* ---- analytics ---- */
 function spark(vals,color){const mx=Math.max(...vals.map(v=>v[1])),mn=Math.min(...vals.map(v=>v[1])),w=260,h=60,rg=Math.max(1,mx-mn),t0=vals[0][0],tr=Math.max(1,vals[vals.length-1][0]-t0);
  return`<svg width="100%" viewBox="0 0 ${w} ${h+16}"><polyline points="${vals.map(([t,v])=>`${(t-t0)/tr*w},${h-(v-mn)/rg*(h-8)+4}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/><text x="0" y="${h+14}">${fmtCT(t0)}</text><text x="${w}" y="${h+14}" text-anchor="end">${fmtCT(vals[vals.length-1][0])} · ${mn.toFixed(0)}–${mx.toFixed(0)}%</text></svg>`}
-function renderAnalytics(){const tr=turoVehicles.map(v=>turoCalc(v,30)).reduce((a,r)=>{for(const k in a)a[k]+=r[k];return a},{avail:0,booked:0,trips:0,canc:0,gross:0,payout:0,cost:0});
- const ih=fleet.find(b=>b.id==='RA-CT-001'),t=ih&&ih.tesla;const live=(v,f)=>t&&v!=null?f(v):'—';
- const si=sparkInfo(ih),battTxt=si.spark!=null?Math.round(si.spark)+'%':'—',rangeTxt=si.range_mi!=null?Math.round(si.range_mi)+' mi'+(si.range_estimated?' (estimated)':''):'n/a';
- const tag=t?`<span class="livetag">${t.stale?'LAST KNOWN':'LIVE'}</span>`:'<span class="mut">no live feed</span>';
- $('#analytics').innerHTML=`<div class="mut" style="margin-bottom:6px">Ironhide (Tesla Fleet API) ${tag}</div>
- <div class="kpis"><div class="kpi">Battery<div>${battTxt}</div></div><div class="kpi">Range<div>${rangeTxt}</div></div><div class="kpi">Odometer<div>${live(t&&t.odometer_mi,v=>Math.round(v).toLocaleString()+' mi')}</div></div><div class="kpi">Outside temp<div>${live(t&&t.outside_temp_c,v=>Math.round(v*9/5+32)+'°F')}</div></div></div>
- <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi">Turo earn 30d <span class="sample">SAMPLE</span><div>${money(tr.payout)}</div></div><div class="kpi">Turo RevPAD <span class="sample">SAMPLE</span><div>${money(ratios(tr,0).revpad)}</div></div></div>
- <div><div class="mut">Ironhide battery · Tesla snapshots and reports (manual report used until a newer bridge reading)</div>${sparkHistSeries(fleet.find(x=>x.id==='RA-CT-001')||{}).length>1?spark(sparkHistSeries(fleet.find(x=>x.id==='RA-CT-001')||{}),'#ff3b3b'):'<div class="mut" style="padding:14px 0">Waiting for live readings (needs the private link and an awake truck).</div>'}</div>
- <div class="mut">Turo figures are SAMPLE until Turo host data is connected.</div>`}
+let tpPeriod=(()=>{try{const v=localStorage.getItem('rmc.tpPeriod');return v==='month'?'month':'all'}catch(_){return 'all'}})();
+function saveTpPeriod(){try{localStorage.setItem('rmc.tpPeriod',tpPeriod)}catch(_){}}
+function enMonthTitle(y,m,short){const names=(typeof CAL_MON!=='undefined'?CAL_MON:['January','February','March','April','May','June','July','August','September','October','November','December']);return (short?names[m].slice(0,3):names[m])+' '+y}
+function enProjectedMonths(){
+ const keys=new Set();
+ ((typeof MS!=='undefined'?MS:[])||[]).forEach(miss=>{
+  const sp=typeof missionSpan==='function'?missionSpan(miss):null;
+  const s=miss.start||(sp&&sp.start&&ymd(sp.start)),e=miss.end||(sp&&sp.end&&ymd(sp.end));
+  if(!s||!e)return;
+  const a=parseISODate(s),b=parseISODate(e);if(!a||!b)return;
+  let d=new Date(a.getFullYear(),a.getMonth(),1),end=new Date(b.getFullYear(),b.getMonth(),1);
+  if(end<d){const t=d;d=end;end=t}
+  while(d<=end){keys.add(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));d=new Date(d.getFullYear(),d.getMonth()+1,1)}
+ });
+ return [...keys].sort().map(k=>{const p=k.split('-').map(Number);return {y:p[0],m:p[1]-1}}).filter(({y,m})=>{
+  const {inItems,outItems}=enItemsForMonth(y,m);return (inItems&&inItems.length)||(outItems&&outItems.length);
+ });
+}
+function tpCaption(months){
+ if(!months||!months.length)return 'Projected net';
+ if(months.length===1)return 'Projected net \u00b7 '+enMonthTitle(months[0].y,months[0].m);
+ const a=months[0],b=months[months.length-1];
+ return 'Projected net \u00b7 '+enMonthTitle(a.y,a.m,true)+'\u2013'+enMonthTitle(b.y,b.m,true);
+}
+function tpNets(mode){
+ const months=mode==='month'?[enViewNow()]:enProjectedMonths();
+ const map={};fleet.forEach(b=>map[b.id]={id:b.id,bot:b,inn:0,out:0,demo:false,hasData:false});
+ months.forEach(({y,m})=>{
+  const {inItems,outItems}=enItemsForMonth(y,m);
+  const add=(it,side)=>{const id=it.botId;if(!id||!map[id])return;map[id][side]+=it.amount;map[id].hasData=true;if(it.demo)map[id].demo=true};
+  (inItems||[]).forEach(it=>add(it,'inn'));(outItems||[]).forEach(it=>add(it,'out'));
+ });
+ const rows=fleet.map(b=>map[b.id]);
+ rows.forEach(r=>r.net=r.inn-r.out);
+ rows.sort((a,b)=>{if(a.hasData!==b.hasData)return a.hasData?-1:1;if(b.net!==a.net)return b.net-a.net;return String(a.bot.callsign).localeCompare(String(b.bot.callsign))});
+ return {rows,months};
+}
+function tpRankLabel(n){const v=n%100,d=n%10;if(v>=11&&v<=13)return n+'th';return n+(d===1?'st':d===2?'nd':d===3?'rd':'th')}
+function tpClick(e){
+ const btn=e.target.closest('[data-tp]');if(!btn)return false;
+ e.preventDefault();e.stopPropagation();
+ const a=btn.dataset.tp;
+ if(a==='all'||a==='month'){tpPeriod=a;saveTpPeriod();if(typeof renderAnalytics==='function')renderAnalytics();
+  const nb=document.querySelector('#analytics [data-tp="'+a+'"]');if(nb)try{nb.focus({preventScroll:true})}catch(_){}}
+ return true;
+}
+function renderAnalytics(){
+ const el=document.getElementById('analytics');if(!el)return;
+ const mode=tpPeriod==='month'?'month':'all';
+ const {rows,months}=tpNets(mode);
+ const cap=mode==='month'?(function(){const v=enViewNow();return 'Projected net \u00b7 '+enMonthTitle(v.y,v.m)})():tpCaption(months);
+ const list=rows.map((r,i)=>{
+  const place=i+1,medal=place===1?'gold':place===2?'silver':place===3?'bronze':'';
+  const acc=typeof botAccent==='function'?botAccent(r.bot):'#35c7ff';
+  const netCls=!r.hasData?'zero':(r.net>0?'pos':r.net<0?'neg':'zero');
+  const netTxt=(r.net<0?'\u2212':'')+usd(Math.abs(r.net));
+  const extra=!r.hasData?'<span class="tp-nodata mut">no data</span>':(r.demo?'<span class="mpill demo">Demo</span>':'');
+  return `<li class="tp-row${medal?' '+medal:''}"><button type="button" class="tp-btn" data-a="upbot" data-id="${esc(r.id)}" style="--ac:${acc}" title="Open ${esc(r.bot.callsign)}">
+   <span class="tp-rank">${esc(tpRankLabel(place))}</span>
+   ${botPillHTML(r.bot,'tp-chip')}
+   <span class="tp-net ${netCls}">${netTxt}</span>
+   ${extra}
+  </button></li>`;
+ }).join('');
+ el.innerHTML=`<div class="tp-bar"><p class="tp-cap mut">${esc(cap)}</p>
+  <div class="tp-period" role="group" aria-label="Team Performance period">
+   <button type="button" class="tp-seg" data-tp="all" aria-pressed="${mode==='all'?'true':'false'}">All projected</button>
+   <button type="button" class="tp-seg" data-tp="month" aria-pressed="${mode==='month'?'true':'false'}">This month</button>
+  </div></div>
+  <ol class="tp-list" aria-label="Autobot net contributions">${list}</ol>`;
+}
+
 window._hist=IRON_SPARK_HIST.map(p=>[p.ts,p.spark]);
 /* ---- drawer ---- */
 let openId=null;
@@ -2948,14 +3044,14 @@ function enItemsForMonth(y,m){
   const name=typeof missionBaseName==='function'?missionBaseName(miss,bot):String(miss.name||'Mission');
   const rates=ENERGON_RATES[miss.id];
   if(rates){
-   if(rates.inPerDay)inItems.push({id:miss.id,bot:botName,acc,label:rates.inLabel||name,detail:rates.inNote(days),amount:rates.inPerDay*days,demo:true});
-   if(rates.outPerDay)outItems.push({id:miss.id,bot:botName,acc,label:rates.outLabel||name,detail:rates.outNote(days),amount:rates.outPerDay*days,demo:true});
+   if(rates.inPerDay)inItems.push({id:miss.id,botId:bot?bot.id:miss.vehicleId,bot:botName,acc,label:rates.inLabel||name,detail:rates.inNote(days),amount:rates.inPerDay*days,demo:true});
+   if(rates.outPerDay)outItems.push({id:miss.id,botId:bot?bot.id:miss.vehicleId,bot:botName,acc,label:rates.outLabel||name,detail:rates.outNote(days),amount:rates.outPerDay*days,demo:true});
   }
   const eg=miss.energon&&miss.energon.cost;
   if(eg&&typeof eg.expected==='number'){
    const amt=total===days?eg.expected:Math.round(eg.expected*days/total);
    const range=(eg.low!=null&&eg.high!=null)?'Range '+usd(eg.low)+'\u2013'+usd(eg.high)+' · ':'';
-   outItems.push({id:miss.id,bot:botName,acc,label:name+' charging forecast',detail:range+'expected · '+days+' day'+(days===1?'':'s')+' this month',amount:amt,demo:false});
+   outItems.push({id:miss.id,botId:bot?bot.id:miss.vehicleId,bot:botName,acc,label:name+' charging forecast',detail:range+'expected · '+days+' day'+(days===1?'':'s')+' this month',amount:amt,demo:false});
   }
  });
  return {inItems,outItems};
@@ -2998,6 +3094,7 @@ function enClick(e){
  if(a==='prev'||a==='next'){const d=new Date(v.y,v.m+(a==='next'?1:-1),1);enView={y:d.getFullYear(),m:d.getMonth()}}
  else if(a==='today'){const t=typeof calToday==='function'?calToday():enViewNow();enView={y:t.y,m:t.m}}
  renderCards();
+ if(typeof renderAnalytics==='function')renderAnalytics();
  const nb=document.querySelector('#energon [data-en="'+a+'"]');if(nb)try{nb.focus({preventScroll:true})}catch(_){}
  return true;
 }
@@ -3255,6 +3352,7 @@ document.addEventListener('click',e=>{
  const ub=e.target.closest('[data-a="upbot"]');
  if(ub){e.preventDefault();e.stopPropagation();return openDrawer(ub.dataset.id)}
  if(typeof enClick==='function'&&enClick(e))return;
+ if(typeof tpClick==='function'&&tpClick(e))return;
  const pt=e.target.closest('[data-a="pasttoggle"]');
  if(pt){e.preventDefault();e.stopPropagation();return togglePastMissions()}
  const ex=e.target.closest('[data-a="misexpand"]');
