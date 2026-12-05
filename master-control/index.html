@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261203-155054-ee50affa";</script>
+<script>window.MC_BUILD="20261204-202753-f6e1ddf0";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -750,6 +750,21 @@ svg text{fill:var(--mut);font-size:10px}
 #drawer .drawer-body table{table-layout:fixed}#drawer .drawer-body td,#drawer .drawer-body th{overflow-wrap:anywhere;word-break:break-word}
 body.drawer-open{overflow:hidden}
 @media (max-width:600px){#drawer{width:100%;left:0;right:0;border-left:0}}
+#drawer .cmd-panel{margin:10px 0 8px;--cmd:#35c7ff;--cmd-hi:#8ae0ff;--cmd-lo:#0a4a7a}
+#drawer .cmd-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+#drawer .cmd-head h2{margin:0;font-size:15px;letter-spacing:.8px}
+#drawer .cmd-preview{display:inline-block;flex:none;padding:3px 7px;border-radius:6px;font:700 9px/1 inherit;letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:#050827;border:1px solid #050827;box-shadow:0 0 0 1px var(--cmd)}
+#drawer .cmd-note{display:none;margin:0 0 8px;padding:8px 10px;font-size:11.5px;line-height:1.35;color:var(--txt);background:#050827cc;border:1px solid var(--cmd);border-radius:6px}
+#drawer .cmd-note.show{display:block}
+#drawer .cmd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#drawer .cmd-out{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-height:48px;margin:0;padding:8px 8px 9px;box-sizing:border-box;text-align:left;cursor:pointer;color:#fff;border-radius:8px;border:2px solid #050827;background:linear-gradient(180deg,var(--cmd-hi) 0 28%,var(--cmd) 28% 74%,var(--cmd-lo) 74% 100%);box-shadow:0 2px 0 #050827,0 0 10px #0008;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+#drawer .cmd-out:hover{box-shadow:0 2px 0 #050827,0 0 14px #000a}
+#drawer .cmd-out:active,#drawer .cmd-out.tapped{transform:translateY(1px);box-shadow:0 1px 0 #050827,0 0 8px #0008}
+#drawer .cmd-out-row{display:flex;align-items:center;gap:7px;min-width:0;width:100%}
+#drawer .cmd-coil{flex:none;width:44px;height:22px;max-width:44px;display:block;overflow:visible}
+#drawer .cmd-name{font:800 11.5px/1.1 inherit;letter-spacing:.8px;text-transform:uppercase;text-shadow:0 1px 0 #050827,0 0 4px #0008;overflow-wrap:anywhere}
+#drawer .cmd-desc{display:block;font:500 10.5px/1.3 inherit;color:#fff;opacity:.95;text-shadow:0 1px 0 #05082799;overflow-wrap:anywhere}
+
 .video{height:160px;background:repeating-linear-gradient(0deg,#0a0f18 0 2px,#0d1420 2px 4px);border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--cyan);letter-spacing:3px;font-size:11px}
 table{width:100%;border-collapse:collapse;font-size:11.5px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mut);font-weight:500}
 .logs{font-family:monospace;font-size:11px;max-height:130px;overflow:auto;background:#00000044;padding:6px;border-radius:5px}
@@ -2084,10 +2099,18 @@ let openId=null;
 function closeDrawer(){const dr=$('#drawer');if(dr)dr.classList.remove('open');const back=$('#drawer-back');if(back)back.classList.remove('open');document.body.classList.remove('drawer-open');openId=null}
 function ensureDrawerBack(){let back=$('#drawer-back');if(!back){back=document.createElement('div');back.id='drawer-back';back.addEventListener('click',closeDrawer);document.body.appendChild(back)}return back}
 document.addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='Esc')&&$('#drawer')&&$('#drawer').classList.contains('open')){e.preventDefault();closeDrawer()}});
+function shadeHex(hex,t){const raw=(''+hex).replace('#','');const n=raw.length===3?raw.split('').map(c=>c+c).join(''):raw;if(!/^[0-9a-fA-F]{6}$/.test(n))return t>0?'#9ad8ff':'#0a3a66';let r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16);if(t>=0){r=r+(255-r)*t;g=g+(255-g)*t;b=b+(255-b)*t}else{r=r*(1+t);g=g*(1+t);b=b*(1+t)}const to=v=>('0'+Math.max(0,Math.min(255,Math.round(v))).toString(16)).slice(-2);return '#'+to(r)+to(g)+to(b)}
+function botAccent(b){if(typeof AVA_ACC!=='undefined'&&AVA_ACC[b&&b.id])return AVA_ACC[b.id];return '#35c7ff'}
+const CMD_COIL='<svg class="cmd-coil" viewBox="0 0 48 24" width="44" height="22" aria-hidden="true" focusable="false"><path d="M2 12H12M36 12H46" fill="none" stroke="#050827" stroke-width="3.2" stroke-linecap="square"/><path d="M18 3.5C10 3.5 10 20.5 18 20.5" fill="none" stroke="#050827" stroke-width="3.2"/><path d="M30 3.5C38 3.5 38 20.5 30 20.5" fill="none" stroke="#050827" stroke-width="3.2"/><path d="M2 12H12M36 12H46" fill="none" stroke="#fff" stroke-width="1.55" stroke-linecap="square"/><path d="M18 3.5C10 3.5 10 20.5 18 20.5" fill="none" stroke="#fff" stroke-width="1.55"/><path d="M30 3.5C38 3.5 38 20.5 30 20.5" fill="none" stroke="#fff" stroke-width="1.55"/></svg>';
+const CMD_OUTS=[{id:'summon',name:'SUMMON',desc:'Call it to your location.'},{id:'banish',name:'BANISH',desc:'Send it home to park.'},{id:'rollout',name:'ROLL OUT',desc:'Join the robotaxi fleet.'},{id:'energize',name:'ENERGIZE',desc:'Drive itself to a charger.'},{id:'defend',name:'DEFEND',desc:'Arm Sentry mode.'},{id:'follow',name:'FOLLOW',desc:'Follow your phone or lead vehicle.'},{id:'starlink',name:'STARLINK',desc:'Toggle onboard Starlink on/off.'}];
+/* Display-only Autobot command outputs. Must not call Tesla/Fleet API, the bridge, or wake a vehicle; no tokens. */
+function cmdPanelHTML(b){const acc=botAccent(b),hi=shadeHex(acc,.4),lo=shadeHex(acc,-.48);const btns=CMD_OUTS.map(c=>'<button type="button" class="cmd-out" data-cmd="'+c.id+'" title="'+c.name+' · preview only, not connected"><span class="cmd-out-row">'+CMD_COIL+'<span class="cmd-name">'+c.name+'</span></span><span class="cmd-desc">'+c.desc+'</span></button>').join('');return '<section class="cmd-panel" style="--cmd:'+acc+';--cmd-hi:'+hi+';--cmd-lo:'+lo+'" aria-label="Commands, preview only"><div class="cmd-head"><h2>Commands</h2><span class="cmd-preview">Preview</span></div><p class="cmd-note" role="status" aria-live="polite"></p><div class="cmd-grid">'+btns+'</div></section>'}
+document.addEventListener('click',function(e){const btn=e.target.closest&&e.target.closest('#drawer .cmd-out');if(!btn)return;e.preventDefault();e.stopPropagation();const note=document.querySelector('#drawer .cmd-note');if(note){note.textContent='Coming soon: requires Rick\'s approval to enable.';note.classList.add('show');try{note.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}}btn.classList.add('tapped');setTimeout(function(){btn.classList.remove('tapped')},350)},true);
+
 function botPhotoHTML(b){const P=typeof BOT_PHOTOS!=='undefined'&&BOT_PHOTOS[b.id];if(!P)return '';
  return `<figure class="botphoto" data-bot="${esc(b.id)}"><img src="${P.src}" alt="${esc(b.callsign)} · ${esc(P.model)}" width="640" height="360" decoding="async"><figcaption><b>${esc(P.model)}</b><span class="mut">Stylized representative photo · ${esc(P.credit)}</span></figcaption></figure>`}
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
- dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${b.callsign} <span class="mut">${b.id}</span></h2><span>${trackBtn(b)} <button id="cls">✕</button></span></div>${botPhotoHTML(b)}<div class="acts" style="margin:6px 0">${soonBtns(b)}</div><div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}${missionTag(b)}
+ dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${b.callsign} <span class="mut">${b.id}</span></h2><span>${trackBtn(b)} <button id="cls">✕</button></span></div>${botPhotoHTML(b)}${cmdPanelHTML(b)}<div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}${missionTag(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  <div class="video" style="margin:10px 0">${b.id==='RA-CT-001'?'◉ LIVE CAMERA — VIEW IN TESLA APP (button below)':'◉ LIVE VIDEO FEED — NO SIGNAL (placeholder)'}</div>
  <table><tr><th>Sensor</th><th>Value</th></tr>${sentryRow(b)}${sentrySwitchRow(b)}${camRow(b)}${swRows(b)}<tr><td>Spark / SoC</td><td>${hasSp(b)?(b.tesla?sparkCaption(b):spTxt(b,1)+' (sample)'):'— (no live feed)'}</td></tr><tr><td>Position</td><td>${b.id==='RA-CT-001'?(b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'):(!onMap(b)?'— (no live GPS)':(()=>{const p=botLL(b);return p?p[0].toFixed(4)+', '+p[1].toFixed(4)+' (demo)':'—'})())}</td></tr>${b.id==='RA-CT-001'&&b.tesla&&b.tesla.lat!=null?`<tr><td>GPS fix</td><td>${fixLbl(b)}<br><span class="mut">${esc(locMsg(b.tesla))}${b.tesla.heading!=null?' · heading '+Math.round(b.tesla.heading)+'°':''}${b.tesla.speed_mph?' · '+Math.round(b.tesla.speed_mph)+' mph':''}</span></td></tr>`:''}<tr><td>Mode</td><td>${b.mode}</td></tr></table>${tiresHTML(b)}${warningsHTML(b)}
