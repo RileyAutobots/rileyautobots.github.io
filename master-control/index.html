@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-210932-d53e0d01";</script>
+<script>window.MC_BUILD="20261204-211540-594c4457";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -746,7 +746,7 @@ svg text{fill:var(--mut);font-size:10px}
 #drawer .drawer-close:active{transform:translateY(1px);box-shadow:0 1px 0 #050827,0 0 8px #e0262f66}
 #drawer .drawer-body{flex:1 1 auto;min-width:0;min-height:0;overflow:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 24px}
 #drawer .drawer-body h2{min-width:0;overflow-wrap:anywhere}
-#drawer .drawer-body .botphoto img,#drawer .drawer-body svg,#drawer .drawer-body table,#drawer .drawer-body .video{max-width:100%}
+#drawer .drawer-body .botphoto img,#drawer .drawer-body svg,#drawer .drawer-body table{max-width:100%}
 #drawer .drawer-body table{table-layout:fixed}#drawer .drawer-body td,#drawer .drawer-body th{overflow-wrap:anywhere;word-break:break-word}
 body.drawer-open{overflow:hidden}
 @media (max-width:600px){#drawer{width:100%;left:0;right:0;border-left:0}}
@@ -787,7 +787,6 @@ footer.photocredits ul{margin:0;padding:0;list-style:none}
 footer.photocredits li{margin:0 0 3px}
 
 
-.video{height:160px;background:repeating-linear-gradient(0deg,#0a0f18 0 2px,#0d1420 2px 4px);border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--cyan);letter-spacing:3px;font-size:11px}
 table{width:100%;border-collapse:collapse;font-size:11.5px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mut);font-weight:500}
 .logs{font-family:monospace;font-size:11px;max-height:130px;overflow:auto;background:#00000044;padding:6px;border-radius:5px}
 .mockbadge{background:var(--warn);color:#000;font-size:10px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:1px}
@@ -2162,7 +2161,6 @@ function botPhotoHTML(b){const P=typeof BOT_PHOTOS!=='undefined'&&BOT_PHOTOS[b.i
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
  dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}<div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
- <div class="video" style="margin:10px 0">${b.id==='RA-CT-001'?'◉ LIVE CAMERA — VIEW IN TESLA APP (button above)':'◉ LIVE VIDEO FEED — NO SIGNAL (placeholder)'}</div>
  <table><tr><th>Sensor</th><th>Value</th></tr>${sentryRow(b)}${sentrySwitchRow(b)}${camRow(b)}${swRows(b)}<tr><td>Spark / SoC</td><td>${hasSp(b)?(b.tesla?sparkCaption(b):spTxt(b,1)+' (sample)'):'— (no live feed)'}</td></tr><tr><td>Position</td><td>${b.id==='RA-CT-001'?(b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'):(!onMap(b)?'— (no live GPS)':(()=>{const p=botLL(b);return p?p[0].toFixed(4)+', '+p[1].toFixed(4)+' (demo)':'—'})())}</td></tr>${b.id==='RA-CT-001'&&b.tesla&&b.tesla.lat!=null?`<tr><td>GPS fix</td><td>${fixLbl(b)}<br><span class="mut">${esc(locMsg(b.tesla))}${b.tesla.heading!=null?' · heading '+Math.round(b.tesla.heading)+'°':''}${b.tesla.speed_mph?' · '+Math.round(b.tesla.speed_mph)+' mph':''}</span></td></tr>`:''}<tr><td>Mode</td><td>${b.mode}</td></tr></table>${tiresHTML(b)}${warningsHTML(b)}
  ${b.id==='RA-CT-001'?`<h2 style="margin-top:12px">Location</h2><div class="mut">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<h2 style="margin-top:12px">Location</h2><div class="mut">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
  <h2 style="margin-top:12px">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div></div>`;
