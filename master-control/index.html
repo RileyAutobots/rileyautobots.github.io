@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-225228-97f13d77";</script>
+<script>window.MC_BUILD="20261204-230217-10dad040";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1145,6 +1145,80 @@ body.light .focuslist-toggle{color:var(--red)}
 .up-body{padding:0 12px 12px}
 .up-body .mis{border-left-width:1px}
 body.light .up-m,body.light .up-bot{background:var(--panel2)}
+/* Upcoming Missions calendar: cel-shaded month view */
+.cal{--ink:#050827;--dnh:24px;--bh:22px;--bg:3px;--cellmin:62px;border:2px solid var(--ink);border-radius:12px;background:#0a0f23;box-shadow:0 0 0 1px #e0262f99,0 4px 0 var(--ink),0 0 24px #e0262f33;overflow:hidden}
+.cal-head{display:flex;align-items:center;gap:6px;padding:8px;background:linear-gradient(180deg,#22336f 0 46%,#131f4a 46% 100%);border-bottom:2px solid var(--ink)}
+.cal-title{flex:1;min-width:0;text-align:center;font-size:15px;font-weight:700;letter-spacing:.8px;line-height:1.25;color:#fff;text-shadow:0 2px 0 var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .cal-nav,.cal .cal-today{flex:none;height:34px;min-width:36px;padding:0 10px;border:2px solid var(--ink);border-radius:9px;font-family:inherit;font-weight:700;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.cal .cal-nav{background:linear-gradient(180deg,#bfeaff 0 42%,#35c7ff 42% 100%);color:var(--ink)}
+.cal .cal-today{background:linear-gradient(180deg,#ee4048 0 42%,#c8202a 42% 100%);color:#fff;text-shadow:0 1px 0 var(--ink);font-size:13px;letter-spacing:.8px}
+.cal .cal-nav:hover,.cal .cal-today:hover{border-color:var(--ink);filter:brightness(1.1);box-shadow:0 3px 0 var(--ink),0 0 0 2px #fff6}
+.cal .cal-nav:active,.cal .cal-today:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--ink);color:#c8d3ff;text-align:center;font-size:11px;font-weight:700;letter-spacing:1px;padding:5px 0}
+.cal-dow .f{display:none}
+.cal-week{position:relative;border-bottom:1px solid #1d2a5c}
+.cal-week:last-child{border-bottom:0}
+.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-cell{min-height:max(var(--cellmin),calc(var(--dnh) + var(--lanes,0)*(var(--bh) + var(--bg)) + 10px));border-right:1px solid #1d2a5c;background:linear-gradient(180deg,#1a2658 0 var(--dnh),#0d1430 var(--dnh) 100%);min-width:0}
+.cal-cell:last-child{border-right:0}
+.cal-cell.out{background:linear-gradient(180deg,#121a3a 0 var(--dnh),#090d20 var(--dnh) 100%)}
+.cal-dn{display:inline-block;box-sizing:border-box;margin:3px 0 0 3px;min-width:20px;height:18px;padding:0 4px;line-height:18px;font-size:11px;font-weight:700;color:#dfe6ff;white-space:nowrap}
+.cal-cell.out .cal-dn{color:#6d78a8}
+.cal-cell.today{box-shadow:inset 0 0 0 2px var(--red);background:linear-gradient(180deg,#5a1a2c 0 var(--dnh),#2a1020 var(--dnh) 100%)}
+.cal-cell.today .cal-dn{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:999px;line-height:14px;text-shadow:0 1px 0 var(--ink)}
+.cal-bars{position:absolute;left:0;right:0;top:var(--dnh);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:var(--bh);row-gap:var(--bg);padding:0 2px;pointer-events:none}
+.cal .cal-bar{pointer-events:auto;grid-column:var(--c1)/span var(--n);grid-row:var(--r);min-width:0;height:var(--bh);display:flex;align-items:center;gap:4px;padding:0 6px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(180deg,var(--hi) 0 40%,var(--ac) 40% 100%);color:var(--ink);font-family:inherit;font-weight:700;font-size:11px;line-height:1;letter-spacing:0;text-transform:none;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.cal .cal-bar.cont-l{border-top-left-radius:2px;border-bottom-left-radius:2px;margin-left:-2px;padding-left:8px}
+.cal .cal-bar.cont-r{border-top-right-radius:2px;border-bottom-right-radius:2px;margin-right:-2px}
+.cal .cal-bar:hover{border-color:var(--ink);filter:brightness(1.1)}
+.cal .cal-bar.sel{box-shadow:inset 0 0 0 2px #fff,0 2px 0 var(--ink);position:relative;z-index:2}
+.cal .cal-bar.hl{box-shadow:0 2px 0 var(--ink),inset 0 0 0 2px var(--red)}
+.cal .cal-bar.sel.hl{box-shadow:inset 0 0 0 2px #fff,0 2px 0 var(--ink)}
+.cb-n,.cb-b,.cb-d{letter-spacing:0}
+.cb-n{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-b{flex:none;background:var(--ink);color:#fff;border-radius:999px;padding:3px 6px;font-size:10px;line-height:1}
+.cb-d{flex:none;background:var(--warn);color:#1a1200;border-radius:3px;padding:2px 4px;font-size:9px;line-height:1;font-weight:800}
+.cal-hint{margin:12px 0 0;font-size:11px;line-height:1.4;color:var(--mut)}
+.cal-detail{margin:14px 0 0;padding:12px;border:2px solid var(--ink);border-left:6px solid var(--ac,#35c7ff);border-radius:10px;background:linear-gradient(180deg,#18214a 0 36px,#0d1430 36px 100%);box-shadow:0 3px 0 var(--ink),0 0 0 1px #e0262f66}
+.cal-detail.sel{box-shadow:0 3px 0 var(--ink),0 0 0 1px var(--red),0 0 16px #e0262f55}
+.cal-dhead{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.cal-dhead img.mbadge{width:48px;height:48px;border-radius:50%;flex:none;border:2px solid var(--ink);box-shadow:0 0 0 2px var(--ac,#35c7ff)}
+.cal-dtitle{margin:0;font-size:15px;font-weight:700;letter-spacing:.8px;line-height:1.25;color:var(--txt)}
+.cal-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:13px;line-height:1.45}
+.cal-dl dt{color:var(--mut);font-weight:600;margin:0;white-space:nowrap}
+.cal-dl dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;overflow-wrap:anywhere}
+.cal-dl .mstat{margin:0}
+.cal-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.cal .cal-act,.cal-acts .cal-act{letter-spacing:0;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(180deg,#bfeaff 0 42%,#35c7ff 42% 100%);color:var(--ink);font-family:inherit;font-weight:700;font-size:11px;line-height:1.2;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.cal-acts .cal-act:hover{border-color:var(--ink);filter:brightness(1.1)}
+.cal-acts .cal-act.on{background:linear-gradient(180deg,#9affb5 0 42%,#39ff6a 42% 100%)}
+.cal-full{margin:12px 0 0}
+.cal-tray{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;padding:8px 10px;border:2px dashed #2c3f86;border-radius:10px;font-size:11px;line-height:1.4}
+.cal-tray-h{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--silver)}
+.cal-tray .cal-chip{padding:4px 8px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(180deg,#d7dbea 0 42%,#9aa3bd 42% 100%);color:var(--ink);font-family:inherit;font-weight:700;font-size:11px;box-shadow:0 2px 0 var(--ink);cursor:pointer}
+.cal-tray .cal-chip.sel{outline:2px solid #fff;outline-offset:1px}
+@media(min-width:900px){
+ .cal{--dnh:34px;--bh:28px;--bg:4px;--cellmin:132px}
+ .cal-head{padding:12px 14px;gap:10px}
+ .cal .cal-nav,.cal .cal-today{height:40px;min-width:44px}
+ .cal .cal-today{font-size:13px;padding:0 16px}
+ .cal-dow{font-size:13px;padding:8px 0}
+ .cal-dow .f{display:inline}.cal-dow .s{display:none}
+ .cal-dn{margin:6px 0 0 6px;min-width:24px;height:22px;line-height:22px;font-size:13px}
+ .cal-cell.today .cal-dn{line-height:18px}
+ .cal .cal-bar{font-size:13px;padding:0 10px;gap:6px;border-radius:9px}
+ .cal .cal-bar.cont-l{padding-left:12px}
+ .cb-b{font-size:11px;padding:4px 8px}
+ .cb-d{font-size:10px;padding:3px 5px}
+ .cal-detail{padding:16px}
+ .cal-dhead img.mbadge{width:64px;height:64px}
+}
+body.light .cal{background:#eef2ff}
+body.light .cal-cell{background:linear-gradient(180deg,#dfe6ff 0 var(--dnh),#f6f8ff var(--dnh) 100%);border-right-color:#c3cdf0}
+body.light .cal-cell.out{background:linear-gradient(180deg,#cfd6ee 0 var(--dnh),#e6eaf7 var(--dnh) 100%)}
+body.light .cal-dn{color:#14181f}
+body.light .cal-week{border-bottom-color:#c3cdf0}
+body.light .cal-detail{background:linear-gradient(180deg,#dfe6ff 0 36px,#f6f8ff 36px 100%)}
 @media(max-width:900px){.up-head{flex-direction:column}.up-focus{align-self:flex-start;margin:0 14px 10px}.up-main img.mbadge{width:64px;height:64px}.up-main{flex-wrap:wrap}}
 .up-body .mis{grid-template-columns:150px minmax(0,1fr) minmax(0,1fr)}
 .up-body .mfeed div{overflow-wrap:anywhere}
@@ -2842,11 +2916,83 @@ function upcomingMissionHTML(m){
   ${open?`<div class="up-body">${missionCardHTML(m,{skipId:true})}</div>`:''}
  </div>`;
 }
+/* ---- Upcoming Missions calendar (cel-shaded month view). Real dates only (missions.js start/end or milestones); no dates => Unscheduled tray. No coordinates. ---- */
+let calView=null,calSel=null;
+const CAL_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function calToday(){const p=todayCT().split('-').map(Number);return {y:p[0],m:p[1]-1,d:p[2]}}
+function calViewNow(){if(!calView){const t=calToday();calView={y:t.y,m:t.m}}return calView}
+function calShift(n){const v=calViewNow(),d=new Date(v.y,v.m+n,1);calView={y:d.getFullYear(),m:d.getMonth()}}
+function calToTodayView(){const t=calToday();calView={y:t.y,m:t.m}}
+function calSpan(m){const sp=typeof missionSpan==='function'?missionSpan(m):null;if(!sp||!sp.start||!sp.end)return null;let s=ymd(sp.start),e=ymd(sp.end);if(e<s){const t=s;s=e;e=t}return {s:s,e:e}}
+function calBotOf(m){const bots=missionBotsOf(m);return {bots:bots,p:bots.find(b=>b.id===m.vehicleId)||bots[0]||null}}
+function calFocus(id){calSel=id;const m=missionById(id),sp=m&&calSpan(m);if(!sp)return;const v=calViewNow(),first=ymd(new Date(v.y,v.m,1)),last=ymd(new Date(v.y,v.m+1,0));
+ if(!(sp.s<=last&&sp.e>=first))calView={y:+sp.s.slice(0,4),m:+sp.s.slice(5,7)-1}}
+function calBarHTML(s){
+ const m=s.x.m,p=calBotOf(m).p,acc=p?botAccent(p):'#b8c0cc',hi=shadeHex(acc,.5);
+ const n=s.c2-s.c1+1,base=(p?missionBaseName(m,p):String(m.name||'Mission')).trim()||'Mission',bot=p?p.callsign:'No Autobot';
+ const ab=base.split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w)).map(w=>w[0]).join('').slice(0,3).toUpperCase();
+ const sel=calSel===m.id,when=m.dates||'';
+ const inner=n>=4?`<span class="cb-n">${esc(base)}</span><span class="cb-b">${esc(bot)}</span>${m.demo&&n>=5?'<span class="cb-d">DEMO</span>':''}`:(n>=3?`<span class="cb-n">${esc(base)}</span>`:`<span class="cb-n">${esc(ab)}</span>`);
+ return `<button type="button" class="cal-bar${s.contL?' cont-l':''}${s.contR?' cont-r':''}${sel?' sel':''}${m.id===selMission?' hl':''}${m.demo?' demo':''}" data-cal="bar" data-m="${esc(m.id)}" style="--c1:${s.c1+1};--n:${n};--r:${s.x.lane+1};--ac:${acc};--hi:${hi}" aria-pressed="${sel?'true':'false'}" aria-label="${esc(base)}, ${esc(bot)}${m.demo?', demo':''}${when?', '+esc(when):''}, ${esc(titleStatus(m.status))}" title="${esc(base)} \u00b7 ${esc(bot)}${m.demo?' \u00b7 DEMO':''}${when?' \u00b7 '+esc(when):''}">${inner}</button>`;
+}
+function calDetailHTML(){
+ const m=calSel&&missionById(calSel);
+ if(!m||!isUpcomingMission(m))return '<div class="cal-hint">Tap a mission bar to see its details.</div>';
+ const cb=calBotOf(m),bots=cb.bots,acc=cb.p?botAccent(cb.p):'#b8c0cc',sp=calSpan(m);
+ const dates=m.dates||(sp?fmtLong(parseISODate(sp.s))+' \u2013 '+fmtLong(parseISODate(sp.e)):'No dates yet');
+ const chips=bots.length?bots.map(b=>`<span class="up-chip">${botPhotoSrc(b.id)?`<img src="${botPhotoSrc(b.id)}" alt="">`:''}<b>${esc(b.callsign)}</b></span>`).join(''):'<span class="mut">No Autobots assigned</span>';
+ const st=String(m.status||'').toUpperCase();
+ const acts=bots.map(b=>`<button type="button" class="cal-act" data-cal="open" data-id="${esc(b.id)}">Open ${esc(b.callsign)} pop-out</button>`).join('')
+  +`<button type="button" class="cal-act${m.id===selMission?' on':''}" data-cal="hl" data-m="${esc(m.id)}" aria-pressed="${m.id===selMission?'true':'false'}">${m.id===selMission?'Highlighted':'Highlight bots'}</button>`
+  +`<button type="button" class="cal-act" data-cal="full" data-m="${esc(m.id)}" aria-expanded="${openUpcoming.has(m.id)?'true':'false'}">${openUpcoming.has(m.id)?'Hide full details':'Full mission details'}</button>`;
+ return `<div class="cal-detail${m.demo?' demo':''}${m.id===selMission?' sel':''}" id="mission-${esc(m.id)}" data-m="${esc(m.id)}" style="--ac:${acc}">
+  <div class="cal-dhead">${m.badge?`<img class="mbadge" src="${esc(m.badge)}" alt="${esc(m.name)} badge">`:''}<div class="cal-dtxt"><h3 class="cal-dtitle">${esc(missionListTitle(m))}${m.demo?' <span class="mdemo">DEMO</span>':''}</h3></div></div>
+  <dl class="cal-dl"><dt>Autobot</dt><dd>${chips}</dd><dt>Dates</dt><dd>${esc(dates)}</dd><dt>Status</dt><dd><span class="mstat ${esc(st)}">${esc(st||'UNKNOWN')}</span></dd></dl>
+  <div class="cal-acts">${acts}</div>
+  ${openUpcoming.has(m.id)?`<div class="cal-full">${missionCardHTML(m,{skipId:true})}</div>`:''}
+ </div>`;
+}
+function calBlockHTML(up){
+ const v=calViewNow(),today=todayCT();
+ const items=(up||[]).map(m=>({m:m,sp:calSpan(m)}));
+ const dated=items.filter(x=>x.sp),unsched=items.filter(x=>!x.sp);
+ dated.sort((a,b)=>a.sp.s.localeCompare(b.sp.s)||b.sp.e.localeCompare(a.sp.e)||String(a.m.id).localeCompare(String(b.m.id)));
+ const laneEnd=[];dated.forEach(x=>{let l=0;while(laneEnd[l]!==undefined&&laneEnd[l]>=x.sp.s)l++;laneEnd[l]=x.sp.e;x.lane=l});
+ const first=new Date(v.y,v.m,1),last=new Date(v.y,v.m+1,0),gs=new Date(v.y,v.m,1-first.getDay());
+ const nW=Math.ceil((first.getDay()+last.getDate())/7);
+ let weeks='';
+ for(let w=0;w<nW;w++){
+  const days=[];for(let i=0;i<7;i++)days.push(new Date(gs.getFullYear(),gs.getMonth(),gs.getDate()+w*7+i));
+  const ks=days.map(ymd),segs=[];
+  dated.forEach(x=>{if(x.sp.e<ks[0]||x.sp.s>ks[6])return;
+   segs.push({x:x,c1:x.sp.s<=ks[0]?0:ks.indexOf(x.sp.s),c2:x.sp.e>=ks[6]?6:ks.indexOf(x.sp.e),contL:x.sp.s<ks[0],contR:x.sp.e>ks[6]})});
+  const lanes=segs.reduce((a,s)=>Math.max(a,s.x.lane+1),0);
+  const cells=days.map((d,i)=>{const k=ks[i],lab=d.getDate()===1?CAL_MON[d.getMonth()].slice(0,3)+' 1':d.getDate();
+   return `<div class="cal-cell${d.getMonth()!==v.m?' out':''}${k===today?' today':''}" data-ymd="${k}"><span class="cal-dn">${lab}</span></div>`}).join('');
+  weeks+=`<div class="cal-week" style="--lanes:${lanes}"><div class="cal-days">${cells}</div><div class="cal-bars">${segs.map(calBarHTML).join('')}</div></div>`;
+ }
+ const dow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i)=>`<span><span class="f">${d}</span><span class="s">${'SMTWTFS'[i]}</span></span>`).join('');
+ const tray=`<div class="cal-tray"><span class="cal-tray-h">Unscheduled</span>${unsched.length?unsched.map(x=>`<button type="button" class="cal-chip${calSel===x.m.id?' sel':''}" data-cal="bar" data-m="${esc(x.m.id)}">${esc(missionListTitle(x.m))}${x.m.demo?' <span class="mdemo">DEMO</span>':''}</button>`).join(''):'<span class="mut">None \u00b7 every upcoming mission has dates</span>'}</div>`;
+ return `<div class="cal" role="group" aria-label="Upcoming missions calendar">
+  <div class="cal-head"><button type="button" class="cal-nav" data-cal="prev" aria-label="Previous month">\u2039</button><div class="cal-title" aria-live="polite">${CAL_MON[v.m]} ${v.y}</div><button type="button" class="cal-nav" data-cal="next" aria-label="Next month">\u203a</button><button type="button" class="cal-today" data-cal="today">Today</button></div>
+  <div class="cal-dow" aria-hidden="true">${dow}</div>${weeks}</div>${calDetailHTML()}${tray}`;
+}
+function calRender(){const el=document.getElementById('missions-upcoming');if(el)el.innerHTML='<h2>Upcoming Missions</h2>'+calBlockHTML(upcomingMissions())}
+function calClick(e){
+ const cb=e.target.closest('[data-cal]');if(!cb)return false;
+ e.preventDefault();e.stopPropagation();const a=cb.dataset.cal;
+ if(a==='prev'||a==='next'||a==='today'){a==='today'?calToTodayView():calShift(a==='next'?1:-1);calRender();
+  const nb=document.querySelector('#missions-upcoming [data-cal="'+a+'"]');if(nb)try{nb.focus({preventScroll:true})}catch(_){}return true}
+ if(a==='bar'){calFocus(cb.dataset.m);calRender();const d=document.getElementById('mission-'+cb.dataset.m);if(d)try{d.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(_){}return true}
+ if(a==='open'){openDrawer(cb.dataset.id);return true}
+ if(a==='hl'){toggleFocusMission(cb.dataset.m);return true}
+ if(a==='full'){toggleUpcomingMission(cb.dataset.m);return true}
+ return true}
 function renderMissions(){const el=document.getElementById('missions');if(!el)return;
  const up=upcomingMissions();
  const done=completedMissions();
  const roster=upcomingRoster(up);
- const upHtml=up.length?`<div class="up-list">${up.map(upcomingMissionHTML).join('')}</div>`:'<p class="mut">No upcoming missions</p>';
+ const upHtml=calBlockHTML(up);
  const doneHtml=done.length?done.map(renderCompletedMission).join(''):'<p class="mut">No past missions</p>';
  el.innerHTML=`<div class="mis-block" id="missions-profiles"><h2>Profiles</h2>${roster}</div>
   <div class="mis-block" id="missions-upcoming"><h2>Upcoming Missions</h2>${upHtml}</div>
@@ -2859,6 +3005,7 @@ document.addEventListener('click',e=>{
  if(pm){e.preventDefault();e.stopPropagation();const k=pm.dataset.key;const on=!prevOpen.has(k);on?prevOpen.add(k):prevOpen.delete(k);
   document.querySelectorAll('[data-prev-panel]').forEach(p=>{if(p.dataset.prevPanel===k)p.hidden=!on});
   document.querySelectorAll('[data-a="prevmis"]').forEach(x=>{if(x.dataset.key===k)x.setAttribute('aria-expanded',String(on))});return}
+ if(calClick(e))return;
  const fm=e.target.closest('[data-a="focusmis"]');
  if(fm){e.preventDefault();e.stopPropagation();return toggleFocusMission(fm.dataset.m)}
  const ue=e.target.closest('[data-a="upexpand"]');
@@ -2872,7 +3019,7 @@ document.addEventListener('click',e=>{
  const all=e.target.closest('[data-a="objall"]');
  if(all){e.preventDefault();e.stopPropagation();return setObjDate(null,all.dataset.m)}
  const t=e.target.closest('[data-a="gomis"],[data-a="gocard"]');if(!t)return;e.preventDefault();
- if(t.dataset.a==='gomis'){closeDrawer();const id=t.dataset.m,mm=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===id);if(mm&&!isUpcomingMission(mm)&&!openCompleted.has(id)){openCompleted.add(id);saveOpenCompleted();renderMissions()}else if(mm&&isUpcomingMission(mm)&&!openUpcoming.has(id)){openUpcoming.add(id);saveOpenUpcoming();renderMissions()}flash(document.getElementById('mission-'+id))}
+ if(t.dataset.a==='gomis'){closeDrawer();const id=t.dataset.m,mm=(typeof MS!=='undefined'?MS:[]).find(x=>x.id===id);if(mm&&!isUpcomingMission(mm)&&!openCompleted.has(id)){openCompleted.add(id);saveOpenCompleted();renderMissions()}else if(mm&&isUpcomingMission(mm)){openUpcoming.add(id);saveOpenUpcoming();calFocus(id);renderMissions()}flash(document.getElementById('mission-'+id))}
  else flash(document.querySelector(`.card[data-card="${t.dataset.id}"]`))});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!==' ')return;
