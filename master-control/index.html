@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-213615-f574a7bc";</script>
+<script>window.MC_BUILD="20261204-213956-cde64e85";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -2260,7 +2260,7 @@ function lkpHTML(b){
  return '<section class="lkp-panel" aria-label="Last Known Position"><h2 class="lkp-head">Last Known Position</h2><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>Transmission Status</dt><dd>'+esc(tr.text)+trNote+'</dd><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd></dl></section>';
 }
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
- dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${lkpHTML(b)}<div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}
+ dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${lkpHTML(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  ${drawerStatusTable(b)}${tiresHTML(b)}${warningsHTML(b)}
  ${b.id==='RA-CT-001'?`<h2 style="margin-top:12px">Location</h2><div class="mut">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<h2 style="margin-top:12px">Location</h2><div class="mut">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
