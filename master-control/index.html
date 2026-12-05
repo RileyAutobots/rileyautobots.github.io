@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-212313-18fea2c0";</script>
+<script>window.MC_BUILD="20261204-213615-f574a7bc";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -780,6 +780,18 @@ body.drawer-open{overflow:hidden}
 #drawer .cmd-out.on:active,#drawer .cmd-out.on.tapped{box-shadow:0 1px 0 #050827,0 0 0 1px var(--cmd),0 0 8px #39ff6a44}
 #drawer .cmd-out.on,#drawer .cmd-out.on .cmd-name,#drawer .cmd-out.on .cmd-desc,#drawer .cmd-out.on .cmd-state{color:#39ff6a;opacity:1;text-shadow:0 1px 0 #0a4a1c,0 0 6px #0d5c24}
 #drawer .cmd-out.on .cmd-coil{color:#39ff6a;filter:drop-shadow(0 1px 0 #0a4a1c) drop-shadow(0 0 3px #39ff6a99)}
+#drawer .lkp-panel{margin:12px 0 10px}
+#drawer .lkp-head{margin:0 0 8px;font-size:15px;letter-spacing:.8px}
+#drawer .lkp-photo{margin:0 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0b0e14;box-shadow:0 0 12px #e0262f22}
+#drawer .lkp-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+#drawer .lkp-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;line-height:1.45}
+#drawer .lkp-dl dt{color:var(--mut);font-weight:600;margin:0;white-space:nowrap}
+#drawer .lkp-dl dd{margin:0;overflow-wrap:anywhere}
+#drawer a.lkp-maps{margin-left:.35em}
+body.shot .lkp-exact,body.shot a.lkp-maps{display:none!important}
+body.shot .lkp-shotmsg{display:inline}
+.lkp-shotmsg{display:none}
+
 .botphoto figcaption.botmission{color:var(--txt);font-size:11.5px;line-height:1.4}
 footer.photocredits{margin:8px 18px 28px;padding:10px 0 0;border-top:1px solid var(--line);color:var(--mut);font-size:10.5px;line-height:1.45}
 footer.photocredits h2{margin:0 0 6px;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:700}
@@ -836,7 +848,7 @@ button.sw:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .edge{position:absolute;z-index:500;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;background:#0b0e14e6;border:1px solid var(--red);color:#e6e9ee;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:12px;cursor:pointer;box-shadow:0 0 10px #e0262f66;white-space:nowrap}
 .edge i{font-style:normal;color:var(--red);display:inline-block}
 .edge:hover{border-color:var(--cyan);box-shadow:0 0 12px #ff3b3b66}
-.tires{width:100%;max-width:360px;display:block;margin:6px auto}
+.tires{width:100%;max-width:420px;display:block;margin:6px auto;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#0f1218,#161a21)}body.light .tires{background:#f4f6f9}
 .tsum{margin-top:3px}.tsum b{font-size:11px}.tsum span{color:var(--mut)}
 .wbadge{display:inline-block;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:700;color:#000;background:var(--warn);box-shadow:0 0 8px #ffc53188;margin-right:4px}
 .olderal{margin-top:6px}.olderal summary{cursor:pointer}.olderal div{padding:2px 0 2px 8px;border-left:2px solid var(--line)}
@@ -1665,18 +1677,39 @@ function tireState(T,c){const v=T.psi[c],tgt=c[0]==='f'?T.rcp_psi.front:T.rcp_ps
  if(tgt==null)return{c:'#ff3b3b',t:'no recommended pressure reported'};const d=v-tgt;
  if(d<-6)return{c:'#ff3b4a',t:`${(-d).toFixed(1)} psi low`};if(d<-3)return{c:'#ffc531',t:`${(-d).toFixed(1)} psi low`};if(d>6)return{c:'#ffc531',t:`${d.toFixed(1)} psi high`};return{c:'#2ee66b',t:'OK'}}
 function tpmsAsOf(b){const T=b.tesla&&b.tesla.tpms;if(!T)return '';const s=Object.values(T.seen||{}).filter(x=>x).map(x=>x>1e11?x:x*1000);const t=s.length?Math.max(...s):b.tesla.tpms_ts;return t?fmtCT(t):''}
+function tireSVG(T){
+ const pos={fl:[122,60],fr:[238,60],rl:[122,176],rr:[238,176]};
+ const wrap=(t,n)=>{const w=String(t).split(' ');const L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){L.push(c);c=x}else c=(c+' '+x).trim()});if(c)L.push(c);return L};
+ const unk={c:'#5b6575',t:'not reported'};
+ const tires=Object.keys(pos).map(c=>{const [x,y]=pos[c],st=T?tireState(T,c):unk,v=T?T.psi[c]:null,left=c[1]==='l',tx=left?x-22:x+22,an=left?'end':'start',none=v==null;
+  const lines=wrap(`${c.toUpperCase()} · ${st.t}`,17);
+  return `<g class="tire-g"><rect x="${x-11}" y="${y-24}" width="22" height="48" rx="7" fill="#07090d" stroke="${st.c}" stroke-width="3" ${none?'stroke-dasharray="4 3"':''} style="filter:drop-shadow(0 0 5px ${st.c})"/>
+  <path d="M${x-6},${y-14}H${x+6}M${x-6},${y-7}H${x+6}M${x-6},${y}H${x+6}M${x-6},${y+7}H${x+6}M${x-6},${y+14}H${x+6}" stroke="${st.c}" stroke-opacity=".35" stroke-width="1.5"/>
+  <text x="${tx}" y="${y-4}" text-anchor="${an}" style="fill:${st.c};font:800 20px system-ui;paint-order:stroke;stroke:#0b0e14;stroke-width:3px">${v!=null?v.toFixed(1):'—'}</text>
+  <text x="${tx}" y="${y+11}" text-anchor="${an}" style="fill:var(--silver);font:600 10px system-ui">${lines.map((l,i)=>`<tspan x="${tx}" dy="${i?12:0}">${esc(l)}</tspan>`).join('')}</text></g>`}).join('');
+ return `<svg class="tires" viewBox="0 0 360 236" role="img" aria-label="Tire pressures, top-down Cybertruck view">
+ <defs><radialGradient id="tr-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".22"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="tr-body" x1="0" x2="1"><stop offset="0" stop-color="#3b4658"/><stop offset=".5" stop-color="#2a3240"/><stop offset="1" stop-color="#1b212c"/></linearGradient></defs>
+ <ellipse cx="180" cy="118" rx="120" ry="112" fill="url(#tr-glow)"/>
+ <g transform="translate(5,6)" opacity=".55"><path d="M150,14 L210,14 L226,60 L226,206 L220,216 L140,216 L134,206 L134,60 Z" fill="#000"/></g>
+ <path d="M60,60H300M60,176H300" stroke="#b8c0cc" stroke-opacity=".12" stroke-width="2" stroke-dasharray="2 5"/>
+ <path d="M150,14 L210,14 L226,60 L226,206 L220,216 L140,216 L134,206 L134,60 Z" fill="url(#tr-body)" stroke="#b8c0cc" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M150,14 L142,66 L218,66 L210,14" fill="#ffffff10" stroke="#b8c0cc66" stroke-width="1"/>
+ <path d="M180,16 V66 M142,66 L134,60 M218,66 L226,60" stroke="#b8c0cc55" stroke-width="1"/>
+ <path d="M143,68 L217,68 L211,99 L149,99 Z" fill="#0a1220" stroke="#0a0c10" stroke-width="2"/><path d="M152,72 L170,72 L160,96 L151,96 Z" fill="#26c8ff" fill-opacity=".18"/>
+ <path d="M149,99 L211,99 L212,128 L148,128 Z" fill="#4a566a" stroke="#0a0c10" stroke-width="2"/><path d="M150,101 L176,101 L172,126 L149,126 Z" fill="#ffffff22"/>
+ <path d="M148,128 L212,128 L210,141 L150,141 Z" fill="#0a1220" stroke="#0a0c10" stroke-width="2"/>
+ <path d="M141,146 H219 V208 Q219,210 217,210 H143 Q141,210 141,208 Z" fill="#161b24" stroke="#0a0c10" stroke-width="2"/>
+ <path d="M141,158H219M141,170H219M141,182H219M141,194H219" stroke="#b8c0cc" stroke-opacity=".18"/><path d="M180,146V210" stroke="#b8c0cc" stroke-opacity=".2"/>
+ <rect x="152" y="16" width="56" height="3.5" rx="1.5" fill="#e6e9ee" style="filter:drop-shadow(0 0 4px #fff)"/>
+ <rect x="142" y="211" width="76" height="3.5" rx="1.5" fill="#ff3b3b" style="filter:drop-shadow(0 0 4px #ff3b3b)"/>
+ ${tires}</svg>`}
 function tiresHTML(b){if(b.id!=='RA-CT-001')return '';const t=b.tesla;
  if(!t)return `<h2 style="margin-top:12px">Tire pressures</h2><div class="mut">Not reported (no live feed).</div>`;
- const T=t.tpms;if(!T)return `<h2 style="margin-top:12px">Tire pressures</h2><div class="mut">Not reported yet. Tesla only sends tire pressures while the truck is awake; this fills in on the next live reading.</div>`;
- const pos={fl:[34,30],fr:[126,30],rl:[34,128],rr:[126,128]};
- const tires=Object.keys(pos).map(c=>{const [x,y]=pos[c],st=tireState(T,c),v=T.psi[c];
-  return `<g><rect x="${x-9}" y="${y-18}" width="18" height="36" rx="5" fill="#0b0e14" stroke="${st.c}" stroke-width="2.5" style="filter:drop-shadow(0 0 4px ${st.c})"/>
-  <text x="${c[1]==='l'?x-16:x+16}" y="${y-2}" text-anchor="${c[1]==='l'?'end':'start'}" style="fill:${st.c};font:700 15px system-ui">${v!=null?v.toFixed(1):'—'}</text>
-  <text x="${c[1]==='l'?x-16:x+16}" y="${y+13}" text-anchor="${c[1]==='l'?'end':'start'}" style="fill:var(--mut);font:10px system-ui">${c.toUpperCase()} · ${st.t}</text></g>`}).join('');
+ const T=t.tpms;if(!T)return `<h2 style="margin-top:12px">Tire pressures</h2>${tireSVG(null)}<div class="mut">Not reported yet. Tesla only sends tire pressures while the truck is awake; this fills in on the next live reading.</div>`;
  const rcp=(T.rcp_psi.front!=null||T.rcp_psi.rear!=null)?`Recommended cold: front ${T.rcp_psi.front!=null?T.rcp_psi.front.toFixed(0):'—'} · rear ${T.rcp_psi.rear!=null?T.rcp_psi.rear.toFixed(0):'—'} psi`:'Recommended cold pressure not reported';
  return `<h2 style="margin-top:12px">Tire pressures <span class="mut" style="letter-spacing:0;text-transform:none">${t.tpms_last_known||t.stale?'last known · ':''}as of ${tpmsAsOf(b)||'—'}</span></h2>
- <svg class="tires" viewBox="-60 0 280 160" role="img" aria-label="Tire pressures"><path d="M58,8 L102,8 L114,40 L114,140 Q114,152 102,152 L58,152 Q46,152 46,140 L46,40 Z" fill="#1d222b" stroke="#8a93a3" stroke-width="1.5"/>
- <path d="M50,40 L110,40 M58,8 L46,40 M102,8 L114,40" stroke="#b8c0cc55"/><rect x="52" y="44" width="56" height="34" rx="3" fill="#0b0e14" stroke="#2c333f"/><path d="M54,12 H106" stroke="#ff3b3b" stroke-width="2"/><path d="M50,150 H110" stroke="#ff3b4a" stroke-width="2"/>${tires}</svg>
+ ${tireSVG(T)}
  <div class="mut">${rcp}. PSI = bar × 14.5038 from Tesla vehicle_state.</div>`}
 function tireSummary(b){if(b.id!=='RA-CT-001'||!b.tesla)return '';const T=b.tesla.tpms;
  if(!T)return `<div class="mut tsum">🛞 Tires: not reported yet</div>`;
@@ -2166,8 +2199,68 @@ document.addEventListener('click',function(e){const btn=e.target.closest&&e.targ
 function renderPhotoCredits(){const el=document.getElementById('photocredits');if(!el||typeof BOT_PHOTOS==='undefined')return;const items=Object.keys(BOT_PHOTOS).map(id=>{const P=BOT_PHOTOS[id]||{},b=typeof fleet!=='undefined'&&fleet.find(x=>x.id===id);const name=b?b.callsign:id;return '<li><b>'+esc(name)+'</b>'+(P.model?' · '+esc(P.model):'')+(P.credit?' — '+esc(P.credit):'')+'</li>'});if(!items.length){el.hidden=true;return}el.innerHTML='<h2>Photo credits</h2><ul>'+items.join('')+'</ul>'}
 function botPhotoHTML(b){const P=typeof BOT_PHOTOS!=='undefined'&&BOT_PHOTOS[b.id];if(!P)return '';
  return `<figure class="botphoto" data-bot="${esc(b.id)}"><img src="${P.src}" alt="${esc(b.callsign)} · ${esc(P.model)}" width="640" height="360" decoding="async"></figure>`}
+
+function lkpShot(){return document.body.classList.contains('shot')}
+function transStatus(b){
+ const t=b&&b.tesla;
+ if(!t)return {text:'Demo',detail:'no vehicle telemetry'};
+ const br=t.bridge||{};
+ const mode=String(br.mode||'').toLowerCase();
+ const reason=String(t.location_reason||'').toLowerCase();
+ const vstate=String(t.vehicle_state||'').toLowerCase();
+ const asleep=mode==='asleep'||mode==='offline'||reason==='asleep'||reason==='offline'||vstate==='asleep'||vstate==='offline'||t.offline===true||t.vehicle_asleep===true;
+ if(asleep)return {text:'Asleep',detail:t.stale?'last known':''};
+ const sh=t.shift_state;
+ if(sh==='D'||sh==='R'||sh==='N')return {text:'Driving',detail:t.stale?'last known':''};
+ const online=!t.stale&&(mode==='live'||(!br.mode&&t.source==='tesla-fleet-api'&&String(t.source).indexOf('last reading')<0));
+ if(sh==='P'||((sh==null||sh==='')&&online))return {text:'Parked',detail:''};
+ const sl=String(t.stateLabel||'');
+ if(/asleep|offline/i.test(sl))return {text:'Asleep',detail:'last known'};
+ if(/^Driving\b/.test(sl))return {text:'Driving',detail:'last known'};
+ if(/^Parked\b/.test(sl))return {text:'Parked',detail:'last known'};
+ return {text:'Unavailable',detail:LIVE?'no shift_state or vehicle state':'no live feed'};
+}
+function lkpWhen(b){
+ const t=b&&b.tesla;
+ if(!t)return {text:'Demo',detail:''};
+ const at=t.gps_ts||t.ts;
+ if(at==null||at==='')return {text:'Unavailable',detail:''};
+ const when=fmtCT(at);
+ if(!when)return {text:'Unavailable',detail:''};
+ return {text:when,detail:(t.stale||!LIVE)?'last known':''};
+}
+function lkpHasFeedCoords(t){
+ if(!LIVE||!t)return false;
+ const lat=t.lat,lon=t.lon;
+ if(typeof lat!=='number'||typeof lon!=='number'||!isFinite(lat)||!isFinite(lon))return false;
+ if(t.location_reason==='scope missing')return false;
+ return true;
+}
+function lkpGpsHTML(b){
+ const t=b&&b.tesla;
+ if(lkpHasFeedCoords(t)){
+  if(lkpShot())return '<span class="lkp-shotmsg" style="display:inline">Hidden in shot mode</span>';
+  const lat=t.lat,lon=t.lon;
+  const pretty=lat.toFixed(5)+', '+lon.toFixed(5);
+  const href='https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon);
+  return '<span class="lkp-exact">'+pretty+'</span> <a class="lkp-maps" href="'+href+'" target="_blank" rel="noopener noreferrer">Open in Maps</a><span class="lkp-shotmsg">Hidden in shot mode</span>';
+ }
+ if(!t)return 'Unavailable <span class="mut">Demo · no live feed</span>';
+ if(LIVE){
+  const why=t.location_reason||(t.bridge&&t.bridge.mode)||(t.stale?'last known, no GPS fix':'no GPS fix');
+  return 'Unavailable <span class="mut">'+esc(String(why))+'</span>';
+ }
+ const home=b&&b.id==='RA-CT-001'?' <span class="mut">Home · Mueller</span>':'';
+ return 'Unavailable on public view: connect live feed'+home;
+}
+function lkpHTML(b){
+ const tr=transStatus(b),when=lkpWhen(b);
+ const trNote=tr.detail?' <span class="mut">'+esc(tr.detail)+'</span>':'';
+ const whenNote=when.detail?' <span class="mut">'+esc(when.detail)+'</span>':'';
+ return '<section class="lkp-panel" aria-label="Last Known Position"><h2 class="lkp-head">Last Known Position</h2><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>Transmission Status</dt><dd>'+esc(tr.text)+trNote+'</dd><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd></dl></section>';
+}
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
- dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}<div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}
+ dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${lkpHTML(b)}<div class="mut">${b.name}${b.owner?' · Owner: <b style="color:var(--txt)">'+b.owner+'</b>':''} · ${b.tesla?'<span class="demo" style="color:var(--cyan)">'+(b.tesla.stale?'LAST KNOWN TESLA DATA':'LIVE TESLA DATA')+'</span>':'<span class="demo">DEMO DATA</span>'}</div>${teslaLine(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  ${drawerStatusTable(b)}${tiresHTML(b)}${warningsHTML(b)}
  ${b.id==='RA-CT-001'?`<h2 style="margin-top:12px">Location</h2><div class="mut">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<h2 style="margin-top:12px">Location</h2><div class="mut">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<h2 style="margin-top:12px">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg>`}
@@ -2621,7 +2714,7 @@ document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!==' ')return;
  const day=e.target.closest('[data-a="calday"]');if(!day)return;
  e.preventDefault();const k=day.dataset.ymd,mid=(day.closest('.mis')||{}).dataset.m;setObjDate(selObjDate===k?null:k,mid)});
-renderPhotoCredits();drawMapBase();refresh();setTimeout(()=>map&&map.invalidateSize(),0);window.addEventListener('load',()=>map&&map.invalidateSize());applyRole();document.body.classList.remove('shot');focusUI();if(focusOn&&track.id!==FOCUS_ID)startTrack(FOCUS_ID);telemetry.connect();
+renderPhotoCredits();drawMapBase();refresh();setTimeout(()=>map&&map.invalidateSize(),0);window.addEventListener('load',()=>map&&map.invalidateSize());applyRole();(function(){const q=location.search+location.hash;if(/(?:^|[?&#])shot(?:[=&#]|$)/.test(q))document.body.classList.add('shot');else document.body.classList.remove('shot')})();focusUI();if(focusOn&&track.id!==FOCUS_ID)startTrack(FOCUS_ID);telemetry.connect();
 })();
 
 </script></body></html>
