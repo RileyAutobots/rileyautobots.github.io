@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261204-214526-9d66004e";</script>
+<script>window.MC_BUILD="20261204-214849-4ae2c57f";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -757,9 +757,9 @@ body.drawer-open{overflow:hidden}
 #drawer .cmd-note{display:none;margin:0 0 8px;padding:8px 10px;font-size:11.5px;line-height:1.35;color:var(--txt);background:#050827cc;border:1px solid var(--cmd);border-radius:6px}
 #drawer .cmd-note.show{display:block}
 #drawer .cmd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#drawer .cmd-out{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-height:48px;margin:0;padding:8px 8px 9px;box-sizing:border-box;text-align:left;cursor:pointer;color:#fff;border-radius:8px;border:2px solid #050827;background:linear-gradient(180deg,var(--cmd-hi) 0 28%,var(--cmd) 28% 74%,var(--cmd-lo) 74% 100%);box-shadow:0 2px 0 #050827,0 0 10px #0008;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
-#drawer .cmd-out:hover{box-shadow:0 2px 0 #050827,0 0 14px #000a}
-#drawer .cmd-out:active,#drawer .cmd-out.tapped{transform:translateY(1px);box-shadow:0 1px 0 #050827,0 0 8px #0008}
+#drawer .cmd-out{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-height:48px;margin:0;padding:8px 8px 9px;box-sizing:border-box;text-align:left;cursor:pointer;color:#fff;border-radius:8px;border:2px solid color-mix(in srgb,var(--cmd-hi) 72%,#fff);background:linear-gradient(180deg,var(--cmd-hi) 0 28%,var(--cmd) 28% 74%,var(--cmd-lo) 74% 100%);box-shadow:0 2px 0 #050827,0 0 0 1px #050827,0 0 10px #0008;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+#drawer .cmd-out:hover{box-shadow:0 2px 0 #050827,0 0 0 1px #050827,0 0 14px #000a}
+#drawer .cmd-out:active,#drawer .cmd-out.tapped{transform:translateY(1px);box-shadow:0 1px 0 #050827,0 0 0 1px #050827,0 0 8px #0008}
 #drawer .cmd-out-row{display:flex;align-items:center;gap:7px;min-width:0;width:100%}
 #drawer .cmd-coil{flex:none;width:44px;height:22px;max-width:44px;display:block;overflow:visible}
 #drawer .cmd-name{font:800 11.5px/1.1 inherit;letter-spacing:.8px;text-transform:uppercase;text-shadow:0 1px 0 #050827,0 0 4px #0008;overflow-wrap:anywhere}
@@ -775,9 +775,9 @@ body.drawer-open{overflow:hidden}
 #drawer .cmd-state{flex:none;margin-left:2px;letter-spacing:.6px}
 @media (max-width:400px){#drawer .cmd-out{padding:8px 6px 9px}#drawer .cmd-coil{width:32px;height:16px;max-width:32px}#drawer .cmd-name{font-size:10.5px;letter-spacing:.2px}}
 #drawer .cmd-out .cmd-state{margin-left:5px;font:800 9px/1 inherit;letter-spacing:1px;opacity:.95}
-#drawer .cmd-out.on{background:linear-gradient(180deg,var(--cmd-on-hi,#16324d) 0 28%,var(--cmd-on,#0b1a2e) 28% 74%,var(--cmd-on-lo,#050827) 74% 100%);box-shadow:0 2px 0 #050827,0 0 0 1px var(--cmd),0 0 14px #39ff6a55}
-#drawer .cmd-out.on:hover{box-shadow:0 2px 0 #050827,0 0 0 1px var(--cmd),0 0 16px #39ff6a77}
-#drawer .cmd-out.on:active,#drawer .cmd-out.on.tapped{box-shadow:0 1px 0 #050827,0 0 0 1px var(--cmd),0 0 8px #39ff6a44}
+#drawer .cmd-out.on{background:linear-gradient(180deg,var(--cmd-on-hi,#16324d) 0 28%,var(--cmd-on,#0b1a2e) 28% 74%,var(--cmd-on-lo,#050827) 74% 100%);border-color:#39ff6a;box-shadow:0 2px 0 #050827,0 0 0 1px #050827,0 0 14px #39ff6a55}
+#drawer .cmd-out.on:hover{box-shadow:0 2px 0 #050827,0 0 0 1px #050827,0 0 16px #39ff6a77}
+#drawer .cmd-out.on:active,#drawer .cmd-out.on.tapped{box-shadow:0 1px 0 #050827,0 0 0 1px #050827,0 0 8px #39ff6a44}
 #drawer .cmd-out.on,#drawer .cmd-out.on .cmd-name,#drawer .cmd-out.on .cmd-desc,#drawer .cmd-out.on .cmd-state{color:#39ff6a;opacity:1;text-shadow:0 1px 0 #0a4a1c,0 0 6px #0d5c24}
 #drawer .cmd-out.on .cmd-coil{color:#39ff6a;filter:drop-shadow(0 1px 0 #0a4a1c) drop-shadow(0 0 3px #39ff6a99)}
 #drawer .lkp-panel{margin:12px 0 10px}
@@ -794,6 +794,18 @@ body.drawer-open{overflow:hidden}
 body.shot .lkp-exact,body.shot a.lkp-maps{display:none!important}
 body.shot .lkp-shotmsg{display:inline}
 .lkp-shotmsg{display:none}
+#drawer .lkp-pill{display:inline-block;padding:2px 8px 3px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.3px;line-height:1.3;border:1px solid var(--lkp-pill-edge,#050827);background:linear-gradient(180deg,var(--lkp-pill-hi) 0 32%,var(--lkp-pill) 32% 78%,var(--lkp-pill-lo) 78% 100%);color:var(--lkp-pill-fg,#fff);box-shadow:0 1px 0 #0008,inset 0 1px 0 var(--lkp-pill-shine,#ffffff44);vertical-align:middle}
+#drawer .lkp-pill-driving{--lkp-pill-hi:#7dff9a;--lkp-pill:#1db954;--lkp-pill-lo:#0d6b2e;--lkp-pill-fg:#04150a}
+#drawer .lkp-pill-reverse{--lkp-pill-hi:#ffd27a;--lkp-pill:#e09a1a;--lkp-pill-lo:#8a5a08;--lkp-pill-fg:#2a1600}
+#drawer .lkp-pill-neutral{--lkp-pill-hi:#c8cdd4;--lkp-pill:#7b828c;--lkp-pill-lo:#3e444c;--lkp-pill-fg:#0d0f12}
+#drawer .lkp-pill-parked{--lkp-pill-hi:#7ec8ff;--lkp-pill:#2a7ec8;--lkp-pill-lo:#0d3f72;--lkp-pill-fg:#061018}
+#drawer .lkp-pill-asleep{--lkp-pill-hi:#3a4e7a;--lkp-pill:#1a2744;--lkp-pill-lo:#0b1224;--lkp-pill-fg:#d6e2ff}
+#drawer .lkp-pill-charging{--lkp-pill-hi:#9affb5;--lkp-pill:#39ff6a;--lkp-pill-lo:#0f8a38;--lkp-pill-fg:#04210c}
+#drawer .lkp-pill-sentry{--lkp-pill-hi:#ff7a7a;--lkp-pill:#d0122e;--lkp-pill-lo:#6a0814;--lkp-pill-fg:#fff5f5}
+#drawer .lkp-pill-updating{--lkp-pill-hi:#d2a8ff;--lkp-pill:#8a3dff;--lkp-pill-lo:#4a148c;--lkp-pill-fg:#f7efff}
+#drawer .lkp-pill-offline{--lkp-pill-hi:#8a8f96;--lkp-pill:#4a4e55;--lkp-pill-lo:#2a2d32;--lkp-pill-fg:#d0d3d8}
+#drawer .lkp-pill-demo,#drawer .lkp-pill-unavailable{--lkp-pill-hi:#5a616c;--lkp-pill:#2c3138;--lkp-pill-lo:#16191d;--lkp-pill-fg:#c5c9d0}
+
 
 .botphoto figcaption.botmission{color:var(--txt);font-size:11.5px;line-height:1.4}
 footer.photocredits{margin:8px 18px 28px;padding:10px 0 0;border-top:1px solid var(--line);color:var(--mut);font-size:10.5px;line-height:1.45}
@@ -2205,24 +2217,64 @@ function botPhotoHTML(b){const P=typeof BOT_PHOTOS!=='undefined'&&BOT_PHOTOS[b.i
  return `<figure class="botphoto" data-bot="${esc(b.id)}"><img src="${P.src}" alt="${esc(b.callsign)} · ${esc(P.model)}" width="640" height="360" decoding="async"></figure>`}
 
 function lkpShot(){return document.body.classList.contains('shot')}
-function transStatus(b){
- const t=b&&b.tesla;
- if(!t)return {text:'Demo',detail:'no vehicle telemetry'};
- const br=t.bridge||{};
+function transVehicleMode(t){
+ const br=t&&t.bridge||{};
  const mode=String(br.mode||'').toLowerCase();
  const reason=String(t.location_reason||'').toLowerCase();
- const vstate=String(t.vehicle_state||'').toLowerCase();
- const asleep=mode==='asleep'||mode==='offline'||reason==='asleep'||reason==='offline'||vstate==='asleep'||vstate==='offline'||t.offline===true||t.vehicle_asleep===true;
- if(asleep)return {text:'Asleep',detail:t.stale?'last known':''};
+ let vstate=t.vehicle_state;
+ if(vstate&&typeof vstate==='object')vstate='';
+ else vstate=String(vstate||'').toLowerCase();
+ const st=String(t.state||'').toLowerCase();
+ const flags=[mode,reason,vstate,st];
+ if(t.offline===true||flags.some(s=>s==='offline'))return 'offline';
+ if(t.vehicle_asleep===true||flags.some(s=>s==='asleep'))return 'asleep';
+ return '';
+}
+function transNested(t){
+ return (t&&t.vehicle_state&&typeof t.vehicle_state==='object')?t.vehicle_state:null;
+}
+function transIsUpdating(t){
+ const nest=transNested(t);
+ const su=(t&&t.software_update)||(nest&&nest.software_update);
+ if(!su)return false;
+ return /install/.test(String(su.status||su.state||'').toLowerCase());
+}
+function transIsCharging(t){
+ const ch=String((t&&t.charging_state)||'');
+ return ch==='Charging'||ch==='Starting';
+}
+function transParked(t,last){
+ if(transIsUpdating(t))return {text:'Parked · Updating',detail:last,pill:'updating'};
+ if(transIsCharging(t))return {text:'Parked · Charging',detail:last,pill:'charging'};
+ const nest=transNested(t);if(t&&(t.sentry_mode===true||(nest&&nest.sentry_mode===true)))return {text:'Parked · Sentry',detail:last,pill:'sentry'};
+ return {text:'Parked',detail:last,pill:'parked'};
+}
+function transStatus(b){
+ const t=b&&b.tesla;
+ if(!t)return {text:'Demo',detail:'no vehicle telemetry',pill:'demo'};
+ const last=t.stale?'last known':'';
+ const vmode=transVehicleMode(t);
+ if(vmode==='offline')return {text:'Offline',detail:last,pill:'offline'};
+ if(vmode==='asleep')return {text:'Parked · Asleep',detail:last,pill:'asleep'};
  const sh=t.shift_state;
- if(sh==='D'||sh==='R'||sh==='N')return {text:'Driving',detail:t.stale?'last known':''};
+ if(sh==='D')return {text:'Driving',detail:last,pill:'driving'};
+ if(sh==='R')return {text:'Reverse',detail:last,pill:'reverse'};
+ if(sh==='N')return {text:'Neutral',detail:last,pill:'neutral'};
+ const br=t.bridge||{};
+ const mode=String(br.mode||'').toLowerCase();
  const online=!t.stale&&(mode==='live'||(!br.mode&&t.source==='tesla-fleet-api'&&String(t.source).indexOf('last reading')<0));
- if(sh==='P'||((sh==null||sh==='')&&online))return {text:'Parked',detail:''};
+ if(sh==='P'||((sh==null||sh==='')&&online))return transParked(t,last);
  const sl=String(t.stateLabel||'');
- if(/asleep|offline/i.test(sl))return {text:'Asleep',detail:'last known'};
- if(/^Driving\b/.test(sl))return {text:'Driving',detail:'last known'};
- if(/^Parked\b/.test(sl))return {text:'Parked',detail:'last known'};
- return {text:'Unavailable',detail:LIVE?'no shift_state or vehicle state':'no live feed'};
+ if(/offline/i.test(sl))return {text:'Offline',detail:'last known',pill:'offline'};
+ if(/asleep/i.test(sl))return {text:'Parked · Asleep',detail:'last known',pill:'asleep'};
+ if(/^Driving\b/i.test(sl)){
+  const lettr=(sl.match(/\(([DRN])\)/)||[])[1];
+  if(lettr==='R')return {text:'Reverse',detail:'last known',pill:'reverse'};
+  if(lettr==='N')return {text:'Neutral',detail:'last known',pill:'neutral'};
+  return {text:'Driving',detail:'last known',pill:'driving'};
+ }
+ if(/^Parked\b/i.test(sl))return transParked(t,'last known');
+ return {text:'Unavailable',detail:LIVE?'no shift_state or vehicle state':'no live feed',pill:'unavailable'};
 }
 function lkpWhen(b){
  const t=b&&b.tesla;
@@ -2259,9 +2311,10 @@ function lkpGpsHTML(b){
 }
 function lkpHTML(b){
  const tr=transStatus(b),when=lkpWhen(b);
+ const pill='<span class="lkp-pill lkp-pill-'+esc(tr.pill||'unavailable')+'">'+esc(tr.text)+'</span>';
  const trNote=tr.detail?' <span class="mut">'+esc(tr.detail)+'</span>':'';
  const whenNote=when.detail?' <span class="mut">'+esc(when.detail)+'</span>':'';
- return '<section class="lkp-panel" aria-label="Location"><h2 class="lkp-head">Location</h2><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>Transmission Status</dt><dd>'+esc(tr.text)+trNote+'</dd><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd></dl></section>';
+ return '<section class="lkp-panel" aria-label="Location"><h2 class="lkp-head">Location</h2><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>Transmission Status</dt><dd>'+pill+trNote+'</dd><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd></dl></section>';
 }
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
  dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${cmdPanelHTML(b)}${lkpHTML(b)}
