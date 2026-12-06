@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261205-162817-71da91a6";</script>
+<script>window.MC_BUILD="20261206-152347-3df449ae";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -2339,8 +2339,8 @@ function focusList(){removeMapMissions()}
 function botList(){const el=$('#mapll');if(!el||!map)return;
  const rail=mapRail();
  let box=rail.querySelector('.botlist');
- if(!box){box=L.DomUtil.create('div','botlist',rail);box.setAttribute('role','navigation');box.setAttribute('aria-label','Autobot AI Commands');
-  box.innerHTML='<button type="button" class="botlist-toggle" aria-expanded="true" aria-controls="botlist-items">Autobot AI Commands</button><ul id="botlist-items" class="botlist-items"></ul>';
+ if(!box){box=L.DomUtil.create('div','botlist',rail);box.setAttribute('role','navigation');box.setAttribute('aria-label','AI Commands');
+  box.innerHTML='<button type="button" class="botlist-toggle" aria-expanded="true" aria-controls="botlist-items">AI Commands</button><ul id="botlist-items" class="botlist-items"></ul>';
   box.querySelector('.botlist-toggle').onclick=()=>{const c=box.classList.toggle('collapsed');box.querySelector('.botlist-toggle').setAttribute('aria-expanded',String(!c))};
   if(window.matchMedia&&window.matchMedia('(max-width:700px)').matches){box.classList.add('collapsed');box.querySelector('.botlist-toggle').setAttribute('aria-expanded','false')}}
  const ul=box.querySelector('.botlist-items');
