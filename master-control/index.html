@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261206-152347-3df449ae";</script>
+<script>window.MC_BUILD="20261212-211538-feedf1c6";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -2014,6 +2014,102 @@ function tireSVG(T){
  <text x="${CX}" y="${(+wy+11).toFixed(1)}" text-anchor="middle" style="fill:${ln};font:600 9px system-ui">79.99 in wide (95.01 in with mirrors)</text>
  <text x="${CX}" y="${(+wy+23).toFixed(1)}" text-anchor="middle" style="fill:var(--mut);font:8px system-ui">Drawn to Tesla Owner's Manual dimensions · panel lines approximate</text>
  </svg>`}
+/* ---- Other Autobots: same top-down technical tire schematic as Ironhide, drawn per vehicle ----
+   These bots have no vehicle feed, so every tire shows "—" / "not reported" and the section is tagged Demo.
+   Dimensions are published figures (inches) where available; approximate ones are labeled as such. Track widths are approximate. */
+const FLEET_TIRE_SPECS={
+ 'RA-CC-001':{veh:'Cybercab',L:175,W:69,WB:105,TR:59,FO:33,tw:9,tl:27,acc:'#9a74ff',kind:'cybercab',dims:'Length 175 in · width 69 in · wheelbase 105 in',src:'Published Cybercab figures · track and panel lines approximate',approx:false},
+ 'RA-CC-002':{veh:'Cybercab',L:175,W:69,WB:105,TR:59,FO:33,tw:9,tl:27,acc:'#8a6bff',kind:'cybercab',dims:'Length 175 in · width 69 in · wheelbase 105 in',src:'Published Cybercab figures · track and panel lines approximate',approx:false},
+ 'RA-MY-002':{veh:'Model Y L',L:195.9,W:75.6,WB:119.7,TR:64.5,FO:35,tw:9.5,tl:28,acc:'#18c9b6',kind:'suv',dims:'Length 195.9 in · width 75.6 in · wheelbase 119.7 in',src:'Published Model Y L figures · track and panel lines approximate',approx:false},
+ 'RA-RD-003':{veh:'Roadster',L:185,W:79,WB:111.2,TR:66,FO:38,tw:10,tl:28,acc:'#00b4ff',kind:'roadster',dims:'Length ≈185 in · width ≈79 in · wheelbase 111.2 in',src:'Wheelbase 111.2 in reported · length, width and track approximate',approx:true},
+ 'RA-SM-004':{veh:'Semi',L:249,W:102,WB:156,TR:80,FO:40,tw:11,tl:40,acc:'#6a92ff',kind:'semi',dims:'Length ≈249 in · width ≈102 in · wheelbase ≈156 in (tractor)',src:'Estimated Tesla Semi tractor figures · track and panel lines approximate',approx:true}
+};
+function fleetTireSVG(b){
+ const S=FLEET_TIRE_SPECS[b.id];if(!S)return '';
+ const K=1.1,Y0=26,CX=190,X=v=>(CX+v*K).toFixed(1),Y=v=>(Y0+v*K).toFixed(1);
+ const L=S.L,WB=S.WB,fy=S.FO,ry=S.FO+WB,tx=S.TR/2,hw=S.W/2,acc=S.acc,ln='#9db4cc';
+ const P=pts=>pts.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+ const sym=pts=>[...pts,...pts.slice().reverse().map(p=>[-p[0],p[1]])];
+ const poly=(pts,fill,sw,op)=>`<polygon points="${P(sym(pts))}" fill="${fill}" stroke="${ln}"${op!=null?` stroke-opacity="${op}"`:''} stroke-width="${sw}" stroke-linejoin="round"/>`;
+ const gid='ftg-'+b.id;
+ /* body outline (right half, nose to tail) and details per vehicle kind */
+ let body,detail='',mirrors='';
+ const mir=(y1,y2,out)=>[-1,1].map(sd=>`<polygon points="${[[hw-1,y1],[hw+out,(y1+y2)/2-1.5],[hw+out,(y1+y2)/2+1.5],[hw-1,y2]].map(p=>X(sd*p[0])+','+Y(p[1])).join(' ')}" fill="#1b2330" stroke="${ln}" stroke-width=".8"/>`).join('');
+ if(S.kind==='cybercab'){
+  body=[[0,0],[hw*.62,1.5],[hw*.9,10],[hw,30],[hw,L-22],[hw*.94,L-6],[hw*.8,L],[0,L]];
+  detail=poly([[0,44],[hw*.8,46],[hw*.82,70],[0,72]],'#0b1423','.9')
+   +poly([[0,74],[hw*.8,76],[hw*.78,118],[0,120]],'#1c2635','.9')
+   +`<path d="M${CX},${Y(74)}V${Y(120)}" stroke="${ln}" stroke-opacity=".5" stroke-width=".6"/>`
+   +poly([[0,122],[hw*.74,122],[hw*.66,146],[0,148]],'#0b1423','.9')
+   +`<path d="M${X(-hw*.55)},${Y(150)}H${X(hw*.55)}" stroke="${ln}" stroke-opacity=".4" stroke-width=".6"/>`;
+  mirrors=mir(44,54,4);
+ }else if(S.kind==='suv'){
+  body=[[0,0],[hw*.7,1],[hw*.95,9],[hw,28],[hw,L-20],[hw*.95,L-5],[hw*.75,L],[0,L]];
+  detail=poly([[0,30],[hw*.82,32],[hw*.8,40],[0,41]],'#16202e','.7')
+   +poly([[0,43],[hw*.78,45],[hw*.74,66],[0,66]],'#0b1423','.9')
+   +poly([[0,68],[hw*.74,68],[hw*.76,140],[0,140]],'#1c2635','.9')
+   +`<path d="M${X(-hw)},${Y(72)}H${X(-hw*.76)}M${X(hw)},${Y(72)}H${X(hw*.76)}M${X(-hw)},${Y(106)}H${X(-hw*.76)}M${X(hw)},${Y(106)}H${X(hw*.76)}M${X(-hw)},${Y(140)}H${X(-hw*.76)}M${X(hw)},${Y(140)}H${X(hw*.76)}" stroke="${ln}" stroke-opacity=".55" stroke-width=".7"/>`
+   +poly([[0,142],[hw*.74,142],[hw*.68,164],[0,165]],'#0b1423','.9')
+   +`<path d="M${X(-hw*.6)},${Y(172)}H${X(hw*.6)}" stroke="${ln}" stroke-opacity=".45" stroke-width=".6"/>`;
+  mirrors=mir(48,58,5);
+ }else if(S.kind==='roadster'){
+  body=[[0,0],[hw*.5,1],[hw*.85,12],[hw,34],[hw*.97,80],[hw,ry-6],[hw*.93,L-14],[hw*.72,L],[0,L]];
+  detail=poly([[0,52],[hw*.72,56],[hw*.7,70],[0,71]],'#0b1423','.9')
+   +`<path d="M${CX},${Y(74)}V${Y(128)}" stroke="${ln}" stroke-opacity=".5" stroke-width=".6"/>`
+   +poly([[hw*.06,76],[hw*.66,78],[hw*.66,124],[hw*.06,126]],'#1c2635','.9')
+   +poly([[0,128],[hw*.64,128],[hw*.58,146],[0,147]],'#0b1423','.9')
+   +`<path d="M${X(-hw*.8)},${Y(156)}H${X(hw*.8)}M${X(-hw*.8)},${Y(162)}H${X(hw*.8)}" stroke="${ln}" stroke-opacity=".5" stroke-width=".7"/>`;
+  mirrors=mir(54,63,4.5);
+ }else{
+  body=[[0,0],[hw*.55,1],[hw*.88,8],[hw,26],[hw,L-8],[hw*.96,L],[0,L]];
+  detail=poly([[0,8],[hw*.7,10],[hw*.66,20],[0,21]],'#0b1423','.8')
+   +`<path d="M${CX},${Y(22)}V${Y(96)}" stroke="${ln}" stroke-opacity=".45" stroke-width=".6"/>`
+   +`<path d="M${X(-hw*.9)},${Y(96)}H${X(hw*.9)}" stroke="${ln}" stroke-opacity=".6" stroke-width=".8"/>`
+   +`<path d="M${X(-hw*.55)},${Y(104)}V${Y(L-6)}M${X(hw*.55)},${Y(104)}V${Y(L-6)}" stroke="${ln}" stroke-opacity=".55" stroke-width="1.4"/>`
+   +`<path d="M${X(-hw*.55)},${Y(ry)}H${X(hw*.55)}" stroke="${ln}" stroke-opacity=".45" stroke-width=".8"/>`
+   +`<rect x="${X(-7)}" y="${Y(ry-12)}" width="${(14*K).toFixed(1)}" height="${(16*K).toFixed(1)}" rx="2" fill="#1b2330" stroke="${ln}" stroke-width=".7"/>`;
+  mirrors=[-1,1].map(sd=>`<rect x="${X(sd>0?hw+1:-(hw+5))}" y="${Y(24)}" width="${(4*K).toFixed(1)}" height="${(14*K).toFixed(1)}" rx="1.5" fill="#1b2330" stroke="${ln}" stroke-width=".8"/>`).join('');
+ }
+ /* tires: dual rear wheels on the Semi */
+ const pos=[];['fl','fr','rl','rr'].forEach(c=>{const sd=c[1]==='l'?-1:1,y=c[0]==='f'?fy:ry;
+  if(S.kind==='semi'&&c[0]==='r'){pos.push([c,sd*(tx-S.tw/2-1.2),y,true],[c,sd*(tx+S.tw/2+1.2),y,true])}else pos.push([c,sd*tx,y,false])});
+ const tireW=S.tw*K,tireL=S.tl*K,uc='#5b6575',drawn={};
+ const tires=pos.map(([c,x,y,dual])=>{const left=c[1]==='l',px=+X(x),py=+Y(y);
+  const rect=`<rect x="${(px-tireW/2).toFixed(1)}" y="${(py-tireL/2).toFixed(1)}" width="${tireW.toFixed(1)}" height="${tireL.toFixed(1)}" rx="4" fill="#07090d" stroke="${uc}" stroke-width="2.4" stroke-dasharray="4 3"/>
+  <path d="${[-12,-6,0,6,12].map(d=>`M${(px-tireW/2+2).toFixed(1)},${(py+d*K).toFixed(1)}H${(px+tireW/2-2).toFixed(1)}`).join('')}" stroke="${uc}" stroke-opacity=".4" stroke-width="1.2"/>`;
+  if(drawn[c])return `<g class="tire-g">${rect}</g>`;drawn[c]=1;
+  const outer=dual?(left?Math.min(x,0):Math.max(x,0)):x, ox=dual?+X(left?x-(S.tw+1.2):x+(S.tw+1.2)):px;
+  const lx=left?ox-tireW/2-8:ox+tireW/2+8,an=left?'end':'start';
+  return `<g class="tire-g">${rect}
+  <text x="${lx.toFixed(1)}" y="${(py-4).toFixed(1)}" text-anchor="${an}" style="fill:${uc};font:800 20px system-ui;paint-order:stroke;stroke:#0b0e14;stroke-width:3px">—</text>
+  <text x="${lx.toFixed(1)}" y="${(py+11).toFixed(1)}" text-anchor="${an}" style="fill:var(--silver);font:600 10px system-ui">${c.toUpperCase()} · not reported</text></g>`}).join('');
+ const archY=S.kind==='semi'?[fy,ry]:[fy,ry];
+ const arch=[-1,1].map(sd=>archY.map(yc=>`<rect x="${X(sd>0?tx-S.tw-1:-(tx+S.tw+3.3))}" y="${Y(yc-S.tl*.6)}" width="${((2*S.tw+4.3)*K).toFixed(1)}" height="${(S.tl*1.2*K).toFixed(1)}" rx="7" fill="none" stroke="${ln}" stroke-opacity=".5" stroke-width=".7" stroke-dasharray="3 2"/>`).join('')).join('');
+ const dimX=378,dimX2=366;
+ const dimv=(xp,y1,y2,label)=>`<g stroke="${ln}" stroke-width=".7" fill="none"><path d="M${xp},${Y(y1)}V${Y(y2)}M${xp-4},${Y(y1)}H${xp+4}M${xp-4},${Y(y2)}H${xp+4}"/></g><text transform="translate(${xp-5},${((+Y(y1)+ +Y(y2))/2).toFixed(1)}) rotate(-90)" text-anchor="middle" style="fill:${ln};font:600 9px system-ui">${label}</text>`;
+ const wy=(+Y(L)+13).toFixed(1),H=Math.ceil(+wy+30);
+ const fmt=v=>(S.approx?'≈':'')+(Math.round(v*10)/10);
+ return `<svg class="tires fleet-tires" viewBox="0 0 380 ${H}" role="img" aria-label="Tire pressures on a top-down ${esc(S.veh)} schematic (demo, not reported)">
+ <defs><pattern id="${gid}" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M11 0H0V11" fill="none" stroke="#9db4cc" stroke-opacity=".07" stroke-width=".6"/></pattern></defs>
+ <rect x="0" y="0" width="380" height="${H}" fill="url(#${gid})"/>
+ <path d="M${CX},8V${Y(L+5)}" stroke="${ln}" stroke-opacity=".25" stroke-width=".6" stroke-dasharray="8 3 1 3"/>
+ <path d="M${X(-hw-18)},${Y(fy)}H${X(hw+18)}M${X(-hw-18)},${Y(ry)}H${X(hw+18)}" stroke="${ln}" stroke-opacity=".3" stroke-width=".6" stroke-dasharray="8 3 1 3"/>
+ ${arch}
+ <polygon points="${P(sym(body))}" fill="#141a24" stroke="${acc}" stroke-opacity=".85" stroke-width="1.3" stroke-linejoin="round"/>
+ ${detail}
+ ${mirrors}
+ <rect x="${X(-hw*.72)}" y="${Y(1.5)}" width="${(hw*1.44*K).toFixed(1)}" height="2.4" rx="1" fill="#e6e9ee" style="filter:drop-shadow(0 0 3px #fff)"/>
+ <rect x="${X(-hw*.82)}" y="${(+Y(L)-4.2).toFixed(1)}" width="${(hw*1.64*K).toFixed(1)}" height="2.4" rx="1" fill="#ff3b3b" style="filter:drop-shadow(0 0 3px #ff3b3b)"/>
+ ${tires}
+ ${dimv(dimX,0,L,`${fmt(L)} in`)}${dimv(dimX2,fy,ry,`wheelbase ${S.approx&&S.kind==='semi'?'≈':''}${WB} in`)}
+ <g stroke="${ln}" stroke-width=".7"><path d="M${X(-hw)},${wy}H${X(hw)}M${X(-hw)},${(+wy-4).toFixed(1)}V${(+wy+4).toFixed(1)}M${X(hw)},${(+wy-4).toFixed(1)}V${(+wy+4).toFixed(1)}"/></g>
+ <text x="${CX}" y="${(+wy+11).toFixed(1)}" text-anchor="middle" style="fill:${ln};font:600 9px system-ui">${S.approx&&S.kind!=='roadster'?'≈':S.kind==='roadster'?'≈':''}${S.W} in wide</text>
+ <text x="${CX}" y="${(+wy+23).toFixed(1)}" text-anchor="middle" style="fill:var(--mut);font:8px system-ui">${esc(S.src)}</text>
+ </svg>`}
+function fleetTiresHTML(b){const S=FLEET_TIRE_SPECS[b.id];if(!S)return '';
+ return `<section class="dsec" aria-label="Tire pressures"><h2 class="sec-head">Tire pressures <span class="mpill demo">Demo</span> <span class="sec-tag">not reported</span></h2>
+ ${fleetTireSVG(b)}
+ <div class="mut">Demo schematic. ${esc(b.callsign)} has no live vehicle feed, so no tire pressures are reported. Readings will appear here once this vehicle is connected.</div></section>`}
 function tiresHTML(b){if(b.id!=='RA-CT-001')return '';const t=b.tesla;
  if(!t)return `<section class="dsec" aria-label="Tire pressures"><h2 class="sec-head">Tire pressures</h2><div class="mut">Not reported (no live feed).</div></section>`;
  const T=t.tpms;if(!T)return `<section class="dsec" aria-label="Tire pressures"><h2 class="sec-head">Tire pressures</h2>${tireSVG(null)}<div class="mut">Not reported yet. Tesla only sends tire pressures while the truck is awake; this fills in on the next live reading.</div></section>`;
@@ -2751,7 +2847,7 @@ function drawerChargeSummonHTML(b){
  return `<section class="dsec dcharge" aria-label="Charge"><h2 class="sec-head">Charge</h2><div class="dcharge-batt">${profileEnergyHTML(b)}</div>${typeof chargeTracker==='function'?chargeTracker(b):''}</section>`;
 }
 function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#drawer');
- dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${transPanelHTML(b)}${cmdPanelHTML(b)}${drawerChargeSummonHTML(b)}${tiresHTML(b)}${lkpHTML(b)}
+ dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${transPanelHTML(b)}${cmdPanelHTML(b)}${drawerChargeSummonHTML(b)}${tiresHTML(b)}${fleetTiresHTML(b)}${lkpHTML(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  ${warningsHTML(b)}
  ${b.id==='RA-CT-001'?`<div class="mut" style="margin-top:12px">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<div class="mut" style="margin-top:12px">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<section class="dsec" aria-label="Location trail"><h2 class="sec-head">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg></section>`}
