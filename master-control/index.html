@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261218-102521-dffdce94";</script>
+<script>window.MC_BUILD="20261218-102854-1bdbdd79";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -2857,6 +2857,7 @@ function lkpHTML(b){
  const whenNote=when.detail?' <span class="mut">'+esc(when.detail)+'</span>':'';
  try{nbhdRecord(b)}catch(_){}
  let driveRows='';
+ const t=b.tesla;
  if(b.id==='RA-CT-001'&&LIVE&&t){
   const sp=(typeof t.speed_mph==='number')?Math.round(t.speed_mph)+' mph':'Unavailable';
   const hd=(typeof t.heading==='number')?Math.round(t.heading)+'°':'Unavailable';
