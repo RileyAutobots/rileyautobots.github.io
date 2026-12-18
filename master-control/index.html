@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261218-101057-2346630b";</script>
+<script>window.MC_BUILD="20261218-102521-dffdce94";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -2395,7 +2395,7 @@ function drawMapBase(){const el=$('#mapll');if(!el)return;
  botList();}
 /* Clickable Autobot roster in the bottom-left of the Autobot Tracking map.
    Built from the same fleet used to draw markers, in the same order, using each bot's callsign. */
-function mapRoster(){return fleet.filter(b=>!isMuted(b)&&onMap(b)&&botLL(b)).map(b=>({id:b.id,label:b.callsign}))}
+function mapRoster(){return fleet.filter(b=>!isMuted(b)&&(b.id==='RA-CT-001'||(onMap(b)&&botLL(b)))).map(b=>({id:b.id,label:b.callsign}))}
 let selBot=null;
 let selMission=null;
 try{selMission=localStorage.getItem('rmc.selMission')||null}catch(_){}
@@ -2452,8 +2452,9 @@ function botList(){const el=$('#mapll');if(!el||!map)return;
  rail.classList.toggle('has-outs',!!ul.querySelector('.opill'));
  focusList()}
 function pauseFollowIfOther(id){if(track.id&&track.id!==id&&!track.paused){track.paused=true;trackPill()}}
-function focusBot(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;const ll=botLL(b);if(!ll)return;
+function focusBot(id){const b=fleet.find(x=>x.id===id);if(!b||!map)return;const ll=botLL(b);
  pauseFollowIfOther(id);selBot=id;openDrawer(id);botList();drawBots();
+ if(!ll)return;
  const far=map.distance(map.getCenter(),ll)>200000,z=far?15:16;
  const reveal=()=>{const m=mk[b.id];if(!m)return;if(m.getPopup&&m.getPopup())m.openPopup();
   const ic=m._icon;if(ic){ic.classList.add('sel');const pin=ic.querySelector('.pin');if(pin)pin.classList.add('sel')}};
@@ -2556,7 +2557,8 @@ function renderCards(){
  const panel=el.closest('#energonpanel')||el.closest('section');
  if(panel)panel.hidden=false;
 }
-document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||a==='prevmis'||a==='gomis'||a==='pasttoggle'||a==='upbot')return;
+document.addEventListener('click',e=>{const bl=e.target.closest&&e.target.closest('[data-a="botlist"]');if(bl){e.preventDefault();return focusBot(bl.dataset.id)}
+ const a=e.target.dataset.a;if(!a||a==='prevmis'||a==='gomis'||a==='pasttoggle'||a==='upbot')return;
  if(a==='soon'){e.preventDefault();return hint(e.target,`${e.target.dataset.n} · display only, not connected yet`)}
  if(a==='botlist'){e.preventDefault();return focusBot(e.target.dataset.id)}
  if(a==='untrack'){e.preventDefault();return stopTrack()}
