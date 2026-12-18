@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261218-105151-37933a8a";</script>
+<script>window.MC_BUILD="20261218-105311-538ac50d";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -2847,8 +2847,8 @@ function rickPlacesLoad(){if(!LIVE||typeof fetch!=='function')return;
    IRON_HOME={name:String(hr.name||'Home'),lat:hr.lat,lon:hr.lon};
    if(map&&window.L&&!map._homeRef){
     const label=esc(IRON_HOME.name);
-    L.circle([hr.lat,hr.lon],{radius:550,color:'#2ee66b',weight:1,fillOpacity:.07,interactive:false}).addTo(map);
-    map._homeRef=L.marker([hr.lat,hr.lon],{interactive:false,keyboard:false,icon:L.divIcon({className:'lm hq',html:`<i></i><span>${label}</span>`,iconSize:[10,10],iconAnchor:[5,5]})}).addTo(map);
+    window.L.circle([hr.lat,hr.lon],{radius:550,color:'#2ee66b',weight:1,fillOpacity:.07,interactive:false}).addTo(map);
+    map._homeRef=window.L.marker([hr.lat,hr.lon],{interactive:false,keyboard:false,icon:L.divIcon({className:'lm hq',html:`<i></i><span>${label}</span>`,iconSize:[10,10],iconAnchor:[5,5]})}).addTo(map);
    }
    if(typeof openId!=='undefined'&&openId==='RA-CT-001'&&document.getElementById('drawer')?.classList.contains('open'))openDrawer(openId);
   }
