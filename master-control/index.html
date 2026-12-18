@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261218-102854-1bdbdd79";</script>
+<script>window.MC_BUILD="20261218-104400-756d20d5";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -2864,7 +2864,7 @@ function lkpHTML(b){
   const tr=transStatus(b);
   let dist='Unavailable';
   if(lkpHasFeedCoords(t)){const mi=metersBetween(t.lat,t.lon,IRON_HOME.lat,IRON_HOME.lon)/1609.344;dist=(mi<10?mi.toFixed(1):Math.round(mi).toLocaleString())+' mi from home';}
-  driveRows='<dt>Speed</dt><dd>'+esc(sp)+'</dd><dt>Heading</dt><dd>'+esc(hd)+'</dd><dt>Driving state</dt><dd>'+esc(tr.text)+(tr.detail?' <span class="mut">'+esc(tr.detail)+'</span>':'')+'</dd><dt>Home reference</dt><dd>'+esc(dist)+' <span class="mut">· unit 2077, SYNC at Mueller, 4646 Mueller Blvd, Austin, TX 78723</span></dd>';
+  driveRows='<dt>Speed</dt><dd>'+esc(sp)+'</dd><dt>Heading</dt><dd>'+esc(hd)+'</dd><dt>Driving state</dt><dd>'+esc(tr.text)+(tr.detail?' <span class="mut">'+esc(tr.detail)+'</span>':'')+'</dd><dt>Home reference</dt><dd>'+esc(dist)+'</dd>';
  }
  return '<section class="lkp-panel" aria-label="Traveler"><h2 class="lkp-head">Traveler</h2><dl class="lkp-dl lkp-nbhd-top"><dt class="lkp-nbhd-dt">Location history</dt><dd class="lkp-nbhd-dd">'+nbhdListHTML(b)+'</dd></dl><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd>'+driveRows+'</dl></section>';
 }
