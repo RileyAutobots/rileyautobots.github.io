@@ -3,7 +3,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Riley Autobots · Fleet Master Control</title>
-<script>window.MC_BUILD="20261214-190257-b8966452";</script>
+<script>window.MC_BUILD="20261218-101057-2346630b";</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1923,7 +1923,7 @@ function locMsg(t){
   const ts=locStamp(t);
   const last=ts?` · last known ${ts}`:'';
   if(!t||t.lat==null||t.lon==null||t.location_reason==='scope missing'||t.location_reason==='asleep'||(t.bridge&&t.bridge.mode==='asleep'&&(t.location_status==='unavailable'||t.lat==null)))
-    return 'Home · Mueller (normal home location; no GPS fix: vehicle asleep, not reported, or not on this page)';
+    return 'Tesla location unavailable (no GPS fix: vehicle asleep, not reported, or live feed not connected)';
   if(t.stale||t.gps_last_known||t.location_status==='last_known'||(t.bridge&&t.bridge.mode==='asleep'))
     return `Last known Tesla vehicle GPS${last}`;
   return `Tesla vehicle GPS${ts?' · '+ts:''}`}
@@ -1932,7 +1932,7 @@ function teslaLine(b){const t=b.tesla;if(!t)return '';
  const head=fI&&fI.live?'LIVE TESLA':'LAST KNOWN';
  const extra='';
  const hasLoc=true;
- const loc=hasLoc?`<br>📍 ${locMsg(t)}${extra}${(t.heading!=null&&t.lat!=null?' · heading '+Math.round(t.heading)+'°':'')+(t.speed_mph?' · '+Math.round(t.speed_mph)+' mph · ':' ')}${t.lat!=null?fixLbl(b):''}`:'';
+ const loc=hasLoc?`<br>📍 ${locMsg(t)}${extra}${(t.heading!=null&&t.lat!=null?' · heading '+Math.round(t.heading)+'°':'')+(t.speed_mph!=null&&t.lat!=null?' · '+Math.round(t.speed_mph)+' mph · ':' ')}${t.lat!=null?fixLbl(b):''}`:'';
  return `<div class="mut" style="margin-top:4px;color:var(--cyan)">● ${head} · ${rangeText(b)} · ${t.stateLabel||''} · ${t.charging_state||''}${loc}</div>`}
 function fmtT(ts){try{const d=new Date(ts),now=new Date();const t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===now.toDateString()?t:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+t}catch(_){return ''}}
 const CAM_BTN=`<button class="cam" data-a="cam" data-id="RA-CT-001" title="Opens the Tesla app (Sentry Mode › Live Camera)">📹 View Live Camera</button>`;
@@ -2358,9 +2358,9 @@ const LL=(x,y)=>[30.2985-(y-120)*(0.0765679/130),-97.7050+(x-300)*(0.0862267/390
 const ironGPS=t=>t&&t.lat!=null&&t.lon!=null;
 function metersBetween(aLat,aLon,bLat,bLon){const R=6371000,r=Math.PI/180,dlt=(bLat-aLat)*r,dln=(bLon-aLon)*r;const s=Math.sin(dlt/2)**2+Math.cos(aLat*r)*Math.cos(bLat*r)*Math.sin(dln/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(s)))}
 function isLiveTeslaGps(t){if(!ironGPS(t))return false;if(t.stale||t.gps_last_known||t.location_status==='last_known')return false;if(t.bridge&&t.bridge.mode&&t.bridge.mode!=='live')return false;return true}
-const onMap=b=>true;
+const onMap=b=>!(b.id==='RA-CT-001'&&!ironGPS(b.tesla));
 function botLL(b){
-  if(b.id==='RA-CT-001'){const t=b.tesla;if(ironGPS(t))return[t.lat,t.lon];return[IRON_HOME.lat,IRON_HOME.lon]}
+  if(b.id==='RA-CT-001'){const t=b.tesla;if(ironGPS(t))return[t.lat,t.lon];return null}
   const t=b.tesla;return t&&t.lat!=null&&t.lon!=null?[t.lat,t.lon]:b.lat!=null?[b.lat,b.lon]:LL(b.x,b.y)}
 const LANDMARKS=[['Mueller HQ',30.2985,-97.7050,'hq'],['Downtown',30.2672,-97.7431,''],['Lady Bird Lake',30.2620,-97.7550,'w'],['Giga Texas',30.2219,-97.6188,'giga'],['AUS Airport',30.1975,-97.6664,''],['UT Austin',30.2849,-97.7341,''],['Giga Nevada · Semi plant',39.5380,-119.4420,'giga']];
 /* OSM standard tiles (no API key; CARTO basemaps now require one). Dark look is a CSS filter on the tile pane. */
@@ -2466,8 +2466,8 @@ function pinHTML(b,lp){const t=b.tesla;
  const ring=pinRing(b),acc=AVA_ACC[b.id]||'#35c7ff';
  const av=(typeof BOT_AVATARS!=='undefined'&&BOT_AVATARS[b.id])||'';
  const f=fixInfo(t),hd=(t&&t.heading!=null&&t.lat!=null)?`<i class="hdg" style="--h:${Math.round(t.heading)}deg" title="Heading ${Math.round(t.heading)}°"></i>`:'';
- const home=b.id==='RA-CT-001'&&!ironGPS(t);
- const label=home?`${b.callsign} · Home`:`${b.callsign}`;
+ const home=false;
+ const label=`${b.callsign}`;
  const hits=focusedMissionBots(),onMis=hits.size>0,hit=onMis&&hits.has(b.id);
  const cls=`pin${av?' av':''}${isTr(b.id)?' tracked':''}${selBot===b.id?' sel':''}${hit?' mhilit':''}${onMis&&!hit?' mdim':''}${f&&!f.live?' stale':''}${home?' home':''}`;
  if(av)return `<div class="${cls}" style="--sc:${ring};--ac:${acc}">${hd}<i class="pr"></i><b class="pa"><img src="${av}" alt="${b.callsign}" width="96" height="96" draggable="false"></b><span class="lbl ${lp||'b'}">${label}</span></div>`;
@@ -2480,7 +2480,7 @@ function mapStatus(){
   if(!el)return;
   const b=fleet.find(x=>x.id==='RA-CT-001');
   if(b&&ironGPS(b.tesla)){const f=fixInfo(b.tesla);el.textContent=f&&f.live?'Ironhide · live Tesla GPS':'Ironhide · last known Tesla GPS';}
-  else if(b){el.textContent='Ironhide · Home (Mueller) · last known, no live GPS';}
+  else if(b){el.textContent='Ironhide · Tesla location unavailable, no GPS fix';}
   else el.textContent='';
 }
 function ensureIronhideVisible(){
@@ -2781,8 +2781,7 @@ function lkpGpsHTML(b){
   const why=t.location_reason||(t.bridge&&t.bridge.mode)||(t.stale?'last known, no GPS fix':'no GPS fix');
   return 'Unavailable <span class="mut">'+esc(String(why))+'</span>';
  }
- const home=b&&b.id==='RA-CT-001'?' <span class="mut">Home · Mueller</span>':'';
- return 'Unavailable on public view: connect live feed'+home;
+ return 'Unavailable on public view: connect live feed';
 }
 function transPanelHTML(b){
  const tr=transStatus(b);
@@ -2855,7 +2854,16 @@ function lkpHTML(b){
  const when=lkpWhen(b);
  const whenNote=when.detail?' <span class="mut">'+esc(when.detail)+'</span>':'';
  try{nbhdRecord(b)}catch(_){}
- return '<section class="lkp-panel" aria-label="Traveler"><h2 class="lkp-head">Traveler</h2><dl class="lkp-dl lkp-nbhd-top"><dt class="lkp-nbhd-dt">Location history</dt><dd class="lkp-nbhd-dd">'+nbhdListHTML(b)+'</dd></dl><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd></dl></section>';
+ let driveRows='';
+ if(b.id==='RA-CT-001'&&LIVE&&t){
+  const sp=(typeof t.speed_mph==='number')?Math.round(t.speed_mph)+' mph':'Unavailable';
+  const hd=(typeof t.heading==='number')?Math.round(t.heading)+'°':'Unavailable';
+  const tr=transStatus(b);
+  let dist='Unavailable';
+  if(lkpHasFeedCoords(t)){const mi=metersBetween(t.lat,t.lon,IRON_HOME.lat,IRON_HOME.lon)/1609.344;dist=(mi<10?mi.toFixed(1):Math.round(mi).toLocaleString())+' mi from home';}
+  driveRows='<dt>Speed</dt><dd>'+esc(sp)+'</dd><dt>Heading</dt><dd>'+esc(hd)+'</dd><dt>Driving state</dt><dd>'+esc(tr.text)+(tr.detail?' <span class="mut">'+esc(tr.detail)+'</span>':'')+'</dd><dt>Home reference</dt><dd>'+esc(dist)+' <span class="mut">· unit 2077, SYNC at Mueller, 4646 Mueller Blvd, Austin, TX 78723</span></dd>';
+ }
+ return '<section class="lkp-panel" aria-label="Traveler"><h2 class="lkp-head">Traveler</h2><dl class="lkp-dl lkp-nbhd-top"><dt class="lkp-nbhd-dt">Location history</dt><dd class="lkp-nbhd-dd">'+nbhdListHTML(b)+'</dd></dl><figure class="lkp-photo"><img src="last-known-position.webp" width="1280" height="720" alt="Cel-shaded crystal forest pond with tire tracks" decoding="async"></figure><dl class="lkp-dl"><dt>GPS</dt><dd>'+lkpGpsHTML(b)+'</dd><dt>Last updated</dt><dd>'+esc(when.text)+whenNote+'</dd>'+driveRows+'</dl></section>';
 }
 function drawerChargeSummonHTML(b){
  return `<section class="dsec dcharge" aria-label="Charge"><h2 class="sec-head">Charge</h2><div class="dcharge-batt">${profileEnergyHTML(b)}</div>${typeof chargeTracker==='function'?chargeTracker(b):''}</section>`;
@@ -2864,7 +2872,7 @@ function openDrawer(id){const b=fleet.find(x=>x.id===id);openId=id;const dr=$('#
  dr.innerHTML=`<div class="drawer-closebar"><button type="button" class="drawer-close" id="drawer-close" aria-label="Close">Close</button></div><div class="drawer-body"><div class="drawer-head"><h2>${b.callsign} <span class="mut">${b.id}</span></h2><span class="drawer-tools">${trackBtn(b)}${b.id==='RA-CT-001'?CAM_BTN:''}</span></div>${botPhotoHTML(b)}${missionRowHTML(b,'drawer')}${transPanelHTML(b)}${cmdPanelHTML(b)}${drawerChargeSummonHTML(b)}${tiresHTML(b)}${fleetTiresHTML(b)}${lkpHTML(b)}
  ${b.note?`<div class="note" style="margin-top:6px">${b.mission} · ${b.note}</div>`:''}
  ${warningsHTML(b)}
- ${b.id==='RA-CT-001'?`<div class="mut" style="margin-top:12px">${b.tesla?esc(locMsg(b.tesla)):'Home · Mueller (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known); otherwise it shows Ironhide at its normal home location (Mueller). It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<div class="mut" style="margin-top:12px">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<section class="dsec" aria-label="Location trail"><h2 class="sec-head">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg></section>`}
+ ${b.id==='RA-CT-001'?`<div class="mut" style="margin-top:12px">${b.tesla?esc(locMsg(b.tesla)):'Tesla location unavailable (no GPS fix)'}. Map pin uses Tesla vehicle GPS when the bridge has a fix (live or last known). If there is no GPS fix, Ironhide is not placed at home. Home is only a reference for distance. It never uses this device\'s location.</div>`:(b.x==null||b.y==null)?`<div class="mut" style="margin-top:12px">${onMap(b)?'Map position only (sample asset, no trail).':'No location data (sample asset).'}</div>`:`<section class="dsec" aria-label="Location trail"><h2 class="sec-head">Location trail</h2><svg viewBox="0 0 800 330" style="width:100%;height:120px;background:#00000033;border-radius:6px"><polyline points="${[...b.trail,[b.x,b.y]].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3b3b" stroke-width="4"/><circle cx="${b.x}" cy="${b.y}" r="9" fill="#e0262f"/></svg></section>`}
  ${vehicleDetailsHTML(b)}
  <section class="dsec" aria-label="Recent logs"><h2 class="sec-head">Recent logs</h2><div class="logs">${b.logs.length?b.logs.slice(-30).reverse().join('<br>'):'<span class="mut">No real events yet'+(b.id==='RA-CT-001'?' (waiting for the live feed)':' (sample asset, no feed)')+'</span>'}</div></section></div>`;
  ensureDrawerBack().classList.add('open');document.body.classList.add('drawer-open');dr.classList.add('open');const dc=$('#drawer-close');if(dc)dc.onclick=()=>closeDrawer()}
